@@ -1,0 +1,65 @@
+{
+  "final-review.pptx": {
+    "pdfFile": "review.pdf",
+    "sizeMB": 2.65,
+    "slideCount": 126,
+    "origName": "数据结构复习.pptx",
+    "pdfUrl": "materials/ppt-pdf/review.pdf"
+  },
+  "ch05-array-glist.ppt": {
+    "pdfFile": "ch05.pdf",
+    "sizeMB": 1.29,
+    "slideCount": 92,
+    "origName": "算法与数据结构第五章2025(1).ppt",
+    "pdfUrl": "materials/ppt-pdf/ch05.pdf"
+  },
+  "ch04-kmp.ppt": {
+    "pdfFile": "kmp.pdf",
+    "sizeMB": 2.16,
+    "slideCount": 25,
+    "origName": "KMP算法.ppt",
+    "pdfUrl": "materials/ppt-pdf/kmp.pdf"
+  },
+  "ch04-string.ppt": {
+    "pdfFile": "ch04.pdf",
+    "sizeMB": 1.01,
+    "slideCount": 53,
+    "origName": "算法与数据结构第四章2025 .ppt",
+    "pdfUrl": "materials/ppt-pdf/ch04.pdf"
+  },
+  "ch02-linear-list.ppt": {
+    "pdfFile": "ch02.pdf",
+    "sizeMB": 2.4,
+    "slideCount": 84,
+    "origName": "算法与数据结构第二章2025.ppt",
+    "pdfUrl": "materials/ppt-pdf/ch02.pdf"
+  },
+  "ch01-intro.ppt": {
+    "pdfFile": "ch01.pdf",
+    "sizeMB": 4.04,
+    "slideCount": 128,
+    "origName": "算法与数据结构绪论和第一章2025.ppt",
+    "pdfUrl": "materials/ppt-pdf/ch01.pdf"
+  },
+  "ch06-tree.ppt": {
+    "pdfFile": "ch06.pdf",
+    "sizeMB": 3.91,
+    "slideCount": 219,
+    "origName": "算法与数据结构第六章2025.ppt",
+    "pdfUrl": "materials/ppt-pdf/ch06.pdf"
+  },
+  "ch03-stack-queue.ppt": {
+    "pdfFile": "ch03.pdf",
+    "sizeMB": 2.21,
+    "slideCount": 101,
+    "origName": "算法与数据结构第三章2025.ppt",
+    "pdfUrl": "materials/ppt-pdf/ch03.pdf"
+  },
+  "ch07-graph.ppt": {
+    "pdfFile": "ch07.pdf",
+    "sizeMB": 3.26,
+    "slideCount": 152,
+    "origName": "算法与数据结构第七章2025.ppt",
+    "pdfUrl": "materials/ppt-pdf/ch07.pdf"
+  }
+}

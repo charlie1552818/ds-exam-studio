@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='1137.60pt' height='744.48pt' viewBox='0 0 1137.60 744.48'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #F8F6F1;'/>
+<defs>
+  <clipPath id='cpMC4wMHwxMTM3LjYwfDAuMDB8NzQ0LjQ4'>
+    <rect x='0.00' y='0.00' width='1137.60' height='744.48' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHwxMTM3LjYwfDAuMDB8NzQ0LjQ4)'>
+<rect x='0.00' y='0.00' width='1137.60' height='744.48' style='stroke-width: 0.75; stroke: none; fill: #F8F6F1;' />
+<polyline points='30.24,61.92 1107.36,61.92 ' style='stroke-width: 1.05; stroke: #161614;' />
+<polyline points='30.24,65.16 1107.36,65.16 ' style='stroke-width: 0.45; stroke: #A79F8F;' />
+<text x='31.68' y='30.39' style='font-size: 16.50px; font-weight: bold;fill: #161614; font-family: "Arial";' textLength='208.98px' lengthAdjust='spacingAndGlyphs'>第 2 章 线性表 知识思维导图</text>
+<text x='31.68' y='49.52' style='font-size: 9.10px;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='330.28px' lengthAdjust='spacingAndGlyphs'>依据：算法与数据结构第二章2025.ppt（84页）、复习.pptx S20–S31、教材 Ch2</text>
+<rect x='1003.68' y='24.48' width='102.24' height='20.16' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<text x='1054.80' y='37.74' text-anchor='middle' style='font-size: 8.40px; font-weight: bold;fill: #373632; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='50.34px' lengthAdjust='spacingAndGlyphs'>教材核心定义</text>
+<rect x='892.80' y='24.48' width='102.24' height='20.16' style='stroke-width: 0.67; stroke: #A83324; fill: #F9EAE7;' />
+<text x='943.92' y='37.74' text-anchor='middle' style='font-size: 8.40px; font-weight: bold;fill: #A83324; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='59.31px' lengthAdjust='spacingAndGlyphs'>公式 / 真题大题</text>
+<rect x='781.92' y='24.48' width='102.24' height='20.16' style='stroke-width: 0.67; stroke: #1E4DB7; fill: #E9EFFB;' />
+<text x='833.04' y='37.74' text-anchor='middle' style='font-size: 8.40px; font-weight: bold;fill: #1E4DB7; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='52.34px' lengthAdjust='spacingAndGlyphs'>PPT 优先高频</text>
+<polyline points='191.52,417.26 193.40,416.64 195.19,414.81 196.88,411.83 198.49,407.73 200.03,402.58 201.50,396.42 202.92,389.30 204.28,381.30 205.60,372.47 206.88,362.89 208.12,352.64 209.33,341.82 210.51,330.51 211.68,318.82 212.82,306.85 213.96,294.72 215.09,282.54 216.21,270.42 217.34,258.46 218.47,246.80 219.61,235.52 220.78,224.73 221.96,214.52 223.17,204.99 224.41,196.21 225.69,188.26 227.01,181.21 228.39,175.11 229.82,170.03 231.31,166.01 232.88,163.09 234.53,161.34 236.16,160.80 ' style='stroke-width: 1.42; stroke: #1E4DB7;' />
+<polyline points='430.56,160.80 433.98,160.30 437.08,158.84 439.92,156.51 442.55,153.38 445.01,149.54 447.33,145.11 449.55,140.21 451.70,135.01 453.80,129.65 455.89,124.32 458.00,119.18 460.15,114.40 462.38,110.11 464.73,106.45 467.22,103.52 469.92,101.41 472.85,100.20 475.20,99.93 ' style='stroke-width: 0.86; stroke: #1E4DB7;' />
+<polyline points='430.56,160.80 434.63,160.48 438.25,159.56 441.54,158.09 444.55,156.14 447.36,153.80 450.02,151.16 452.58,148.35 455.10,145.48 457.62,142.70 460.21,140.13 462.91,137.87 465.78,136.04 468.90,134.70 472.35,133.93 475.20,133.75 ' style='stroke-width: 0.86; stroke: #1E4DB7;' />
+<polyline points='430.56,160.80 434.85,160.98 438.65,161.50 442.08,162.31 445.22,163.39 448.14,164.67 450.92,166.10 453.60,167.61 456.26,169.11 458.96,170.54 461.75,171.81 464.71,172.88 467.92,173.67 471.46,174.17 475.20,174.33 ' style='stroke-width: 0.86; stroke: #1E4DB7;' />
+<polyline points='430.56,160.80 433.98,161.30 437.08,162.76 439.92,165.09 442.55,168.23 445.01,172.07 447.33,176.50 449.55,181.39 451.70,186.60 453.80,191.95 455.89,197.28 458.00,202.42 460.15,207.21 462.38,211.49 464.73,215.15 467.22,218.08 469.92,220.19 472.85,221.40 475.20,221.68 ' style='stroke-width: 0.86; stroke: #1E4DB7;' />
+<polyline points='191.52,417.26 194.83,416.74 197.83,415.23 200.60,412.81 203.16,409.55 205.56,405.55 207.83,400.92 209.99,395.77 212.08,390.27 214.12,384.57 216.14,378.83 218.17,373.24 220.22,367.95 222.34,363.11 224.56,358.87 226.89,355.34 229.39,352.61 232.08,350.76 235.03,349.88 236.16,349.81 ' style='stroke-width: 1.42; stroke: #2B6B46;' />
+<polyline points='430.56,349.81 433.81,349.28 436.77,347.75 439.49,345.29 442.02,341.97 444.39,337.89 446.63,333.16 448.76,327.90 450.82,322.25 452.83,316.37 454.82,310.43 456.80,304.61 458.81,299.06 460.88,293.94 463.03,289.39 465.29,285.54 467.69,282.47 470.27,280.28 473.08,279.05 475.20,278.79 ' style='stroke-width: 0.86; stroke: #2B6B46;' />
+<polyline points='430.56,349.81 434.69,349.52 438.37,348.69 441.69,347.36 444.74,345.61 447.58,343.50 450.28,341.14 452.87,338.63 455.43,336.08 458.00,333.63 460.64,331.38 463.41,329.43 466.37,327.88 469.61,326.79 473.20,326.22 475.20,326.14 ' style='stroke-width: 0.86; stroke: #2B6B46;' />
+<polyline points='430.56,349.81 434.69,350.10 438.37,350.94 441.69,352.26 444.74,354.01 447.58,356.12 450.28,358.48 452.87,361.00 455.43,363.54 458.00,366.00 460.64,368.25 463.41,370.19 466.37,371.74 469.61,372.83 473.20,373.41 475.20,373.49 ' style='stroke-width: 0.86; stroke: #2B6B46;' />
+<polyline points='430.56,349.81 433.81,350.34 436.77,351.87 439.49,354.34 442.02,357.65 444.39,361.73 446.63,366.46 448.76,371.73 450.82,377.38 452.83,383.26 454.82,389.19 456.80,395.02 458.81,400.57 460.88,405.68 463.03,410.23 465.29,414.09 467.69,417.15 470.27,419.34 473.08,420.57 475.20,420.83 ' style='stroke-width: 0.86; stroke: #2B6B46;' />
+<polyline points='191.52,417.26 194.13,417.85 196.55,419.58 198.81,422.37 200.92,426.17 202.92,430.90 204.82,436.48 206.63,442.82 208.37,449.81 210.05,457.33 211.69,465.26 213.29,473.46 214.87,481.76 216.45,490.03 218.03,498.11 219.63,505.86 221.26,513.14 222.94,519.83 224.68,525.81 226.50,530.99 228.41,535.27 230.43,538.59 232.59,540.87 234.90,542.05 236.16,542.20 ' style='stroke-width: 1.42; stroke: #8B5A12;' />
+<polyline points='430.56,542.20 433.92,541.69 436.97,540.21 439.77,537.83 442.37,534.63 444.80,530.70 447.09,526.16 449.28,521.13 451.40,515.77 453.47,510.23 455.52,504.69 457.58,499.31 459.69,494.26 461.86,489.69 464.13,485.73 466.54,482.48 469.13,480.05 471.94,478.52 475.02,477.95 475.20,477.95 ' style='stroke-width: 0.86; stroke: #8B5A12;' />
+<polyline points='430.56,542.20 434.69,541.91 438.37,541.08 441.69,539.76 444.74,538.00 447.58,535.90 450.28,533.53 452.87,531.02 455.43,528.47 458.00,526.02 460.64,523.77 463.41,521.83 466.37,520.27 469.61,519.18 473.20,518.61 475.20,518.53 ' style='stroke-width: 0.86; stroke: #8B5A12;' />
+<polyline points='430.56,542.20 434.80,542.42 438.57,543.05 441.97,544.05 445.08,545.37 447.98,546.94 450.73,548.70 453.39,550.56 456.02,552.43 458.67,554.20 461.42,555.80 464.33,557.15 467.46,558.18 470.91,558.85 474.77,559.11 475.20,559.11 ' style='stroke-width: 0.86; stroke: #8B5A12;' />
+<polyline points='430.56,542.20 433.92,542.72 436.97,544.20 439.77,546.58 442.37,549.78 444.80,553.71 447.09,558.25 449.28,563.27 451.40,568.64 453.47,574.18 455.52,579.72 457.58,585.10 459.69,590.15 461.86,594.72 464.13,598.68 466.54,601.93 469.13,604.36 471.94,605.89 475.02,606.46 475.20,606.46 ' style='stroke-width: 0.86; stroke: #8B5A12;' />
+<polyline points='191.52,417.26 193.40,417.88 195.19,419.71 196.88,422.70 198.49,426.79 200.03,431.95 201.50,438.11 202.92,445.22 204.28,453.23 205.60,462.06 206.88,471.64 208.12,481.88 209.33,492.71 210.51,504.02 211.68,515.71 212.82,527.67 213.96,539.80 215.09,551.99 216.21,564.11 217.34,576.06 218.47,587.73 219.61,599.01 220.78,609.80 221.96,620.00 223.17,629.53 224.41,638.31 225.69,646.26 227.01,653.31 228.39,659.41 229.82,664.50 231.31,668.52 232.88,671.43 234.53,673.18 236.16,673.72 ' style='stroke-width: 1.42; stroke: #A83324;' />
+<polyline points='430.56,673.72 434.80,673.50 438.57,672.87 441.97,671.88 445.08,670.56 447.98,668.98 450.73,667.22 453.39,665.36 456.02,663.50 458.67,661.73 461.42,660.13 464.33,658.78 467.46,657.75 470.91,657.08 474.77,656.82 475.20,656.81 ' style='stroke-width: 0.86; stroke: #A83324;' />
+<polyline points='430.56,673.72 434.80,673.94 438.57,674.57 441.97,675.57 445.08,676.89 447.98,678.46 450.73,680.22 453.39,682.08 456.02,683.94 458.67,685.72 461.42,687.32 464.33,688.66 467.46,689.70 470.91,690.37 474.77,690.63 475.20,690.63 ' style='stroke-width: 0.86; stroke: #A83324;' />
+<rect x='31.68' y='376.22' width='159.84' height='82.08' style='stroke-width: 1.05; stroke: #161614; fill: #161614;' />
+<text x='111.60' y='401.32' text-anchor='middle' style='font-size: 12.20px; font-weight: bold;fill: #F8F6F1; font-family: "Arial";' textLength='31.16px' lengthAdjust='spacingAndGlyphs'>第2章</text>
+<text x='111.60' y='418.89' text-anchor='middle' style='font-size: 12.20px; font-weight: bold;fill: #F8F6F1; font-family: "Arial";' textLength='36.56px' lengthAdjust='spacingAndGlyphs'>线性表</text>
+<text x='111.60' y='436.28' text-anchor='middle' style='font-size: 8.40px;fill: #D4CFC4; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='81.27px' lengthAdjust='spacingAndGlyphs'>顺序表 · 单/双/循环链</text>
+<rect x='236.16' y='140.64' width='194.40' height='40.32' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<polyline points='236.16,140.64 430.56,140.64 ' style='stroke-width: 1.80; stroke: #1E4DB7;' />
+<text x='244.80' y='158.11' style='font-size: 10.00px; font-weight: bold;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='98.19px' lengthAdjust='spacingAndGlyphs'>2.1 逻辑特征与顺序表</text>
+<text x='244.80' y='172.39' style='font-size: 7.80px;fill: #1E4DB7; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='113.33px' lengthAdjust='spacingAndGlyphs'>复习 S21–S23 · A卷654 填2/综2</text>
+<rect x='475.20' y='86.40' width='630.72' height='27.06' style='stroke-width: 0.64; stroke: #CFC8BA; fill: #F8F6F1;' />
+<polyline points='475.20,113.46 475.20,86.40 ' style='stroke-width: 1.65; stroke: #1E4DB7;' />
+<text x='484.56' y='103.21' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='356.03px' lengthAdjust='spacingAndGlyphs'>逻辑定义：n&gt;=0 个同类型元素有限序列，除首尾外每个元素有唯一直接前驱和唯一直接后继</text>
+<rect x='1038.24' y='91.29' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #EFECE4;' />
+<text x='1068.48' y='102.72' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='30.56px' lengthAdjust='spacingAndGlyphs'>复习 S21</text>
+<rect x='475.20' y='120.22' width='630.72' height='27.06' style='stroke-width: 0.64; stroke: #A83324; fill: #F9EAE7;' />
+<polyline points='475.20,147.27 475.20,120.22 ' style='stroke-width: 1.65; stroke: #1E4DB7;' />
+<text x='484.56' y='137.03' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='321.25px' lengthAdjust='spacingAndGlyphs'>地址映射：LOC(a_i) = LOC(a_1) + (i - 1) * L，按位读取/求前驱均为 O(1) 随机存取</text>
+<rect x='1024.89' y='125.11' width='73.83' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #A83324;' />
+<text x='1061.81' y='136.54' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='53.52px' lengthAdjust='spacingAndGlyphs'>作业一 选14/30</text>
+<rect x='475.20' y='154.04' width='630.72' height='40.58' style='stroke-width: 0.64; stroke: #A83324; fill: #F9EAE7;' />
+<polyline points='475.20,194.62 475.20,154.04 ' style='stroke-width: 1.65; stroke: #1E4DB7;' />
+<text x='484.56' y='171.46' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='349.75px' lengthAdjust='spacingAndGlyphs'>顺序表插入第 i 位（1&lt;=i&lt;=n+1）：后移 n-i+1 个，平均移动 n/2；删除第 i 位：前移 n-i</text>
+<text x='484.56' y='183.78' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='66.17px' lengthAdjust='spacingAndGlyphs'>个，平均 (n-1)/2</text>
+<rect x='1038.24' y='165.69' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #A83324;' />
+<text x='1068.48' y='177.13' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='40.80px' lengthAdjust='spacingAndGlyphs'>A卷654 综2</text>
+<rect x='475.20' y='201.38' width='630.72' height='40.58' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='475.20,241.97 475.20,201.38 ' style='stroke-width: 1.65; stroke: #1E4DB7;' />
+<text x='484.56' y='218.80' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='350.81px' lengthAdjust='spacingAndGlyphs'>顺序表定位 Locate(e) 与集合并 Union(LA, LB) 算法代码实现：未找到返回 -1，插入表尾并</text>
+<text x='484.56' y='231.12' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='28.39px' lengthAdjust='spacingAndGlyphs'>size++</text>
+<rect x='1028.07' y='213.04' width='70.65' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1063.39' y='224.47' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='49.34px' lengthAdjust='spacingAndGlyphs'>A卷654 填1–2</text>
+<rect x='236.16' y='329.65' width='194.40' height='40.32' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<polyline points='236.16,329.65 430.56,329.65 ' style='stroke-width: 1.80; stroke: #2B6B46;' />
+<text x='244.80' y='347.12' style='font-size: 10.00px; font-weight: bold;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='98.19px' lengthAdjust='spacingAndGlyphs'>2.2 单链表与核心操作</text>
+<text x='244.80' y='361.40' style='font-size: 7.80px;fill: #2B6B46; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='118.30px' lengthAdjust='spacingAndGlyphs'>复习 S24–S26 · 指针修改顺序必考</text>
+<rect x='475.20' y='258.50' width='630.72' height='40.58' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='475.20,299.08 475.20,258.50 ' style='stroke-width: 1.65; stroke: #2B6B46;' />
+<text x='484.56' y='275.92' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='382.03px' lengthAdjust='spacingAndGlyphs'>头结点作用：统一首元结点与中间结点的插删操作；带头结点判空 head-&gt;next==NULL，无头结点</text>
+<text x='484.56' y='288.24' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='55.95px' lengthAdjust='spacingAndGlyphs'>head==NULL</text>
+<rect x='1038.24' y='270.15' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1068.48' y='281.59' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='36.33px' lengthAdjust='spacingAndGlyphs'>作业一 填4</text>
+<rect x='475.20' y='305.85' width='630.72' height='40.58' style='stroke-width: 0.64; stroke: #A83324; fill: #F9EAE7;' />
+<polyline points='475.20,346.43 475.20,305.85 ' style='stroke-width: 1.65; stroke: #2B6B46;' />
+<text x='484.56' y='323.27' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='354.05px' lengthAdjust='spacingAndGlyphs'>建表对比：头插法（q-&gt;next=head-&gt;next; head-&gt;next=q; 逆序）vs 尾插法（r-&gt;next=p;</text>
+<text x='484.56' y='335.59' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='63.41px' lengthAdjust='spacingAndGlyphs'>r=p; 保持原序）</text>
+<rect x='1038.24' y='317.50' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #A83324;' />
+<text x='1068.48' y='328.94' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='40.80px' lengthAdjust='spacingAndGlyphs'>A卷654 填3</text>
+<rect x='475.20' y='353.19' width='630.72' height='40.58' style='stroke-width: 0.64; stroke: #A83324; fill: #F9EAE7;' />
+<polyline points='475.20,393.78 475.20,353.19 ' style='stroke-width: 1.65; stroke: #2B6B46;' />
+<text x='484.56' y='370.61' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='338.34px' lengthAdjust='spacingAndGlyphs'>单链表插入（在 p 后插 s）：先 s-&gt;next = p-&gt;next; 再 p-&gt;next = s;（顺序不可颠倒，</text>
+<text x='484.56' y='382.93' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='34.75px' lengthAdjust='spacingAndGlyphs'>防断链）</text>
+<rect x='1038.24' y='364.85' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #A83324;' />
+<text x='1068.48' y='376.28' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='40.80px' lengthAdjust='spacingAndGlyphs'>A卷654 选6</text>
+<rect x='475.20' y='400.54' width='630.72' height='40.58' style='stroke-width: 0.64; stroke: #A83324; fill: #F9EAE7;' />
+<polyline points='475.20,441.12 475.20,400.54 ' style='stroke-width: 1.65; stroke: #2B6B46;' />
+<text x='484.56' y='417.96' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='338.72px' lengthAdjust='spacingAndGlyphs'>单链表删除（删 p 后继 q）：q = p-&gt;next; p-&gt;next = q-&gt;next; free(q); 已知前驱时 O</text>
+<text x='484.56' y='430.28' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='10.91px' lengthAdjust='spacingAndGlyphs'>(1)</text>
+<rect x='1034.87' y='412.19' width='63.85' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #A83324;' />
+<text x='1066.80' y='423.63' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='43.72px' lengthAdjust='spacingAndGlyphs'>作业一 程填4</text>
+<rect x='236.16' y='522.04' width='194.40' height='40.32' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<polyline points='236.16,522.04 430.56,522.04 ' style='stroke-width: 1.80; stroke: #8B5A12;' />
+<text x='244.80' y='539.51' style='font-size: 10.00px; font-weight: bold;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='108.19px' lengthAdjust='spacingAndGlyphs'>2.3 双向链表与循环链表</text>
+<text x='244.80' y='553.80' style='font-size: 7.80px;fill: #8B5A12; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='116.44px' lengthAdjust='spacingAndGlyphs'>复习 S27–S29 · A卷592 约瑟夫环</text>
+<rect x='475.20' y='457.66' width='630.72' height='40.58' style='stroke-width: 0.64; stroke: #A83324; fill: #F9EAE7;' />
+<polyline points='475.20,498.24 475.20,457.66 ' style='stroke-width: 1.65; stroke: #8B5A12;' />
+<text x='484.56' y='475.08' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='347.73px' lengthAdjust='spacingAndGlyphs'>双链表插入（p 后插 q）：q-&gt;prior=p; q-&gt;next=p-&gt;next; p-&gt;next-&gt;prior=q; p-&gt;next</text>
+<text x='484.56' y='487.40' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='14.09px' lengthAdjust='spacingAndGlyphs'>=q;</text>
+<rect x='1029.28' y='469.31' width='69.44' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #A83324;' />
+<text x='1064.00' y='480.75' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='48.95px' lengthAdjust='spacingAndGlyphs'>作业一 选7/43</text>
+<rect x='475.20' y='505.00' width='630.72' height='27.06' style='stroke-width: 0.64; stroke: #A83324; fill: #F9EAE7;' />
+<polyline points='475.20,532.06 475.20,505.00 ' style='stroke-width: 1.65; stroke: #8B5A12;' />
+<text x='484.56' y='521.82' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='318.72px' lengthAdjust='spacingAndGlyphs'>双链表删除 p：p-&gt;prior-&gt;next = p-&gt;next; p-&gt;next-&gt;prior = p-&gt;prior; free(p);</text>
+<rect x='1038.05' y='509.89' width='60.67' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #A83324;' />
+<text x='1068.38' y='521.33' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='40.89px' lengthAdjust='spacingAndGlyphs'>作业一 选42</text>
+<rect x='475.20' y='538.82' width='630.72' height='40.58' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='475.20,579.41 475.20,538.82 ' style='stroke-width: 1.65; stroke: #8B5A12;' />
+<text x='484.56' y='556.24' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='370.28px' lengthAdjust='spacingAndGlyphs'>循环单链表：尾结点 p-&gt;next == head，任一结点出发可遍历全表；带尾指针合并两循环链仅需</text>
+<text x='484.56' y='568.56' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='17.98px' lengthAdjust='spacingAndGlyphs'>O(1)</text>
+<rect x='1028.07' y='550.47' width='70.65' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1063.39' y='561.91' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='48.12px' lengthAdjust='spacingAndGlyphs'>复习 S28–S29</text>
+<rect x='475.20' y='586.17' width='630.72' height='40.58' style='stroke-width: 0.64; stroke: #A83324; fill: #F9EAE7;' />
+<polyline points='475.20,626.75 475.20,586.17 ' style='stroke-width: 1.65; stroke: #8B5A12;' />
+<text x='484.56' y='603.59' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='353.75px' lengthAdjust='spacingAndGlyphs'>约瑟夫环实战：pre 前进 m-1 步定位前驱，rear=pre-&gt;next，摘链 pre-&gt;next=rear-&gt;next</text>
+<text x='484.56' y='615.91' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='83.11px' lengthAdjust='spacingAndGlyphs'>并更新 m=rear-&gt;key</text>
+<rect x='1019.30' y='597.82' width='79.42' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #A83324;' />
+<text x='1059.01' y='609.26' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='58.47px' lengthAdjust='spacingAndGlyphs'>A卷592 填18–20</text>
+<rect x='236.16' y='653.56' width='194.40' height='40.32' style='stroke-width: 0.67; stroke: #A79F8F; fill: #EFECE4;' />
+<polyline points='236.16,653.56 430.56,653.56 ' style='stroke-width: 1.80; stroke: #A83324;' />
+<text x='244.80' y='671.03' style='font-size: 10.00px; font-weight: bold;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='94.86px' lengthAdjust='spacingAndGlyphs'>2.4 顺序 vs 链式选型</text>
+<text x='244.80' y='685.31' style='font-size: 7.80px;fill: #A83324; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='87.11px' lengthAdjust='spacingAndGlyphs'>复习 S30–S31 · 综合辨析</text>
+<rect x='475.20' y='643.29' width='630.72' height='27.06' style='stroke-width: 0.64; stroke: #CFC8BA; fill: #F8F6F1;' />
+<polyline points='475.20,670.34 475.20,643.29 ' style='stroke-width: 1.65; stroke: #A83324;' />
+<text x='484.56' y='660.10' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='273.64px' lengthAdjust='spacingAndGlyphs'>存储密度：顺序表 = 1（无指针开销）；单链表 &lt; 1（含 next 指针域）</text>
+<rect x='1038.05' y='648.17' width='60.67' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #EFECE4;' />
+<text x='1068.38' y='659.61' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='40.89px' lengthAdjust='spacingAndGlyphs'>作业一 选35</text>
+<rect x='475.20' y='677.10' width='630.72' height='27.06' style='stroke-width: 0.64; stroke: #1E4DB7; fill: #E9EFFB;' />
+<polyline points='475.20,704.16 475.20,677.10 ' style='stroke-width: 1.65; stroke: #A83324;' />
+<text x='484.56' y='693.92' style='font-size: 8.70px;fill: #161614; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='321.12px' lengthAdjust='spacingAndGlyphs'>高频按位查/取前驱、长度可预估 -&gt; 选顺序表；频繁插删、长度动态未知 -&gt; 选链表</text>
+<rect x='1038.24' y='681.99' width='60.48' height='17.28' style='stroke-width: 0.75; stroke: none; fill: #1E4DB7;' />
+<text x='1068.48' y='693.43' text-anchor='middle' style='font-size: 7.40px; font-weight: bold;fill: #F8F6F1; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='30.56px' lengthAdjust='spacingAndGlyphs'>复习 S31</text>
+<polyline points='30.24,718.56 1107.36,718.56 ' style='stroke-width: 0.60; stroke: #CFC8BA;' />
+<text x='31.68' y='732.99' style='font-size: 7.70px;fill: #66635B; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;' textLength='668.61px' lengthAdjust='spacingAndGlyphs'>R 4.6.1 矢量绘制（svglite + grid） | 数据依据：广工 2025 课堂课件、总复习 PPT、2022–2023 两套 A 卷与教材 Word | 对应作业一第 2 章（61题）、A卷654 填空1–3/综合2、A卷592 约瑟夫环</text>
+</g>
+</g>
+</svg>
