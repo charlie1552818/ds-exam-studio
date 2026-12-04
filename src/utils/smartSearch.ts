@@ -14,12 +14,12 @@ const SYNONYM_MAP: Record<string, string[]> = {
   bfs: ['广度优先', '广度优先搜索'],
   aoe: ['关键路径', '关键活动'],
   aov: ['拓扑排序', '拓扑序列'],
-  kmp: ['next', '模式匹配', '失配'],
-  bf: ['朴素模式匹配', '暴力匹配', '回溯'],
+  kmp: ['模式匹配', 'next数组', '克努特'],
+  bf: ['朴素模式匹配', '暴力匹配'],
   赫夫曼: ['哈夫曼', '最优二叉树', 'wpl'],
   哈夫曼: ['赫夫曼', '最优二叉树', 'wpl'],
   huffman: ['哈夫曼', 'wpl'],
-  循环队: ['循环队列', 'front', 'rear'],
+  循环队: ['循环队列'],
   链队: ['链队列'],
   链栈: ['链式栈'],
   散列: ['哈希', 'hash', '装填因子'],
@@ -28,7 +28,7 @@ const SYNONYM_MAP: Record<string, string[]> = {
   折半: ['折半查找', '二分'],
   约瑟夫: ['约瑟夫环', '循环单链表'],
   三元组: ['稀疏矩阵', '快速转置'],
-  快速转置: ['cpot', 'num', '三元组'],
+  快速转置: ['cpot', '三元组'],
   线索: ['线索二叉树', 'ltag', 'rtag'],
   拓扑: ['拓扑排序', 'aov'],
   最短路: ['dijkstra', '最短路径'],
@@ -171,13 +171,18 @@ export function expandSearchQuery(rawQuery: string): ExpandedQuery {
   };
 }
 
-export function matchesSmartText(haystack: string, expanded: ExpandedQuery): boolean {
-  if (expanded.terms.length === 0) return true;
+export function scoreSmartText(haystack: string, expanded: ExpandedQuery): number {
+  if (expanded.terms.length === 0) return 2;
   const low = haystack.toLowerCase();
+  if (expanded.raw && low.includes(expanded.raw)) return 2;
   for (const t of expanded.terms) {
-    if (low.includes(t)) return true;
+    if (low.includes(t)) return 1;
   }
-  return false;
+  return 0;
+}
+
+export function matchesSmartText(haystack: string, expanded: ExpandedQuery): boolean {
+  return scoreSmartText(haystack, expanded) > 0;
 }
 
 export function pickHighlightTerm(haystack: string, expanded: ExpandedQuery): string | undefined {

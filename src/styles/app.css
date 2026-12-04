@@ -3660,6 +3660,17 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+.resume-strip__actions .btn {
+  max-width: 100%;
+  overflow: hidden;
+}
+.resume-strip__actions .btn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Chapter Mastery Map (各章掌握热力图) */
@@ -3679,10 +3690,15 @@
   align-items: center;
 }
 .mastery-row__name {
+  order: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+.mastery-row > .btn {
+  order: 2;
+  justify-self: end;
 }
 .mastery-row__name strong {
   font-size: var(--text-14);
@@ -3694,6 +3710,7 @@
   color: var(--color-text-3);
 }
 .mastery-row__bar-wrap {
+  order: 3;
   grid-column: 1 / -1;
   display: flex;
   align-items: center;

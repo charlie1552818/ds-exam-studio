@@ -23,7 +23,7 @@ import { HighlightedText } from './VerbatimLocatorBar';
 import { RichInline } from './RichExamContent';
 import { PPT_PDF_MAP } from './ContextDrawer';
 import { EmptyState, ScrollStrip, SkeletonCards } from './UiPrimitives';
-import { expandSearchQuery, matchesSmartText, pickHighlightTerm } from '../utils/smartSearch';
+import { expandSearchQuery, pickHighlightTerm, scoreSmartText } from '../utils/smartSearch';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 
@@ -146,32 +146,47 @@ export function TextbookReader({
 
   const tbResultsAll = useMemo(() => {
     if (!corpus) return [];
-    return corpus.filter((r) => {
-      if (docFilter !== 'all' && r.docFile !== docFilter) return false;
-      return matchesSmartText(`${r.text} ${r.chapter} ${r.section}`, expandedQuery);
-    });
+    const exact: CorpusRecord[] = [];
+    const alias: CorpusRecord[] = [];
+    for (const r of corpus) {
+      if (docFilter !== 'all' && r.docFile !== docFilter) continue;
+      const sc = scoreSmartText(`${r.text} ${r.chapter} ${r.section}`, expandedQuery);
+      if (sc === 2) exact.push(r);
+      else if (sc === 1) alias.push(r);
+    }
+    return exact.length > 0 && alias.length > 0 ? [...exact, ...alias] : exact.length > 0 ? exact : alias;
   }, [corpus, docFilter, expandedQuery]);
   const tbResults = useMemo(() => tbResultsAll.slice(0, 80), [tbResultsAll]);
 
   const pptResultsAll = useMemo(() => {
     if (!pptCorpus) return [];
-    return pptCorpus.filter((r) => {
-      if (pptDocFilter !== 'all' && r.docFile !== pptDocFilter) return false;
-      return matchesSmartText(`${r.text} ${r.title} ${r.chapter}`, expandedQuery);
-    });
+    const exact: PptCorpusRecord[] = [];
+    const alias: PptCorpusRecord[] = [];
+    for (const r of pptCorpus) {
+      if (pptDocFilter !== 'all' && r.docFile !== pptDocFilter) continue;
+      const sc = scoreSmartText(`${r.text} ${r.title} ${r.chapter}`, expandedQuery);
+      if (sc === 2) exact.push(r);
+      else if (sc === 1) alias.push(r);
+    }
+    return exact.length > 0 && alias.length > 0 ? [...exact, ...alias] : exact.length > 0 ? exact : alias;
   }, [pptCorpus, pptDocFilter, expandedQuery]);
   const pptResults = useMemo(() => pptResultsAll.slice(0, 80), [pptResultsAll]);
 
   const pdfResultsAll = useMemo(() => {
     if (!notesCorpus) return [];
-    return notesCorpus.filter((r) => {
+    const exact: NotesCorpusRecord[] = [];
+    const alias: NotesCorpusRecord[] = [];
+    for (const r of notesCorpus) {
       if (pdfDocFilter === 'mooc_all') {
-        if (!r.docKey.startsWith('mooc-')) return false;
+        if (!r.docKey.startsWith('mooc-')) continue;
       } else if (pdfDocFilter !== 'all' && r.docKey !== pdfDocFilter) {
-        return false;
+        continue;
       }
-      return matchesSmartText(`${r.text} ${r.title} ${r.chapter}`, expandedQuery);
-    });
+      const sc = scoreSmartText(`${r.text} ${r.title} ${r.chapter}`, expandedQuery);
+      if (sc === 2) exact.push(r);
+      else if (sc === 1) alias.push(r);
+    }
+    return exact.length > 0 && alias.length > 0 ? [...exact, ...alias] : exact.length > 0 ? exact : alias;
   }, [notesCorpus, pdfDocFilter, expandedQuery]);
   const pdfResults = useMemo(() => pdfResultsAll.slice(0, 80), [pdfResultsAll]);
 
