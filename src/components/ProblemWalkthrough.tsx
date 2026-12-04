@@ -5,13 +5,18 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ClipboardCheck,
   Copy,
   Eye,
   EyeOff,
   History,
+  ListFilter,
   Presentation,
   RotateCcw,
+  Search,
+  Sparkles,
   StepForward,
+  X,
   XCircle,
 } from 'lucide-react';
 import type { Chapter, Problem, UserAnnotationState } from '../types';
@@ -19,6 +24,7 @@ import { DiagramRenderer } from './InteractiveDiagrams';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { parsePptRefChips } from '../utils/pptRefParser';
+import { EmptyState, MobileSheet, ScrollStrip } from './UiPrimitives';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 const RATING_LABELS: Record<SelfRating, string> = {
@@ -98,8 +104,12 @@ export function ProblemWalkthrough({
   const [practiceSubmittedMap, setPracticeSubmittedMap] = useState<Record<string, boolean>>({});
   const [practiceShowFullMap, setPracticeShowFullMap] = useState<Record<string, boolean>>({});
   const [historyOpenMap, setHistoryOpenMap] = useState<Record<string, boolean>>({});
-  const [selectedMcqGuess, setSelectedMcqGuess] = useState<string | null>(null);
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
+  const [mobileRailOpen, setMobileRailOpen] = useState(false);
+
+  // Step-by-step walkthrough player state (guided mode)
+  const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
+  const [stepPlayerFocused, setStepPlayerFocused] = useState<boolean>(false);
 
   const visibleProblems = useMemo(() => {
     return problems.filter((p) => {
@@ -135,8 +145,9 @@ export function ProblemWalkthrough({
     : 0;
 
   useEffect(() => {
-    setSelectedMcqGuess(null);
     setCopiedWhich(null);
+    setActiveStepIdx(0);
+    setStepPlayerFocused(false);
     if (studyMode === 'blind') {
       setRevealedCount(0);
       setShowAnswerInBlind(false);
@@ -155,36 +166,35 @@ export function ProblemWalkthrough({
   const renderDirectLocateBar = (prob: Problem) => {
     const pptChips = parsePptRefChips(prob.pptRef, prob.chapterId);
     const tbLocators = prob.triggers.slice(0, 2).map((t) => t.locator);
+    if (pptChips.length === 0 && tbLocators.length === 0) return null;
 
     return (
-      <div className="direct-locate-bar" aria-label="本题直达 PPT 与教材定位">
-        <span className="direct-locate-bar__label">一键打开原件定位：</span>
-        <div className="mock-q__anchors">
-          {pptChips.map((chip) => (
-            <button
-              key={`${chip.docFile}-${chip.slideNum}`}
-              type="button"
-              className="btn btn--accent-outline btn--sm mock-anchor-btn"
-              onClick={() => onOpenPptRef(chip.docFile, chip.slideNum)}
-            >
-              <Presentation size={13} aria-hidden="true" />
-              <span>直达 PPT：{chip.label}</span>
-            </button>
-          ))}
-          {tbLocators.map((loc, idx) => (
-            <button
-              key={`${loc.corpusId}-${idx}`}
-              type="button"
-              className="btn btn--quiet btn--sm mock-anchor-btn"
-              onClick={() => onOpenContext(loc.corpusId)}
-            >
-              <BookOpen size={13} aria-hidden="true" />
-              <span>
-                直达教材：{loc.section || loc.chapter} {loc.page}
-              </span>
-            </button>
-          ))}
-        </div>
+      <div className="source-chip-row" aria-label="本题直达 PPT 与教材定位">
+        <span className="source-chip-row__label">直达原件：</span>
+        {pptChips.map((chip) => (
+          <button
+            key={`${chip.docFile}-${chip.slideNum}`}
+            type="button"
+            className="source-chip"
+            onClick={() => onOpenPptRef(chip.docFile, chip.slideNum)}
+          >
+            <Presentation size={13} aria-hidden="true" />
+            <span>PPT {chip.label}</span>
+          </button>
+        ))}
+        {tbLocators.map((loc, idx) => (
+          <button
+            key={`${loc.corpusId}-${idx}`}
+            type="button"
+            className="source-chip source-chip--muted"
+            onClick={() => onOpenContext(loc.corpusId)}
+          >
+            <BookOpen size={13} aria-hidden="true" />
+            <span>
+              教材 {loc.section || loc.chapter} {loc.page}
+            </span>
+          </button>
+        ))}
       </div>
     );
   };
@@ -195,30 +205,30 @@ export function ProblemWalkthrough({
     if (attempts.length === 0) return null;
 
     return (
-      <div className="practice-history-box">
+      <div className="history-box">
         <button
           type="button"
-          className="btn btn--quiet btn--sm"
+          className="btn btn--ghost btn--xs"
           onClick={() =>
             setHistoryOpenMap((prev) => ({ ...prev, [prob.id]: !prev[prob.id] }))
           }
         >
           <History size={13} aria-hidden="true" />
-          <span>{isOpen ? '收起本题历史作答' : `查看本题历史作答（${attempts.length} 次）`}</span>
+          <span>{isOpen ? '收起历史作答' : `历史作答（${attempts.length} 次）`}</span>
         </button>
 
         {isOpen && (
           <ul className="attempt-list">
             {attempts.map((a, idx) => (
               <li key={`${a.ts}-${idx}`} className="attempt-list__row">
-                <span className="num">{formatTime(a.ts)}</span>
+                <span className="attempt-list__time num">{formatTime(a.ts)}</span>
                 {a.selected && (
-                  <span className={a.isCorrect ? 'tag tag--ok' : 'tag tag--warn'}>
-                    选 {a.selected} · {a.isCorrect ? '正确' : '错误'}
+                  <span className={a.isCorrect ? 'badge badge--success' : 'badge badge--error'}>
+                    选 {a.selected} · {a.isCorrect ? '正确 ✓' : '错误 ✕'}
                   </span>
                 )}
                 {a.selfRating && (
-                  <span className="tag">自评：{RATING_LABELS[a.selfRating]}</span>
+                  <span className="badge">自评：{RATING_LABELS[a.selfRating]}</span>
                 )}
                 {a.draft && <span className="attempt-list__draft">草稿：{a.draft}</span>}
               </li>
@@ -229,252 +239,307 @@ export function ProblemWalkthrough({
     );
   };
 
+  const renderSidebarBody = (onPicked?: () => void) => (
+    <>
+      <div className="rail-search">
+        <div className="search-field">
+          <Search size={14} className="search-field__icon" aria-hidden="true" />
+          <label htmlFor="prob-search" className="visually-hidden">
+            筛选真题标题或题干
+          </label>
+          <input
+            id="prob-search"
+            type="search"
+            className="search-field__input"
+            placeholder="搜真题（KMP、AOE、哈夫曼）…"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              className="icon-btn icon-btn--xs"
+              aria-label="清空真题搜索"
+              onClick={() => setSearchTerm('')}
+            >
+              <X size={13} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {visibleProblems.length === 0 ? (
+        <EmptyState
+          icon={<ClipboardCheck size={20} />}
+          title="无匹配真题"
+          description="试试重置题型、试卷或章节筛选。"
+          action={
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
+              onClick={() => {
+                setTypeFilter('all');
+                setSearchTerm('');
+                onSelectChapter('all');
+              }}
+            >
+              重置筛选
+            </button>
+          }
+        />
+      ) : (
+        <ul className="rail-list">
+          {visibleProblems.map((p) => {
+            const solved = Boolean(userState.solvedProblems[p.id]);
+            const active = activeProblem?.id === p.id;
+            const paperTag = p.id.startsWith('exam654-') ? 'A卷654' : p.id.startsWith('exam592-') ? 'A卷592' : p.sourceBadge.split(' ')[0];
+            return (
+              <li key={p.id} className="rail-item">
+                <button
+                  type="button"
+                  className={active ? 'rail-item__btn rail-item__btn--active' : 'rail-item__btn'}
+                  aria-current={active ? 'true' : undefined}
+                  onClick={() => {
+                    onSelectProblem(p.id);
+                    onPicked?.();
+                  }}
+                >
+                  <div className="rail-item__badges">
+                    <span className="badge badge--xs">{p.typeLabel}</span>
+                    <span className="badge badge--xs badge--accent">{paperTag}</span>
+                    {solved && (
+                      <CheckCircle2
+                        size={14}
+                        className="rail-item__check"
+                        aria-label="已掌握"
+                      />
+                    )}
+                  </div>
+                  <span className="rail-item__title">
+                    <RichInline text={p.title} />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+
+  const showWalkthrough =
+    studyMode === 'guided' ||
+    (studyMode === 'practice' &&
+      activeProblem &&
+      (Boolean(userState.problemMcqPicks[activeProblem.id]) ||
+        Boolean(practiceSubmittedMap[activeProblem.id]) ||
+        Boolean(practiceShowFullMap[activeProblem.id]))) ||
+    studyMode === 'blind';
+
+  const isBlindMasked = studyMode === 'blind' && !showAnswerInBlind && revealedCount === 0;
+
   return (
-    <div>
-      {/* Filter bar: Question Type + Exam Paper + Chapter */}
-      <div className="filter-bar">
-        <div className="chapter-tabs" role="group" aria-label="按题型与试卷筛选">
+    <div className="problems-page">
+      {/* Single-row Toolbar: Type/Paper Chips + Chapter Select + Mode Segmented */}
+      <div className="toolbar-row toolbar-row--problems">
+        <button
+          type="button"
+          className="btn btn--secondary btn--sm mobile-only-btn"
+          onClick={() => setMobileRailOpen(true)}
+        >
+          <ListFilter size={15} aria-hidden="true" />
+          <span>目录（{visibleProblems.length}）</span>
+        </button>
+
+        <ScrollStrip role="group" ariaLabel="按题型与试卷筛选" className="toolbar-row__strip">
           {(
             [
-              ['all', `全部真题（${problems.length}）`],
+              ['all', `全部 ${problems.length}`],
               ['mcq', '选择题'],
-              ['short_answer', '代码与高频填空'],
-              ['calculation', '计算与画图题'],
-              ['comprehensive', '算法设计题'],
-              ['exam654', 'A卷闭卷(654)'],
-              ['exam592', 'A卷开卷(592)'],
+              ['short_answer', '代码与填空'],
+              ['calculation', '计算与画图'],
+              ['comprehensive', '算法设计'],
+              ['exam654', 'A卷654'],
+              ['exam592', 'A卷592'],
             ] as Array<[TypeFilter, string]>
           ).map(([id, label]) => (
             <button
               key={id}
               type="button"
-              className="chapter-chip"
+              className={typeFilter === id ? 'chip chip--active' : 'chip'}
               aria-pressed={typeFilter === id}
               onClick={() => setTypeFilter(id)}
             >
               {label}
             </button>
           ))}
-        </div>
+        </ScrollStrip>
 
-        <div className="segmented" role="group" aria-label="真题复习模式">
-          <button
-            type="button"
-            className="segmented__btn"
-            aria-pressed={studyMode === 'practice'}
-            onClick={() => onChangeStudyMode('practice')}
+        <div className="toolbar-row__right">
+          <label htmlFor="prob-chapter-select" className="visually-hidden">
+            按章节筛选真题
+          </label>
+          <select
+            id="prob-chapter-select"
+            className="select-input"
+            value={selectedChapter}
+            onChange={(e) => onSelectChapter(e.target.value)}
           >
-            实战自测
-          </button>
-          <button
-            type="button"
-            className="segmented__btn"
-            aria-pressed={studyMode === 'guided'}
-            onClick={() => onChangeStudyMode('guided')}
-          >
-            完整精讲
-          </button>
-          <button
-            type="button"
-            className="segmented__btn"
-            aria-pressed={studyMode === 'blind'}
-            onClick={() => onChangeStudyMode('blind')}
-          >
-            盲测遮挡
-          </button>
-        </div>
-      </div>
+            <option value="all">全部章节</option>
+            {chapters
+              .filter((ch) => problems.some((p) => p.chapterId === ch.id))
+              .map((ch) => (
+                <option key={ch.id} value={ch.id}>
+                  第{ch.num}章 {ch.title}
+                </option>
+              ))}
+          </select>
 
-      {/* Chapter sub-filter */}
-      <div className="filter-bar" style={{ marginTop: '-8px' }}>
-        <div className="chapter-tabs" role="group" aria-label="按章节筛选真题">
-          <button
-            type="button"
-            className="chapter-chip"
-            aria-pressed={selectedChapter === 'all'}
-            onClick={() => onSelectChapter('all')}
-          >
-            全部章节
-          </button>
-          {chapters
-            .filter((ch) => problems.some((p) => p.chapterId === ch.id))
-            .map((ch) => (
-              <button
-                key={ch.id}
-                type="button"
-                className="chapter-chip"
-                aria-pressed={selectedChapter === ch.id}
-                onClick={() => onSelectChapter(ch.id)}
-              >
-                第{ch.num}章 {ch.title}
-              </button>
-            ))}
-        </div>
-      </div>
-
-      <div className="workbench-grid">
-        <aside className="index-rail" aria-label="真题题型回顾目录">
-          <div className="rail-search">
-            <label htmlFor="prob-search" className="visually-hidden">
-              筛选真题标题或题干
-            </label>
-            <input
-              id="prob-search"
-              type="search"
-              className="text-input"
-              placeholder="搜真题关键词（如 KMP、AOE、哈夫曼）…"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          <div className="segmented" role="group" aria-label="真题复习模式">
+            <button
+              type="button"
+              className="segmented__btn"
+              aria-pressed={studyMode === 'practice'}
+              onClick={() => onChangeStudyMode('practice')}
+            >
+              实战自测
+            </button>
+            <button
+              type="button"
+              className="segmented__btn"
+              aria-pressed={studyMode === 'guided'}
+              onClick={() => onChangeStudyMode('guided')}
+            >
+              完整精讲
+            </button>
+            <button
+              type="button"
+              className="segmented__btn"
+              aria-pressed={studyMode === 'blind'}
+              onClick={() => onChangeStudyMode('blind')}
+            >
+              盲测遮挡
+            </button>
           </div>
+        </div>
+      </div>
 
-          {visibleProblems.length === 0 ? (
-            <div className="state-panel">
-              <p>当前筛选条件下没有匹配的真题精讲。</p>
-              <button
-                type="button"
-                className="btn btn--quiet btn--sm"
-                onClick={() => {
-                  setTypeFilter('all');
-                  setSearchTerm('');
-                  onSelectChapter('all');
-                }}
-              >
-                重置全部筛选
-              </button>
-            </div>
-          ) : (
-            <ul className="rail-list">
-              {visibleProblems.map((p) => {
-                const solved = Boolean(userState.solvedProblems[p.id]);
-                return (
-                  <li key={p.id} className="rail-item">
-                    <button
-                      type="button"
-                      className="rail-item__btn"
-                      aria-current={activeProblem?.id === p.id ? 'true' : undefined}
-                      onClick={() => onSelectProblem(p.id)}
-                    >
-                      <span className="rail-item__meta">
-                        <span>{p.typeLabel}</span>
-                        <span className={solved ? 'rail-item__done' : ''}>
-                          {solved ? '已掌握' : p.sourceBadge.split(' ')[0]}
-                        </span>
-                      </span>
-                      <span className="rail-item__title">{p.title}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+      <div className="two-pane">
+        <aside className="sticky-rail desktop-only-rail" aria-label="真题精讲目录">
+          {renderSidebarBody()}
         </aside>
 
-        <section className="desk" aria-label="真题精讲主工作区">
+        <section className="pane-main" aria-label="真题精讲主工作区">
           {!activeProblem ? (
-            <div className="state-panel">
-              <p>请从左侧列表选择一道真题开始精讲或实战自测。</p>
-            </div>
+            <EmptyState
+              icon={<ClipboardCheck size={24} />}
+              title="请选择一道真题"
+              description="从左侧目录挑选真题，支持分步演练、实战自测与盲测遮挡。"
+            />
           ) : (
-            <>
-              <header className="desk-header">
-                <div className="desk-header__top">
-                  <div className="source-row">
-                    <span className="tag tag--accent">{activeProblem.sourceBadge}</span>
-                    <span className="tag">{activeProblem.typeLabel}</span>
-                    {activeProblem.diagramType && <span className="tag tag--ok">含交互图解</span>}
+            <div className="reading-flow">
+              {/* Problem Header */}
+              <header className="detail-card-head">
+                <div className="detail-card-head__row">
+                  <div className="badge-row">
+                    <span className="badge badge--accent">{activeProblem.sourceBadge}</span>
+                    <span className="badge">{activeProblem.typeLabel}</span>
+                    {activeProblem.diagramType && (
+                      <span className="badge badge--info">含交互图解</span>
+                    )}
                   </div>
-                  <div className="mock-pager">
+
+                  <div className="btn-group">
                     <button
                       type="button"
-                      className="btn btn--quiet btn--sm"
+                      className="btn btn--secondary btn--sm"
                       disabled={activeIndex <= 0}
                       onClick={() => onSelectProblem(visibleProblems[activeIndex - 1].id)}
                     >
-                      <ArrowLeft size={13} aria-hidden="true" />
-                      上一题
+                      <ArrowLeft size={14} aria-hidden="true" />
+                      <span>上一题</span>
                     </button>
-                    <span className="tag num">
+                    <span className="pager-count num">
                       {activeIndex + 1} / {visibleProblems.length}
                     </span>
                     <button
                       type="button"
-                      className="btn btn--quiet btn--sm"
+                      className="btn btn--secondary btn--sm"
                       disabled={activeIndex >= visibleProblems.length - 1}
                       onClick={() => onSelectProblem(visibleProblems[activeIndex + 1].id)}
                     >
-                      下一题
-                      <ArrowRight size={13} aria-hidden="true" />
+                      <span>下一题</span>
+                      <ArrowRight size={14} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       className={
                         userState.solvedProblems[activeProblem.id]
-                          ? 'btn btn--primary btn--sm'
-                          : 'btn btn--quiet btn--sm'
+                          ? 'btn btn--success btn--sm'
+                          : 'btn btn--secondary btn--sm'
                       }
+                      aria-pressed={Boolean(userState.solvedProblems[activeProblem.id])}
                       onClick={() => onToggleSolved(activeProblem.id)}
                     >
-                      <CheckCircle2 size={14} aria-hidden="true" />
-                      {userState.solvedProblems[activeProblem.id] ? '已掌握' : '标记掌握'}
+                      <CheckCircle2 size={15} aria-hidden="true" />
+                      <span>{userState.solvedProblems[activeProblem.id] ? '已掌握' : '标记掌握'}</span>
                     </button>
                   </div>
                 </div>
-                <h2 className="desk-title">{activeProblem.title}</h2>
+                <h2 className="detail-card-head__title">
+                  <RichInline text={activeProblem.title} />
+                </h2>
               </header>
 
-              {/* Stem */}
-              <div className="study-block">
-                <div className="study-block__head">
-                  <div className="role-bar__left">
-                    <span className="role-pill role-pill--question">真题原题题面</span>
-                    <span className="role-hint">以下黑边白卡为试卷原始题目文字</span>
-                  </div>
+              {/* Original Question Card (原题 role) */}
+              <section className="role-card role-card--question" aria-label="真题原题题面">
+                <div className="role-card__meta">
+                  <span className="badge badge--ink">原题</span>
                   <button
                     type="button"
-                    className="btn btn--quiet btn--sm"
-                    onClick={() => handleCopyBlock('stem', `${activeProblem.title}\n\n${activeProblem.stem}`)}
+                    className="btn btn--ghost btn--xs"
+                    onClick={() =>
+                      handleCopyBlock('stem', `${activeProblem.title}\n\n${activeProblem.stem}`)
+                    }
                   >
                     {copiedWhich === 'stem' ? <Check size={13} /> : <Copy size={13} />}
                     <span>{copiedWhich === 'stem' ? '已复制题面' : '复制题面'}</span>
                   </button>
                 </div>
-                <div className="stem-box">
-                  <RichExamContent markdown={activeProblem.stem} />
-                </div>
 
+                <RichExamContent markdown={activeProblem.stem} />
                 {renderDirectLocateBar(activeProblem)}
                 <DiagramRenderer type={activeProblem.diagramType} />
-              </div>
+              </section>
 
-              {/* Practice Mode Interactive Box */}
+              {/* Practice Mode Interactive Area */}
               {studyMode === 'practice' && (
-                <div className="study-block">
-                  <div className="study-block__head">
-                    <h3 className="study-block__title">实战自测区（作答记录自动保存）</h3>
+                <section className="surface-card" aria-label="实战自测区">
+                  <div className="content-section__head">
+                    <h3>实战自测</h3>
                     <button
                       type="button"
-                      className="btn btn--quiet btn--sm"
+                      className="btn btn--ghost btn--sm"
                       onClick={() => {
                         onPracticeReset(activeProblem.id);
                         setPracticeSubmittedMap((m) => ({ ...m, [activeProblem.id]: false }));
                         setPracticeShowFullMap((m) => ({ ...m, [activeProblem.id]: false }));
                       }}
                     >
-                      <RotateCcw size={13} aria-hidden="true" />
-                      重置重刷本题
+                      <RotateCcw size={14} aria-hidden="true" />
+                      <span>重置重刷</span>
                     </button>
                   </div>
 
                   {activeProblem.type === 'mcq' && activeProblem.options ? (
-                    <div className="practice-mcq-list">
+                    <div className="option-list">
                       {activeProblem.options.map((opt) => {
                         const picked = userState.problemMcqPicks[activeProblem.id];
                         const isPicked = picked === opt.label;
                         const isAnswered = Boolean(picked);
-                        let cls = 'mock-opt-btn';
-                        if (isAnswered && opt.isCorrect) cls += ' mock-opt-btn--correct';
-                        else if (isAnswered && isPicked && !opt.isCorrect) cls += ' mock-opt-btn--wrong';
+                        let cls = 'option-card';
+                        if (isAnswered && opt.isCorrect) cls += ' option-card--correct';
+                        else if (isAnswered && isPicked && !opt.isCorrect) cls += ' option-card--wrong';
                         return (
                           <button
                             key={opt.label}
@@ -484,15 +549,19 @@ export function ProblemWalkthrough({
                               onPracticeMcqPick(activeProblem.id, opt.label, opt.isCorrect)
                             }
                           >
-                            <span className="mock-opt-key">{opt.label}</span>
-                            <span className="mock-opt-text">
+                            <span className="option-card__bubble">{opt.label}</span>
+                            <span className="option-card__text">
                               <RichInline text={opt.optionText} />
                             </span>
                             {isAnswered && opt.isCorrect && (
-                              <CheckCircle2 size={16} className="mock-opt-icon" />
+                              <span className="option-card__status option-card__status--ok">
+                                <CheckCircle2 size={18} aria-hidden="true" />
+                              </span>
                             )}
                             {isAnswered && isPicked && !opt.isCorrect && (
-                              <XCircle size={16} className="mock-opt-icon" />
+                              <span className="option-card__status option-card__status--err">
+                                <XCircle size={18} aria-hidden="true" />
+                              </span>
                             )}
                           </button>
                         );
@@ -505,9 +574,9 @@ export function ProblemWalkthrough({
                       </label>
                       <textarea
                         id={`draft-${activeProblem.id}`}
-                        className="personal-note-input"
+                        className="textarea"
                         rows={5}
-                        placeholder="先在这里自己写出关键公式、填空代码、栈状态表或伪代码思路，再点「提交核对标准答案」…"
+                        placeholder="先在这里写出关键公式、填空代码、栈状态表或伪代码思路，再点「提交核对标准答案」…"
                         value={userState.problemDrafts[activeProblem.id] ?? ''}
                         onChange={(e) => onPracticeDraftChange(activeProblem.id, e.target.value)}
                       />
@@ -521,18 +590,18 @@ export function ProblemWalkthrough({
                           }}
                         >
                           <Eye size={14} aria-hidden="true" />
-                          提交并核对标准解答
+                          <span>提交并核对标准解答</span>
                         </button>
-                        <div className="mock-pager">
-                          <span className="tag">自评掌握度：</span>
+                        <div className="btn-group">
+                          <span className="section-hint">自评：</span>
                           {(['mastered', 'fuzzy', 'missed'] as SelfRating[]).map((r) => (
                             <button
                               key={r}
                               type="button"
                               className={
                                 userState.problemRatings[activeProblem.id] === r
-                                  ? 'btn btn--accent-outline btn--sm'
-                                  : 'btn btn--quiet btn--sm'
+                                  ? 'chip chip--active chip--sm'
+                                  : 'chip chip--sm'
                               }
                               onClick={() => onPracticeRate(activeProblem.id, r)}
                             >
@@ -545,216 +614,379 @@ export function ProblemWalkthrough({
                   )}
 
                   {renderProblemHistory(activeProblem)}
-                </div>
+                </section>
               )}
 
               {/* Blind Mode Controls */}
               {studyMode === 'blind' && (
-                <div className="blind-controls">
-                  <button
-                    type="button"
-                    className="btn btn--primary btn--sm"
-                    disabled={revealedCount >= totalUnits}
-                    onClick={() => setRevealedCount((c) => Math.min(totalUnits, c + 1))}
-                  >
-                    <StepForward size={14} aria-hidden="true" />
-                    逐步揭晓下一解析步（{Math.min(revealedCount, totalUnits)}/{totalUnits}）
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn--quiet btn--sm"
-                    onClick={() => {
-                      setRevealedCount(99);
-                      setShowAnswerInBlind(true);
-                    }}
-                  >
-                    <Eye size={14} aria-hidden="true" />
-                    全部展开
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn--quiet btn--sm"
-                    onClick={() => {
-                      setRevealedCount(0);
-                      setShowAnswerInBlind(false);
-                    }}
-                  >
-                    <EyeOff size={14} aria-hidden="true" />
-                    重新遮挡
-                  </button>
+                <div className="blind-bar" role="region" aria-label="盲测揭晓控制">
+                  <div className="btn-group">
+                    <button
+                      type="button"
+                      className="btn btn--primary btn--sm"
+                      disabled={revealedCount >= totalUnits}
+                      onClick={() => setRevealedCount((c) => Math.min(totalUnits, c + 1))}
+                    >
+                      <StepForward size={14} aria-hidden="true" />
+                      <span>
+                        逐步揭晓（{Math.min(revealedCount, totalUnits)}/{totalUnits}）
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() => {
+                        setRevealedCount(99);
+                        setShowAnswerInBlind(true);
+                      }}
+                    >
+                      <Eye size={14} aria-hidden="true" />
+                      <span>全部显示</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm"
+                      onClick={() => {
+                        setRevealedCount(0);
+                        setShowAnswerInBlind(false);
+                      }}
+                    >
+                      <EyeOff size={14} aria-hidden="true" />
+                      <span>重新遮挡</span>
+                    </button>
+                  </div>
                 </div>
               )}
 
-              {/* Triggers */}
-              {(studyMode === 'guided' ||
-                (studyMode === 'practice' &&
-                  (Boolean(userState.problemMcqPicks[activeProblem.id]) ||
-                    Boolean(practiceSubmittedMap[activeProblem.id]) ||
-                    Boolean(practiceShowFullMap[activeProblem.id]))) ||
-                (studyMode === 'blind' && revealedCount > 0)) && (
-                <>
-                  {activeProblem.triggers.length > 0 && (
-                    <div className="study-block">
-                      <h3 className="study-block__title">一、审题触发信号（看到什么词就想到什么考点）</h3>
-                      <div className="trigger-grid">
-                        {activeProblem.triggers.map((t, idx) => (
-                          <div key={idx} className="trigger-card">
-                            <div className="trigger-card__clause">「{t.stemClause}」</div>
-                            <div className="trigger-card__kp">→ {t.knowledgePoint}</div>
-                            <p className="trigger-card__why">{t.why}</p>
-                            <LocatorBar locator={t.locator} onOpenContext={onOpenContext} />
-                          </div>
-                        ))}
-                      </div>
+              {/* Walkthrough & Answers */}
+              {showWalkthrough && (
+                <div className={isBlindMasked ? 'blind-shell blind-shell--masked' : 'blind-shell'}>
+                  {isBlindMasked && (
+                    <div className="blind-overlay">
+                      <button
+                        type="button"
+                        className="btn btn--primary"
+                        onClick={() => {
+                          setRevealedCount(1);
+                          setShowAnswerInBlind(false);
+                        }}
+                      >
+                        <Eye size={16} aria-hidden="true" />
+                        <span>点击显示解析与答案</span>
+                      </button>
                     </div>
                   )}
 
-                  {/* Options breakdown for MCQ */}
-                  {activeProblem.type === 'mcq' && activeProblem.options && (
-                    <div className="study-block">
-                      <h3 className="study-block__title">二、逐项排除与考点拆解</h3>
-                      <div className="step-stack">
-                        {activeProblem.options.slice(0, revealedCount).map((opt) => (
-                          <article
-                            key={opt.label}
-                            className={
-                              opt.isCorrect ? 'step-card step-card--correct' : 'step-card'
-                            }
-                          >
-                            <header className="step-card__head">
-                              <strong>
-                                选项 {opt.label}：{opt.optionText}
-                              </strong>
-                              <span className={opt.isCorrect ? 'tag tag--ok' : 'tag'}>
-                                {opt.examReadyVerdict}
-                              </span>
-                            </header>
-                            <p className="step-card__body">
-                              <RichInline text={opt.teacherWalkthrough} />
-                            </p>
-                            <div className="step-card__note">旁批：{opt.marginNote}</div>
-                            {opt.citations.map((c, ci) => (
-                              <VerbatimCitationBlock
-                                key={ci}
-                                citation={c}
-                                onOpenContext={onOpenContext}
-                              />
-                            ))}
-                          </article>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Step-by-step walkthrough */}
-                  <div className="study-block">
-                    <div className="role-bar">
-                      <div className="role-bar__left">
-                        <span className="role-pill role-pill--answer">辅导精讲与解题步骤</span>
-                        <h3 className="study-block__title" style={{ margin: 0 }}>
-                          {activeProblem.type === 'mcq' ? '核心推导逻辑' : '分步解题精讲'}
-                        </h3>
-                      </div>
-                      <span className="role-hint">以下为助教拆解与辅导文字，非原题文字</span>
-                    </div>
-                    <div className="step-stack">
-                      {activeProblem.steps.slice(0, revealedCount).map((st, idx) => (
-                        <article
-                          key={idx}
-                          className={
-                            st.kind === 'derivation' ? 'step-card step-card--derive' : 'step-card'
-                          }
-                        >
-                          <header className="step-card__head">
-                            <strong>{st.title}</strong>
-                            <span className="tag">
-                              {st.kind === 'textbook'
-                                ? '教材原话'
-                                : st.kind === 'ppt_priority'
-                                  ? 'PPT 核心'
-                                  : st.derivedFromDefinition ?? '严格推导'}
-                            </span>
-                          </header>
-                          <div className="step-card__body">
-                            <RichExamContent markdown={st.teacherWalkthrough} />
-                          </div>
-                          <div className="step-card__note">考场速记：{st.marginNote}</div>
-                          {st.citations.map((c, ci) => (
-                            <VerbatimCitationBlock
-                              key={ci}
-                              citation={c}
-                              onOpenContext={onOpenContext}
-                            />
+                  <div className={isBlindMasked ? 'blind-content blind-content--blur' : 'blind-content'}>
+                    {/* 1. Triggers */}
+                    {activeProblem.triggers.length > 0 && (
+                      <section className="content-section" aria-label="审题触发信号">
+                        <div className="content-section__head">
+                          <h3>审题触发信号</h3>
+                        </div>
+                        <div className="trigger-grid">
+                          {activeProblem.triggers.map((t, idx) => (
+                            <div key={idx} className="trigger-card">
+                              <div className="trigger-pair">
+                                <span className="trigger-pair__cue">「{t.stemClause}」</span>
+                                <ArrowRight size={13} className="trigger-pair__arrow" aria-hidden="true" />
+                                <span className="badge badge--accent">{t.knowledgePoint}</span>
+                              </div>
+                              <p className="trigger-card__why">
+                                <RichInline text={t.why} />
+                              </p>
+                              <LocatorBar locator={t.locator} onOpenContext={onOpenContext} />
+                            </div>
                           ))}
-                        </article>
-                      ))}
-                    </div>
+                        </div>
+                      </section>
+                    )}
+
+                    {/* 2. Option-by-option Elimination (MCQ) */}
+                    {activeProblem.type === 'mcq' && activeProblem.options && (
+                      <section className="content-section" aria-label="逐项排除与考点拆解">
+                        <div className="content-section__head">
+                          <h3>逐项排除</h3>
+                        </div>
+                        <div className="elim-stack">
+                          {activeProblem.options
+                            .slice(0, Math.max(1, revealedCount))
+                            .map((opt) => (
+                              <article
+                                key={opt.label}
+                                className={
+                                  opt.isCorrect ? 'elim-card elim-card--correct' : 'elim-card'
+                                }
+                              >
+                                <header className="elim-card__head">
+                                  <div className="elim-card__title">
+                                    <span className="option-card__bubble option-card__bubble--sm">
+                                      {opt.label}
+                                    </span>
+                                    <strong>
+                                      <RichInline text={opt.optionText} />
+                                    </strong>
+                                  </div>
+                                  <span
+                                    className={
+                                      opt.isCorrect ? 'badge badge--success' : 'badge badge--error'
+                                    }
+                                  >
+                                    {opt.isCorrect ? '正确 ✓' : '排除 ✕'} · {opt.examReadyVerdict}
+                                  </span>
+                                </header>
+                                <p className="elim-card__body">
+                                  <RichInline text={opt.teacherWalkthrough} />
+                                </p>
+                                <div className="margin-callout">
+                                  <strong>旁批：</strong>
+                                  <RichInline text={opt.marginNote} />
+                                </div>
+                                {opt.citations.map((c, ci) => (
+                                  <VerbatimCitationBlock
+                                    key={ci}
+                                    citation={c}
+                                    onOpenContext={onOpenContext}
+                                  />
+                                ))}
+                              </article>
+                            ))}
+                        </div>
+                      </section>
+                    )}
+
+                    {/* 3. Step-by-step Walkthrough with Interactive Step Player */}
+                    {activeProblem.steps.length > 0 && (
+                      <section className="content-section" aria-label="分步解题精讲">
+                        <div className="stepper-bar">
+                          <div className="stepper-bar__left">
+                            <span className="badge badge--accent">辅导精讲</span>
+                            <h3>{activeProblem.type === 'mcq' ? '核心推导逻辑' : '分步解题精讲'}</h3>
+                            {activeProblem.steps.length > 1 && (
+                              <div className="stepper-dots" role="tablist" aria-label="步骤进度指示">
+                                {activeProblem.steps.map((s, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={stepPlayerFocused && activeStepIdx === idx}
+                                    aria-label={`跳至第 ${idx + 1} 步：${s.title}`}
+                                    className={
+                                      stepPlayerFocused
+                                        ? idx === activeStepIdx
+                                          ? 'stepper-dot stepper-dot--active'
+                                          : idx < activeStepIdx
+                                            ? 'stepper-dot stepper-dot--done'
+                                            : 'stepper-dot'
+                                        : 'stepper-dot stepper-dot--done'
+                                    }
+                                    onClick={() => {
+                                      setStepPlayerFocused(true);
+                                      setActiveStepIdx(idx);
+                                    }}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          {activeProblem.steps.length > 1 && (
+                            <div className="btn-group">
+                              <span className="pager-count num">
+                                步骤 {stepPlayerFocused ? activeStepIdx + 1 : activeProblem.steps.length} /{' '}
+                                {activeProblem.steps.length}
+                              </span>
+                              <button
+                                type="button"
+                                className="btn btn--secondary btn--xs"
+                                disabled={!stepPlayerFocused || activeStepIdx <= 0}
+                                onClick={() => setActiveStepIdx((i) => Math.max(0, i - 1))}
+                              >
+                                <ArrowLeft size={13} aria-hidden="true" />
+                                <span>上一步</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn--secondary btn--xs"
+                                disabled={
+                                  stepPlayerFocused && activeStepIdx >= activeProblem.steps.length - 1
+                                }
+                                onClick={() => {
+                                  if (!stepPlayerFocused) {
+                                    setStepPlayerFocused(true);
+                                    setActiveStepIdx(0);
+                                  } else {
+                                    setActiveStepIdx((i) =>
+                                      Math.min(activeProblem.steps.length - 1, i + 1),
+                                    );
+                                  }
+                                }}
+                              >
+                                <span>下一步</span>
+                                <ArrowRight size={13} aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn--ghost btn--xs"
+                                onClick={() => {
+                                  if (stepPlayerFocused && activeStepIdx === 0) {
+                                    setStepPlayerFocused(false);
+                                  } else {
+                                    setStepPlayerFocused(true);
+                                    setActiveStepIdx(0);
+                                  }
+                                }}
+                              >
+                                <RotateCcw size={13} aria-hidden="true" />
+                                <span>{stepPlayerFocused ? '显示全部' : '从头演练'}</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="step-stack">
+                          {activeProblem.steps
+                            .slice(0, studyMode === 'blind' ? Math.max(1, revealedCount) : activeProblem.steps.length)
+                            .map((st, idx) => {
+                              const isCurrent = stepPlayerFocused && idx === activeStepIdx;
+                              const isFinished = stepPlayerFocused && idx < activeStepIdx;
+                              const isFuture = stepPlayerFocused && idx > activeStepIdx;
+                              return (
+                                <article
+                                  key={idx}
+                                  className={[
+                                    'role-card role-card--guide step-card',
+                                    isCurrent ? 'step-card--current' : '',
+                                    isFinished ? 'step-card--done' : '',
+                                    isFuture ? 'step-card--upcoming' : '',
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' ')}
+                                  onClick={() => {
+                                    if (stepPlayerFocused) setActiveStepIdx(idx);
+                                  }}
+                                >
+                                  <header className="step-card__head">
+                                    <div className="step-card__title-wrap">
+                                      <span className="step-index num">{idx + 1}</span>
+                                      <strong>
+                                        <RichInline text={st.title} />
+                                      </strong>
+                                    </div>
+                                    <span className="badge">
+                                      {st.kind === 'textbook'
+                                        ? '教材原话'
+                                        : st.kind === 'ppt_priority'
+                                          ? 'PPT 核心'
+                                          : st.derivedFromDefinition ?? '严格推导'}
+                                    </span>
+                                  </header>
+                                  <div className="step-card__body">
+                                    <RichExamContent markdown={st.teacherWalkthrough} />
+                                  </div>
+                                  <div className="margin-callout">
+                                    <Sparkles size={13} aria-hidden="true" />
+                                    <span>
+                                      <strong>考场速记：</strong>
+                                      <RichInline text={st.marginNote} />
+                                    </span>
+                                  </div>
+                                  {st.citations.map((c, ci) => (
+                                    <VerbatimCitationBlock
+                                      key={ci}
+                                      citation={c}
+                                      onOpenContext={onOpenContext}
+                                    />
+                                  ))}
+                                </article>
+                              );
+                            })}
+                        </div>
+                      </section>
+                    )}
+
+                    {/* 4. Exam-Ready Model Answer (Success-Soft Card) */}
+                    {(studyMode !== 'blind' || showAnswerInBlind || revealedCount >= totalUnits) && (
+                      <section className="content-section" aria-label="考场标准满分答案">
+                        <div className="role-card role-card--answer">
+                          <div className="role-card__meta">
+                            <span className="badge badge--success">标准答案 · 考场满分模板</span>
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--xs"
+                              onClick={() => handleCopyBlock('ans', activeProblem.examReadyAnswer)}
+                            >
+                              {copiedWhich === 'ans' ? <Check size={13} /> : <Copy size={13} />}
+                              <span>{copiedWhich === 'ans' ? '已复制答案' : '复制标准答案'}</span>
+                            </button>
+                          </div>
+
+                          <RichExamContent markdown={activeProblem.examReadyAnswer} />
+                        </div>
+
+                        <div className="recap-grid">
+                          <div className="recap-item">
+                            <span className="recap-item__label">一句话核心</span>
+                            <p>
+                              <RichInline text={activeProblem.closingRecap.oneSentenceCore} />
+                            </p>
+                          </div>
+                          <div className="recap-item">
+                            <span className="recap-item__label">防坑条件</span>
+                            <p>
+                              <RichInline text={activeProblem.closingRecap.keyConditions} />
+                            </p>
+                          </div>
+                          <div className="recap-item">
+                            <span className="recap-item__label">触发情景</span>
+                            <p>
+                              <RichInline text={activeProblem.closingRecap.whyTriggered} />
+                            </p>
+                          </div>
+                        </div>
+
+                        {activeProblem.annotationBundle.length > 0 && (
+                          <div className="bundle-checklist">
+                            {activeProblem.annotationBundle.map((b) => {
+                              const checked = Boolean(userState.checkedIds[b.id]);
+                              return (
+                                <label
+                                  key={b.id}
+                                  className={checked ? 'check-pill check-pill--checked' : 'check-pill'}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => onToggleChecked(b.id)}
+                                  />
+                                  <span className="check-pill__box" aria-hidden="true">
+                                    {checked && <Check size={12} />}
+                                  </span>
+                                  <span>
+                                    [{b.sourceTag}] <RichInline text={b.note} />
+                                  </span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </section>
+                    )}
                   </div>
-
-                  {/* Exam-ready answer */}
-                  {(studyMode !== 'blind' || showAnswerInBlind || revealedCount >= totalUnits) && (
-                    <div className="study-block">
-                      <div className="study-block__head">
-                        <h3 className="study-block__title">考场标准满分答案</h3>
-                        <button
-                          type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={() => handleCopyBlock('ans', activeProblem.examReadyAnswer)}
-                        >
-                          {copiedWhich === 'ans' ? <Check size={13} /> : <Copy size={13} />}
-                          <span>{copiedWhich === 'ans' ? '已复制答案' : '复制标准答案'}</span>
-                        </button>
-                      </div>
-                      <div className="answer-panel">
-                        <RichExamContent markdown={activeProblem.examReadyAnswer} />
-                      </div>
-
-                      <div className="recap-box">
-                        <div>
-                          <strong>一句话核心：</strong>
-                          <RichInline text={activeProblem.closingRecap.oneSentenceCore} />
-                        </div>
-                        <div>
-                          <strong>防坑条件：</strong>
-                          <RichInline text={activeProblem.closingRecap.keyConditions} />
-                        </div>
-                        <div>
-                          <strong>触发情景：</strong>
-                          <RichInline text={activeProblem.closingRecap.whyTriggered} />
-                        </div>
-                      </div>
-
-                      {/* Annotation checklist */}
-                      {activeProblem.annotationBundle.length > 0 && (
-                        <div className="bundle-checklist">
-                          {activeProblem.annotationBundle.map((b) => {
-                            const checked = Boolean(userState.checkedIds[b.id]);
-                            return (
-                              <label key={b.id} className="check-toggle">
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={() => onToggleChecked(b.id)}
-                                />
-                                <span>
-                                  [{b.sourceTag}] {b.note}
-                                </span>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </>
+                </div>
               )}
-
-              {/* Unused state safeguard */}
-              {selectedMcqGuess && <span className="visually-hidden">{selectedMcqGuess}</span>}
-            </>
+            </div>
           )}
         </section>
       </div>
+
+      <MobileSheet
+        open={mobileRailOpen}
+        title={`真题精讲目录（${visibleProblems.length}）`}
+        onClose={() => setMobileRailOpen(false)}
+      >
+        {renderSidebarBody(() => setMobileRailOpen(false))}
+      </MobileSheet>
     </div>
   );
 }

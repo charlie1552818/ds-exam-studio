@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, ClipboardCheck, Layers, Network, Search } from 'lucide-react';
+import {
+  BookOpen,
+  ClipboardCheck,
+  Layers,
+  Moon,
+  Network,
+  Search,
+  Sun,
+} from 'lucide-react';
 import rawStudyData from './data/studyData.json';
 import type {
   ContextDrawerTarget,
@@ -22,12 +30,72 @@ import { ProblemWalkthrough } from './components/ProblemWalkthrough';
 import { MockExamBank } from './components/MockExamBank';
 import { TextbookReader } from './components/TextbookReader';
 import { ContextDrawer } from './components/ContextDrawer';
+import { ProgressRing, UsageTipPopover } from './components/UiPrimitives';
 
 const studyData = rawStudyData as StudyData;
 const STORAGE_KEY = 'ds-exam-studio-annotations-v1';
 const MOCK_STORAGE_KEY = 'ds-exam-studio-quiz-v1';
+const THEME_STORAGE_KEY = 'ds-exam-studio-theme-v1';
 
 type WorkspaceView = 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader';
+type ThemeMode = 'light' | 'dark';
+
+function detectInitialTheme(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore storage read errors
+  }
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
+}
+
+const NAV_ITEMS: Array<{
+  id: WorkspaceView;
+  label: string;
+  shortLabel: string;
+  title: string;
+  icon: typeof Network;
+}> = [
+  {
+    id: 'framework',
+    label: '导图与资料',
+    shortLabel: '导图',
+    title: '9 张矢量思维导图、分章蓝图与 41 份原始资料中心',
+    icon: Network,
+  },
+  {
+    id: 'knowledge',
+    label: '考点精读',
+    shortLabel: '考点',
+    title: '24 张分章高频考纲卡片与教材逐字对照',
+    icon: BookOpen,
+  },
+  {
+    id: 'problems',
+    label: '真题精讲',
+    shortLabel: '真题',
+    title: '26 道广工 A 卷真题分步精讲与考场满分答案',
+    icon: ClipboardCheck,
+  },
+  {
+    id: 'mockbank',
+    label: '在线刷题',
+    shortLabel: '刷题',
+    title: '22 套卷共 849 题自动判分、错题本与历次正确率曲线',
+    icon: Layers,
+  },
+  {
+    id: 'reader',
+    label: '全文检索',
+    shortLabel: '检索',
+    title: '秒搜教材 Word、原版 PPT 与真题/作业/MOOC PDF',
+    icon: Search,
+  },
+];
 
 function readUrlParams() {
   const params = new URLSearchParams(window.location.search);
@@ -153,6 +221,52 @@ export default function App() {
   const [mockError, setMockError] = useState<string | null>(null);
 
   const [drawerTarget, setDrawerTarget] = useState<ContextDrawerTarget | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>(() => detectInitialTheme());
+  const [scrolled, setScrolled] = useState(false);
+  const [readerFocusNonce, setReaderFocusNonce] = useState(0);
+
+  // Sync light/dark theme attribute & follow system if user hasn't explicitly overridden
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  }, []);
+
+  // Sticky topbar scroll elevation
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Global Ctrl/Cmd + K shortcut opens 全文检索 and focuses search bar
+  const handleOpenQuickSearch = useCallback(() => {
+    setActiveView('reader');
+    setReaderFocusNonce((n) => n + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        handleOpenQuickSearch();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleOpenQuickSearch]);
 
   // Sync URL query params
   useEffect(() => {
@@ -725,255 +839,322 @@ export default function App() {
       ? `${mockPractice.paperSubmissions[0].accuracyPct}%`
       : '待刷';
 
+  const isMac =
+    typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-workspace">
         跳至数据结构复习工作区
       </a>
 
-      <header className="topbar">
+      <header className={scrolled ? 'topbar topbar--scrolled' : 'topbar'}>
         <div className="topbar__inner">
-          <div className="brand">
-            <a
-              href="?view=framework"
-              className="brand__title"
-              onClick={(e) => {
-                e.preventDefault();
-                setActiveView('framework');
-              }}
-            >
-              数据结构工作台
-            </a>
-            <span className="brand__sub">思维导图 · 题型精讲 · 循环刷题</span>
-          </div>
+          <a
+            href="?view=framework"
+            className="brand"
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveView('framework');
+            }}
+          >
+            <span className="brand__mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="7" height="7" rx="2" fill="currentColor" />
+                <rect x="14" y="3" width="7" height="7" rx="2" fill="currentColor" opacity="0.45" />
+                <rect x="3" y="14" width="7" height="7" rx="2" fill="currentColor" opacity="0.45" />
+                <path
+                  d="M10 6.5h4M6.5 10v4M17.5 10v4.5a3 3 0 0 1-3 3H10"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            <span className="brand__name">数据结构工作台</span>
+          </a>
 
           <nav className="primary-tabs" role="tablist" aria-label="复习工作台主视图">
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'framework'}
-              title="查看 9 张高清动态缩放思维导图，下载全部 41 份原始课件、真题与 MOOC 讲义"
-              onClick={() => setActiveView('framework')}
-            >
-              <Network size={15} aria-hidden="true" />
-              <span>导图与资料</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'knowledge'}
-              title="24 张分章考纲精读卡片，对照教材逐字原文记录笔记与打卡"
-              onClick={() => setActiveView('knowledge')}
-            >
-              <BookOpen size={15} aria-hidden="true" />
-              <span>考点精读</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'problems'}
-              title="26 道两套广工 A 卷真题深度精讲：分步思路、动态图解与满分答案"
-              onClick={() => setActiveView('problems')}
-            >
-              <ClipboardCheck size={15} aria-hidden="true" />
-              <span>真题精讲</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'mockbank'}
-              title="22 套试卷共 849 题在线刷题、自动判分、错题本与历次正确率曲线"
-              onClick={() => setActiveView('mockbank')}
-            >
-              <Layers size={15} aria-hidden="true" />
-              <span>在线刷题</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="primary-tab"
-              aria-selected={activeView === 'reader'}
-              title="全文秒搜 16,824 段教材 Word、980 页原版 PPT 与 375 页真题/作业/MOOC PDF"
-              onClick={() => setActiveView('reader')}
-            >
-              <Search size={15} aria-hidden="true" />
-              <span>全文检索</span>
-            </button>
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const selected = activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  id={`tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  className="primary-tab"
+                  aria-selected={selected}
+                  aria-controls={`panel-${item.id}`}
+                  title={item.title}
+                  onClick={() => setActiveView(item.id)}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  <span className="primary-tab__full">{item.label}</span>
+                  <span className="primary-tab__short">{item.shortLabel}</span>
+                </button>
+              );
+            })}
           </nav>
 
-          <div className="topbar__meta">
-            <div className="progress-pill">
-              <span>已掌握真题</span>
-              <span className="progress-pill__num">
-                {solvedCount}/{studyData.problems.length}
+          <div className="topbar__actions">
+            <button
+              type="button"
+              className="topbar-search-btn"
+              onClick={handleOpenQuickSearch}
+              aria-label="打开全文检索（快捷键 Ctrl+K）"
+              title="打开全文检索（Ctrl/⌘ K）"
+            >
+              <Search size={15} aria-hidden="true" />
+              <span className="topbar-search-btn__label">搜索</span>
+              <kbd className="kbd-hint">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+            </button>
+
+            <button
+              type="button"
+              className="progress-widget"
+              onClick={() => setActiveView('problems')}
+              title={`已掌握真题 ${solvedCount}/${studyData.problems.length} · 最近刷题正确率 ${latestRoundAcc}`}
+              aria-label={`已掌握真题 ${solvedCount}/${studyData.problems.length}，最近正确率 ${latestRoundAcc}`}
+            >
+              <ProgressRing value={solvedCount} max={studyData.problems.length} size={22} />
+              <span className="progress-widget__pair num">
+                <strong>
+                  {solvedCount}/{studyData.problems.length}
+                </strong>
+                <span className="progress-widget__sep" aria-hidden="true">
+                  ·
+                </span>
+                <span className="progress-widget__acc">{latestRoundAcc}</span>
               </span>
-            </div>
-            <div className="progress-pill">
-              <span>最近正确率</span>
-              <span className="progress-pill__num">{latestRoundAcc}</span>
-            </div>
+            </button>
+
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={handleToggleTheme}
+              aria-label={theme === 'dark' ? '切换至浅色模式' : '切换至深色模式'}
+              title={theme === 'dark' ? '切换至浅色模式' : '切换至深色模式'}
+            >
+              {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            </button>
           </div>
         </div>
       </header>
 
-      <main id="main-workspace" className="workspace">
-        {activeView === 'knowledge' && (
-          <section className="view-guide-bar" aria-label="考点精读功能说明">
-            <div>
-              <h1 className="view-guide-bar__title">考点精读 · 24 张高频考纲卡片</h1>
-              <p className="view-guide-bar__desc">
-                怎么用：左侧选考点，上方蓝色块是<strong>提炼速记要点</strong>，下方靛蓝左栏是<strong>教材逐字原文</strong>、右栏可打勾掌握并写你自己的笔记。
-              </p>
-            </div>
-            <span className="tag tag--accent num">共 {studyData.meta.verifiedQuotesCount} 处教材原文定位</span>
-          </section>
-        )}
+      <main
+        id="main-workspace"
+        className="workspace"
+      >
+        <div
+          id={`panel-${activeView}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${activeView}`}
+          className="workspace__panel"
+        >
+          {activeView === 'knowledge' && (
+            <header className="page-header" aria-label="考点精读页眉">
+              <div className="page-header__main">
+                <h1>考点精读</h1>
+                <p className="page-header__sub">
+                  24 张分章高频考纲卡片，提炼要点与教材逐字原文左右对照。
+                </p>
+              </div>
+              <div className="page-header__meta">
+                <span className="badge badge--accent num">
+                  {studyData.meta.verifiedQuotesCount} 处教材定位
+                </span>
+                <UsageTipPopover
+                  summary="左侧按章切换考点卡；上方为 PPT 提炼要点与避坑提醒，下方左栏为教材逐字原文（可复制段首或打开上下文），右栏可勾选掌握并自动保存个人笔记。"
+                />
+              </div>
+            </header>
+          )}
 
-        {activeView === 'problems' && (
-          <section className="view-guide-bar" aria-label="真题精讲功能说明">
-            <div>
-              <h1 className="view-guide-bar__title">真题精讲 · 两套广工 A 卷全题型拆解（26 题）</h1>
-              <p className="view-guide-bar__desc">
-                怎么区分：黑边白底卡片为<strong>【真题原题题面】</strong>，下方蓝色/绿色卡片为<strong>【辅导思路与标准解答】</strong>，右上角可切换「实战自测 / 完整精讲 / 盲测遮挡」。
-              </p>
-            </div>
-            <span className="tag tag--accent num">已掌握 {solvedCount}/{studyData.problems.length}</span>
-          </section>
-        )}
+          {activeView === 'problems' && (
+            <header className="page-header" aria-label="真题精讲页眉">
+              <div className="page-header__main">
+                <h1>真题精讲</h1>
+                <p className="page-header__sub">
+                  两套广工 A 卷 26 道代表题，支持实战自测、分步精讲与盲测遮挡。
+                </p>
+              </div>
+              <div className="page-header__meta">
+                <span className="badge badge--accent num">
+                  已掌握 {solvedCount} / {studyData.problems.length}
+                </span>
+                <UsageTipPopover
+                  summary="白色强边框卡片为试卷原题；下方提供 PPT/教材直达定位、审题触发信号、逐项排除、分步演练播放器及翠绿标准答案卡。右上角可随时切换三种学习模式。"
+                />
+              </div>
+            </header>
+          )}
 
-        {activeView === 'reader' && (
-          <section className="view-guide-bar" aria-label="全文检索功能说明">
-            <div>
-              <h1 className="view-guide-bar__title">全文检索 · 教材 Word / 原版 PPT / 真题与 MOOC 讲义</h1>
-              <p className="view-guide-bar__desc">
-                怎么用：输入任意术语或公式名，一键定位到教材原文段落、980 页原版课堂 PPT，或 375 页真题/作业/西北大学 MOOC 讲义高清页码。
-              </p>
-            </div>
-            <span className="tag tag--accent num">
-              可检索 {(studyData.meta.wordParagraphsIndexed + studyData.meta.pptSlidesIndexed + 375).toLocaleString()} 个原文单元
-            </span>
-          </section>
-        )}
+          {activeView === 'reader' && (
+            <header className="page-header" aria-label="全文检索页眉">
+              <div className="page-header__main">
+                <h1>全文检索</h1>
+                <p className="page-header__sub">
+                  跨 9 册教材 Word、980 页原版 PPT 与 375 页真题 / 作业 / MOOC 讲义秒级定位。
+                </p>
+              </div>
+              <div className="page-header__meta">
+                <span className="badge badge--accent num">
+                  {(
+                    studyData.meta.wordParagraphsIndexed +
+                    studyData.meta.pptSlidesIndexed +
+                    375
+                  ).toLocaleString()}{' '}
+                  检索单元
+                </span>
+                <UsageTipPopover
+                  summary="任意界面按 Ctrl/⌘ K 即可呼出本页；输入术语或点击高频词，可在教材段落、原版幻灯片与高清 PDF 之间一键切换定位。"
+                  showRoleLegend={false}
+                />
+              </div>
+            </header>
+          )}
 
-        {activeView === 'framework' && (
-          <KnowledgeFramework
-            chapters={studyData.chapters}
-            cards={studyData.knowledgeCards}
-            problems={studyData.problems}
-            manifest={manifest}
-            manifestLoading={manifestLoading}
-            manifestError={manifestError}
-            onRetryManifest={fetchManifest}
-            onSwitchView={setActiveView}
-            onJumpToChapterCards={handleJumpToChapterCards}
-            onJumpToChapterProblems={handleJumpToChapterProblems}
-            onJumpToChapterQuiz={handleJumpToChapterQuiz}
-            onJumpToPaper={handleJumpToPaper}
-            onJumpToReaderDoc={handleJumpToReaderDoc}
-            onOpenPptRef={handleOpenPptRef}
-            onOpenPdf={handleOpenPdf}
-          />
-        )}
+          {activeView === 'framework' && (
+            <KnowledgeFramework
+              chapters={studyData.chapters}
+              cards={studyData.knowledgeCards}
+              problems={studyData.problems}
+              manifest={manifest}
+              manifestLoading={manifestLoading}
+              manifestError={manifestError}
+              onRetryManifest={fetchManifest}
+              onSwitchView={setActiveView}
+              onJumpToChapterCards={handleJumpToChapterCards}
+              onJumpToChapterProblems={handleJumpToChapterProblems}
+              onJumpToChapterQuiz={handleJumpToChapterQuiz}
+              onJumpToPaper={handleJumpToPaper}
+              onJumpToReaderDoc={handleJumpToReaderDoc}
+              onOpenPptRef={handleOpenPptRef}
+              onOpenPdf={handleOpenPdf}
+            />
+          )}
 
-        {activeView === 'knowledge' && (
-          <KnowledgeStudio
-            chapters={studyData.chapters}
-            cards={studyData.knowledgeCards}
-            problems={studyData.problems}
-            selectedChapter={selectedChapter}
-            selectedCardId={selectedCardId}
-            userState={userState}
-            onSelectChapter={setSelectedChapter}
-            onSelectCard={setSelectedCardId}
-            onToggleChecked={handleToggleChecked}
-            onUpdateCustomNote={handleUpdateCustomNote}
-            onOpenContext={handleOpenContext}
-            onOpenPptRef={handleOpenPptRef}
-            onJumpToProblem={handleJumpToProblem}
-          />
-        )}
+          {activeView === 'knowledge' && (
+            <KnowledgeStudio
+              chapters={studyData.chapters}
+              cards={studyData.knowledgeCards}
+              problems={studyData.problems}
+              selectedChapter={selectedChapter}
+              selectedCardId={selectedCardId}
+              userState={userState}
+              onSelectChapter={setSelectedChapter}
+              onSelectCard={setSelectedCardId}
+              onToggleChecked={handleToggleChecked}
+              onUpdateCustomNote={handleUpdateCustomNote}
+              onOpenContext={handleOpenContext}
+              onOpenPptRef={handleOpenPptRef}
+              onJumpToProblem={handleJumpToProblem}
+            />
+          )}
 
-        {activeView === 'problems' && (
-          <ProblemWalkthrough
-            chapters={studyData.chapters}
-            problems={studyData.problems}
-            selectedChapter={selectedChapter}
-            selectedProblemId={selectedProblemId}
-            studyMode={studyMode}
-            userState={userState}
-            onSelectChapter={setSelectedChapter}
-            onSelectProblem={setSelectedProblemId}
-            onChangeStudyMode={setStudyMode}
-            onToggleChecked={handleToggleChecked}
-            onToggleSolved={handleToggleSolved}
-            onPracticeMcqPick={handlePracticeMcqPick}
-            onPracticeDraftChange={handlePracticeDraftChange}
-            onPracticeRate={handlePracticeRate}
-            onPracticeReset={handlePracticeReset}
-            onOpenContext={handleOpenContext}
-            onOpenPptRef={handleOpenPptRef}
-          />
-        )}
+          {activeView === 'problems' && (
+            <ProblemWalkthrough
+              chapters={studyData.chapters}
+              problems={studyData.problems}
+              selectedChapter={selectedChapter}
+              selectedProblemId={selectedProblemId}
+              studyMode={studyMode}
+              userState={userState}
+              onSelectChapter={setSelectedChapter}
+              onSelectProblem={setSelectedProblemId}
+              onChangeStudyMode={setStudyMode}
+              onToggleChecked={handleToggleChecked}
+              onToggleSolved={handleToggleSolved}
+              onPracticeMcqPick={handlePracticeMcqPick}
+              onPracticeDraftChange={handlePracticeDraftChange}
+              onPracticeRate={handlePracticeRate}
+              onPracticeReset={handlePracticeReset}
+              onOpenContext={handleOpenContext}
+              onOpenPptRef={handleOpenPptRef}
+            />
+          )}
 
-        {activeView === 'mockbank' && (
-          <MockExamBank
-            dataset={mockDataset}
-            loading={mockLoading}
-            error={mockError}
-            onRetryLoad={fetchMockExams}
-            chapters={studyData.chapters}
-            initialChapterFilter={mockSeedChapter}
-            initialPaperId={mockSeedPaperId}
-            initialJumpNonce={mockJumpNonce}
-            practiceState={mockPractice}
-            onToggleDone={handleToggleMockDone}
-            onToggleBookmark={handleToggleMockBookmark}
-            onRecordOptionSelect={handleRecordOptionSelect}
-            onSubmitMultiOption={handleSubmitMultiOption}
-            onRecordSubjective={handleRecordSubjective}
-            onResetQuestionRound={handleResetQuestionRound}
-            onSubmitExamRound={handleSubmitExamRound}
-            onStartNewRound={handleStartNewRound}
-            onUpdateSelfNote={handleUpdateMockSelfNote}
-            onImportPracticeState={setMockPractice}
-            onOpenContext={handleOpenContext}
-            onOpenPptRef={handleOpenPptRef}
-            onOpenPdf={handleOpenPdf}
-            onJumpToDeepProblem={handleJumpToProblem}
-          />
-        )}
+          {activeView === 'mockbank' && (
+            <MockExamBank
+              dataset={mockDataset}
+              loading={mockLoading}
+              error={mockError}
+              onRetryLoad={fetchMockExams}
+              chapters={studyData.chapters}
+              initialChapterFilter={mockSeedChapter}
+              initialPaperId={mockSeedPaperId}
+              initialJumpNonce={mockJumpNonce}
+              practiceState={mockPractice}
+              onToggleDone={handleToggleMockDone}
+              onToggleBookmark={handleToggleMockBookmark}
+              onRecordOptionSelect={handleRecordOptionSelect}
+              onSubmitMultiOption={handleSubmitMultiOption}
+              onRecordSubjective={handleRecordSubjective}
+              onResetQuestionRound={handleResetQuestionRound}
+              onSubmitExamRound={handleSubmitExamRound}
+              onStartNewRound={handleStartNewRound}
+              onUpdateSelfNote={handleUpdateMockSelfNote}
+              onImportPracticeState={setMockPractice}
+              onOpenContext={handleOpenContext}
+              onOpenPptRef={handleOpenPptRef}
+              onOpenPdf={handleOpenPdf}
+              onJumpToDeepProblem={handleJumpToProblem}
+            />
+          )}
 
-        {activeView === 'reader' && (
-          <TextbookReader
-            corpus={corpus}
-            loading={corpusLoading}
-            error={corpusError}
-            pptCorpus={pptCorpus}
-            pptLoading={pptLoading}
-            pptError={pptError}
-            notesCorpus={notesCorpus}
-            notesLoading={notesLoading}
-            notesError={notesError}
-            cards={studyData.knowledgeCards}
-            problems={studyData.problems}
-            userState={userState}
-            initialQuery={readerSeedQuery}
-            initialSubTab={readerSeedSubTab}
-            initialDocFilter={readerSeedDoc}
-            onRetryLoad={fetchCorpus}
-            onRetryPptLoad={fetchPptCorpus}
-            onRetryNotesLoad={fetchNotesCorpus}
-            onToggleChecked={handleToggleChecked}
-            onOpenContext={handleOpenContext}
-            onOpenPptRef={handleOpenPptRef}
-            onOpenPdf={handleOpenPdf}
-          />
-        )}
+          {activeView === 'reader' && (
+            <TextbookReader
+              corpus={corpus}
+              loading={corpusLoading}
+              error={corpusError}
+              pptCorpus={pptCorpus}
+              pptLoading={pptLoading}
+              pptError={pptError}
+              notesCorpus={notesCorpus}
+              notesLoading={notesLoading}
+              notesError={notesError}
+              cards={studyData.knowledgeCards}
+              problems={studyData.problems}
+              userState={userState}
+              initialQuery={readerSeedQuery}
+              initialSubTab={readerSeedSubTab}
+              initialDocFilter={readerSeedDoc}
+              focusSearchNonce={readerFocusNonce}
+              onRetryLoad={fetchCorpus}
+              onRetryPptLoad={fetchPptCorpus}
+              onRetryNotesLoad={fetchNotesCorpus}
+              onToggleChecked={handleToggleChecked}
+              onOpenContext={handleOpenContext}
+              onOpenPptRef={handleOpenPptRef}
+              onOpenPdf={handleOpenPdf}
+            />
+          )}
+        </div>
       </main>
+
+      {/* Mobile bottom tab bar (< 768px) */}
+      <nav className="mobile-bottom-nav" role="tablist" aria-label="移动端主导航">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const selected = activeView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              className="mobile-bottom-nav__btn"
+              aria-selected={selected}
+              aria-controls={`panel-${item.id}`}
+              onClick={() => setActiveView(item.id)}
+            >
+              <Icon size={20} aria-hidden="true" />
+              <span>{item.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       <ContextDrawer
         target={drawerTarget}

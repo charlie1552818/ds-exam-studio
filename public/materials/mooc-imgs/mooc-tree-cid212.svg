@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 326" width="540" height="326">
+<rect width="540" height="326" fill="#FFFFFF"/>
+<line x1="260" y1="44" x2="155" y2="118" stroke="#161614" stroke-width="1.8"/>
+<line x1="260" y1="44" x2="365" y2="118" stroke="#161614" stroke-width="1.8"/>
+<line x1="155" y1="118" x2="85" y2="198" stroke="#161614" stroke-width="1.8"/>
+<line x1="85" y1="198" x2="135" y2="278" stroke="#161614" stroke-width="1.8"/>
+<line x1="365" y1="118" x2="290" y2="198" stroke="#161614" stroke-width="1.8"/>
+<line x1="365" y1="118" x2="440" y2="198" stroke="#161614" stroke-width="1.8"/>
+<line x1="290" y1="198" x2="330" y2="278" stroke="#161614" stroke-width="1.8"/>
+<line x1="440" y1="198" x2="395" y2="278" stroke="#161614" stroke-width="1.8"/>
+<line x1="440" y1="198" x2="485" y2="278" stroke="#161614" stroke-width="1.8"/>
+<circle cx="260" cy="44" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="260" y="50" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">A</text>
+<circle cx="155" cy="118" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="155" y="124" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">B</text>
+<circle cx="365" cy="118" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="365" y="124" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">E</text>
+<circle cx="85" cy="198" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="85" y="204" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">C</text>
+<circle cx="290" cy="198" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="290" y="204" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">F</text>
+<circle cx="440" cy="198" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="440" y="204" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">H</text>
+<circle cx="135" cy="278" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="135" y="284" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">D</text>
+<circle cx="330" cy="278" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="330" y="284" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">G</text>
+<circle cx="395" cy="278" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="395" y="284" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">I</text>
+<circle cx="485" cy="278" r="22" fill="#FFFFFF" stroke="#161614" stroke-width="1.8"/>
+<text x="485" y="284" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="17" font-weight="600" fill="#161614">J</text>
+</svg>

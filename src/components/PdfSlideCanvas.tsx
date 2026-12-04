@@ -131,8 +131,13 @@ export function PdfSlideCanvas({
       className={zoom > 1 ? 'pdf-slide-stage pdf-slide-stage--zoomed' : 'pdf-slide-stage'}
     >
       {status === 'loading' && (
-        <div className="pdf-slide-overlay" aria-busy="true">
-          正在渲染第 {pageNum} 页高清原件…
+        <div className="pdf-slide-overlay" role="status" aria-busy="true">
+          <div className="pdf-skeleton">
+            <div className="skeleton-line" style={{ width: '44%' }} />
+            <div className="skeleton-line" style={{ width: '82%' }} />
+            <div className="skeleton-line" style={{ width: '74%' }} />
+            <span className="pdf-skeleton__label num">正在渲染第 {pageNum} 页…</span>
+          </div>
         </div>
       )}
       {status === 'error' && (

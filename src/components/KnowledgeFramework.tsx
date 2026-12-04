@@ -1,16 +1,22 @@
 import { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
+  ChevronDown,
   ClipboardCheck,
   Download,
   ExternalLink,
+  FileArchive,
   FileText,
   Image as ImageIcon,
   Layers,
+  Lock,
   Network,
   Presentation,
   Search,
+  X,
 } from 'lucide-react';
 import type {
   Chapter,
@@ -21,6 +27,7 @@ import type {
 } from '../types';
 import { RichInline } from './RichExamContent';
 import { InteractiveMindMapStage } from './InteractiveMindMapStage';
+import { EmptyState, ScrollStrip, SkeletonCards, UsageTipPopover } from './UiPrimitives';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 
@@ -337,6 +344,7 @@ export function KnowledgeFramework({
   const [activeMapId, setActiveMapId] = useState<string>('overview');
   const [matCategory, setMatCategory] = useState<string>('all');
   const [matQuery, setMatQuery] = useState<string>('');
+  const [showCollectionDetails, setShowCollectionDetails] = useState(false);
   const [previewImgUrl, setPreviewImgUrl] = useState<{ url: string; title: string } | null>(null);
   const baseUrl = import.meta.env.BASE_URL;
 
@@ -378,196 +386,320 @@ export function KnowledgeFramework({
 
   return (
     <div className="framework-page">
-      {/* Masthead */}
-      <section className="ledger-strip" aria-label="数据结构复习总览">
-        <div>
-          <h1 className="ledger-strip__title">算法与数据结构 · 思维导图与全套资料工作台</h1>
-          <p className="ledger-strip__desc">
-            完整收录本地全部 30 份课程原件（9 份 2025 课堂与总复习 PPT 共 980 页、2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题（150 分）、全部 8/8 套单元测验 110 题（含官方标答）及 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲与 849 题循环刷题程序。
-          </p>
+      {/* Hero Panel */}
+      <section className="hero-panel" aria-label="数据结构复习总览">
+        <div className="hero-panel__top">
+          <div className="hero-panel__copy">
+            <div className="hero-panel__eyebrow">
+              <span className="badge badge--accent">广工《算法与数据结构》期末备考工作台</span>
+              <UsageTipPopover
+                label="使用说明"
+                summary="本页集成 9 张无损矢量思维导图、8 章考点蓝图、核心速查表与 41 份原始资料；顶部导航可直达考点精读、真题精讲、849 题在线刷题与全文检索（Ctrl/⌘ K）。"
+              />
+            </div>
+            <h1 className="hero-panel__title">导图与资料总览</h1>
+            <p className="hero-panel__lead">
+              一站汇聚课程课件、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 849 道可自动判分题库。
+            </p>
+            <button
+              type="button"
+              className="btn btn--ghost btn--xs hero-expander-btn"
+              aria-expanded={showCollectionDetails}
+              onClick={() => setShowCollectionDetails((v) => !v)}
+            >
+              <span>{showCollectionDetails ? '收起收录详情' : '查看收录详情'}</span>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                style={{
+                  transform: showCollectionDetails ? 'rotate(180deg)' : 'none',
+                  transition: 'transform 160ms var(--ease-out)',
+                }}
+              />
+            </button>
+            {showCollectionDetails && (
+              <p className="hero-panel__details">
+                完整收录本地全部 30 份课程原件（9 份 2025 课堂与总复习 PPT 共 980 页、2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题（150 分）、全部 8/8 套单元测验 110 题（含官方标答）及 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲与 849 题循环刷题程序。
+              </p>
+            )}
+          </div>
         </div>
 
-        <div className="exam-stats" aria-label="资料统计">
-          <div className="exam-stat">
-            <span className="exam-stat__val">9</span>
-            <span className="exam-stat__label">R 矢量思维导图</span>
+        <div className="kpi-grid" aria-label="资料统计">
+          <div className="kpi-tile">
+            <span className="kpi-tile__icon kpi-tile__icon--accent" aria-hidden="true">
+              <Network size={18} />
+            </span>
+            <div className="kpi-tile__body">
+              <span className="kpi-tile__val num">9</span>
+              <span className="kpi-tile__label">矢量思维导图</span>
+            </div>
           </div>
-          <div className="exam-stat">
-            <span className="exam-stat__val">849</span>
-            <span className="exam-stat__label">题库总题（643 自动判）</span>
+          <div className="kpi-tile">
+            <span className="kpi-tile__icon kpi-tile__icon--success" aria-hidden="true">
+              <Layers size={18} />
+            </span>
+            <div className="kpi-tile__body">
+              <span className="kpi-tile__val num">849</span>
+              <span className="kpi-tile__label">题库总题（643 自动判分）</span>
+            </div>
           </div>
-          <div className="exam-stat">
-            <span className="exam-stat__val">1,302</span>
-            <span className="exam-stat__label">页 PPT 与 MOOC 讲义</span>
+          <div className="kpi-tile">
+            <span className="kpi-tile__icon kpi-tile__icon--info" aria-hidden="true">
+              <Presentation size={18} />
+            </span>
+            <div className="kpi-tile__body">
+              <span className="kpi-tile__val num">1,302</span>
+              <span className="kpi-tile__label">页课件与讲义</span>
+            </div>
           </div>
-          <div className="exam-stat">
-            <span className="exam-stat__val">{manifest?.totalFiles ?? 41}</span>
-            <span className="exam-stat__label">份可查可下资料</span>
+          <div className="kpi-tile">
+            <span className="kpi-tile__icon kpi-tile__icon--warn" aria-hidden="true">
+              <FileArchive size={18} />
+            </span>
+            <div className="kpi-tile__body">
+              <span className="kpi-tile__val num">{manifest?.totalFiles ?? 41}</span>
+              <span className="kpi-tile__label">份可查可下资料</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 5-Card Functional Role Guide — makes all 5 workspace tabs crystal clear at a glance */}
-      <section className="role-guide-grid" aria-label="五大核心功能速览">
-        <button
-          type="button"
-          className="role-guide-card role-guide-card--active"
-          onClick={() => document.getElementById('mindmap-section')?.scrollIntoView({ behavior: 'smooth' })}
-        >
-          <div className="role-guide-card__head">
-            <span className="role-guide-card__icon"><Network size={15} aria-hidden="true" /></span>
-            <span>1. 导图与资料库</span>
-          </div>
-          <span className="role-guide-card__desc">本页：9 张矢量思维导图滚轮动态放大 + 41 份原始课件/讲义/Word 下载</span>
-        </button>
-
-        <button
-          type="button"
-          className="role-guide-card"
-          onClick={() => onSwitchView('knowledge')}
-        >
-          <div className="role-guide-card__head">
-            <span className="role-guide-card__icon"><BookOpen size={15} aria-hidden="true" /></span>
-            <span>2. 考点精读卡</span>
-          </div>
-          <span className="role-guide-card__desc">24 张分章高频考点提炼 + 教材逐字原文左右对照，可写笔记打卡</span>
-        </button>
-
-        <button
-          type="button"
-          className="role-guide-card"
-          onClick={() => onSwitchView('problems')}
-        >
-          <div className="role-guide-card__head">
-            <span className="role-guide-card__icon"><ClipboardCheck size={15} aria-hidden="true" /></span>
-            <span>3. 真题全题型精讲</span>
-          </div>
-          <span className="role-guide-card__desc">两套广工 A 卷 26 道真题分步拆解、动态算法图解与考场满分答案</span>
-        </button>
-
-        <button
-          type="button"
-          className="role-guide-card"
-          onClick={() => onSwitchView('mockbank')}
-        >
-          <div className="role-guide-card__head">
-            <span className="role-guide-card__icon"><Layers size={15} aria-hidden="true" /></span>
-            <span>4. 在线循环刷题</span>
-          </div>
-          <span className="role-guide-card__desc">22 套卷共 849 题（含 MOOC 期末与全部 8 套单元测验），自动判分+错题本</span>
-        </button>
-
-        <button
-          type="button"
-          className="role-guide-card"
-          onClick={() => onSwitchView('reader')}
-        >
-          <div className="role-guide-card__head">
-            <span className="role-guide-card__icon"><Search size={15} aria-hidden="true" /></span>
-            <span>5. 全文资料检索</span>
-          </div>
-          <span className="role-guide-card__desc">秒搜 16,824 段教材 Word、980 页原版 PPT 与 375 页真题/MOOC 讲义</span>
-        </button>
-      </section>
-
-      {/* Quick Action Strip for Exams & Homework */}
-      <section className="quick-launch-strip" aria-label="高频入口直达">
-        <button type="button" className="btn btn--primary btn--sm" onClick={() => onJumpToPaper(1)}>
-          <Layers size={14} aria-hidden="true" />
-          刷 2022–2023 A卷闭卷（654）
-        </button>
-        <button type="button" className="btn btn--primary btn--sm" onClick={() => onJumpToPaper(2)}>
-          <Layers size={14} aria-hidden="true" />
-          刷 2022–2023 A卷开卷（592）
-        </button>
-        <button type="button" className="btn btn--primary btn--sm" onClick={() => onJumpToPaper(14)}>
-          <Layers size={14} aria-hidden="true" />
-          刷西北大学 MOOC 期末考试（30题·150分）
-        </button>
-        <button type="button" className="btn btn--primary btn--sm" onClick={() => onJumpToPaper(15)}>
-          <Layers size={14} aria-hidden="true" />
-          刷 MOOC 全部8套单元测验（110题官方标答）
-        </button>
+      {/* 5 Module Entry Cards */}
+      <section className="module-grid" aria-label="五大核心模块入口">
         <a
-          className="btn btn--accent-outline btn--sm"
-          href={`${baseUrl}materials/mooc-nwu/nwu-mooc-handouts-and-quizzes.docx`}
-          download="西北大学MOOC_数据结构_第15与21次开课讲义与习题汇总.docx"
+          href="#mindmap-section"
+          className="module-card module-card--current"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById('mindmap-section')?.scrollIntoView({ behavior: 'smooth' });
+          }}
         >
-          <Download size={14} aria-hidden="true" />
-          下载 MOOC 讲义与习题 Word
+          <div className="module-card__top">
+            <span className="module-card__icon">
+              <Network size={18} aria-hidden="true" />
+            </span>
+            <span className="badge badge--accent num">9 图 · 41 份</span>
+          </div>
+          <h2 className="module-card__title">导图与资料</h2>
+          <p className="module-card__desc">无损矢量导图缩放、分章蓝图与全套原件预览下载</p>
+          <span className="module-card__go">
+            直达导图 <ArrowRight size={14} aria-hidden="true" />
+          </span>
         </a>
-        <button
-          type="button"
-          className="btn btn--accent-outline btn--sm"
-          onClick={() => onOpenPptRef('final-review.pptx', 1)}
+
+        <a
+          href="?view=knowledge"
+          className="module-card"
+          onClick={(e) => {
+            e.preventDefault();
+            onSwitchView('knowledge');
+          }}
         >
-          <Presentation size={14} aria-hidden="true" />
-          在线翻阅总复习 PPT（126页）
-        </button>
-        <button
-          type="button"
-          className="btn btn--quiet btn--sm"
-          onClick={() =>
-            onOpenPdf({
-              kind: 'pdf',
-              pdfUrl: 'materials/exams/exam-2022-a-closed-654.pdf',
-              title: '2022–2023 A卷真题（闭卷·654）',
-              subtitle: '7 页原卷 PDF',
-              pageNum: 1,
-              totalPages: 7,
-              docKey: 'exam654',
-            })
-          }
+          <div className="module-card__top">
+            <span className="module-card__icon">
+              <BookOpen size={18} aria-hidden="true" />
+            </span>
+            <span className="badge num">24 卡 · 82 原文</span>
+          </div>
+          <h2 className="module-card__title">考点精读</h2>
+          <p className="module-card__desc">PPT 考纲提炼与教材逐字原文双栏对照打卡</p>
+          <span className="module-card__go">
+            进入精读 <ArrowRight size={14} aria-hidden="true" />
+          </span>
+        </a>
+
+        <a
+          href="?view=problems"
+          className="module-card"
+          onClick={(e) => {
+            e.preventDefault();
+            onSwitchView('problems');
+          }}
         >
-          <FileText size={14} aria-hidden="true" />
-          浏览 A卷654 原卷 PDF
-        </button>
-        <button
-          type="button"
-          className="btn btn--quiet btn--sm"
-          onClick={() =>
-            onOpenPdf({
-              kind: 'pdf',
-              pdfUrl: 'materials/exams/exam-2022-a-open-592.pdf',
-              title: '2022–2023 A卷真题（开卷·592原图合集）',
-              subtitle: '8 页原图合成高清 PDF',
-              pageNum: 1,
-              totalPages: 8,
-              docKey: 'exam592',
-            })
-          }
+          <div className="module-card__top">
+            <span className="module-card__icon">
+              <ClipboardCheck size={18} aria-hidden="true" />
+            </span>
+            <span className="badge num">26 道 A 卷</span>
+          </div>
+          <h2 className="module-card__title">真题精讲</h2>
+          <p className="module-card__desc">分步解题演练、交互图解、逐项排除与满分答案</p>
+          <span className="module-card__go">
+            看真题精讲 <ArrowRight size={14} aria-hidden="true" />
+          </span>
+        </a>
+
+        <a
+          href="?view=mockbank"
+          className="module-card"
+          onClick={(e) => {
+            e.preventDefault();
+            onSwitchView('mockbank');
+          }}
         >
-          <FileText size={14} aria-hidden="true" />
-          浏览 A卷592 原图合集 PDF
-        </button>
+          <div className="module-card__top">
+            <span className="module-card__icon">
+              <Layers size={18} aria-hidden="true" />
+            </span>
+            <span className="badge num">22 卷 · 849 题</span>
+          </div>
+          <h2 className="module-card__title">在线刷题</h2>
+          <p className="module-card__desc">即时判分与整卷模考，自动记录错题与正确率曲线</p>
+          <span className="module-card__go">
+            开始刷题 <ArrowRight size={14} aria-hidden="true" />
+          </span>
+        </a>
+
+        <a
+          href="?view=reader"
+          className="module-card"
+          onClick={(e) => {
+            e.preventDefault();
+            onSwitchView('reader');
+          }}
+        >
+          <div className="module-card__top">
+            <span className="module-card__icon">
+              <Search size={18} aria-hidden="true" />
+            </span>
+            <span className="badge num">18,179 单元</span>
+          </div>
+          <h2 className="module-card__title">全文检索</h2>
+          <p className="module-card__desc">秒搜 9 册教材 Word、980 页 PPT 与 375 页 PDF</p>
+          <span className="module-card__go">
+            打开检索 <ArrowRight size={14} aria-hidden="true" />
+          </span>
+        </a>
       </section>
 
-      {/* Section 1: 9 R Vector SVG Mind Maps with Dynamic Wheel Zoom, Drag Pan & Fullscreen */}
+      {/* Quick Start Shortcuts + Resource Links */}
+      <section className="quick-start-panel" aria-label="快速开始">
+        <div className="quick-start-panel__head">
+          <h2 className="section-label">快速开始</h2>
+          <span className="section-hint">一键进入高频真题与官方标答测验</span>
+        </div>
+
+        <div className="shortcut-grid">
+          <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(1)}>
+            <div className="shortcut-card__top">
+              <span className="badge badge--accent">广工 A 卷</span>
+              <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
+            </div>
+            <strong className="shortcut-card__title">2022–2023 A卷闭卷（654）</strong>
+            <span className="shortcut-card__meta num">26 题 · 单选 / 填空 / 综合应用</span>
+          </button>
+
+          <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(2)}>
+            <div className="shortcut-card__top">
+              <span className="badge badge--accent">广工 A 卷</span>
+              <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
+            </div>
+            <strong className="shortcut-card__title">2022–2023 A卷开卷（592）</strong>
+            <span className="shortcut-card__meta num">30 题 · 填空 / 代码 / 计算 / 设计</span>
+          </button>
+
+          <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(14)}>
+            <div className="shortcut-card__top">
+              <span className="badge badge--success">MOOC 期末</span>
+              <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
+            </div>
+            <strong className="shortcut-card__title">西北大学 MOOC 期末考试</strong>
+            <span className="shortcut-card__meta num">30 题 · 150 分 · 自动判分</span>
+          </button>
+
+          <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(15)}>
+            <div className="shortcut-card__top">
+              <span className="badge badge--success">官方标答</span>
+              <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
+            </div>
+            <strong className="shortcut-card__title">MOOC 全部 8 套单元测验</strong>
+            <span className="shortcut-card__meta num">110 题 · Ch1–Ch9 含平台解析</span>
+          </button>
+        </div>
+
+        <div className="quick-resources-row" aria-label="常用原件直达">
+          <a
+            className="btn btn--secondary btn--sm"
+            href={`${baseUrl}materials/mooc-nwu/nwu-mooc-handouts-and-quizzes.docx`}
+            download="西北大学MOOC_数据结构_第15与21次开课讲义与习题汇总.docx"
+          >
+            <Download size={14} aria-hidden="true" />
+            <span>MOOC 讲义 Word 下载</span>
+          </a>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onOpenPptRef('final-review.pptx', 1)}
+          >
+            <Presentation size={14} aria-hidden="true" />
+            <span>总复习 PPT 在线翻阅（126页）</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() =>
+              onOpenPdf({
+                kind: 'pdf',
+                pdfUrl: 'materials/exams/exam-2022-a-closed-654.pdf',
+                title: '2022–2023 A卷真题（闭卷·654）',
+                subtitle: '7 页原卷 PDF',
+                pageNum: 1,
+                totalPages: 7,
+                docKey: 'exam654',
+              })
+            }
+          >
+            <FileText size={14} aria-hidden="true" />
+            <span>A卷654 原卷 PDF</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() =>
+              onOpenPdf({
+                kind: 'pdf',
+                pdfUrl: 'materials/exams/exam-2022-a-open-592.pdf',
+                title: '2022–2023 A卷真题（开卷·592原图合集）',
+                subtitle: '8 页原图合成高清 PDF',
+                pageNum: 1,
+                totalPages: 8,
+                docKey: 'exam592',
+              })
+            }
+          >
+            <FileText size={14} aria-hidden="true" />
+            <span>A卷592 原卷 PDF</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Section 1: 9 R Vector SVG Mind Maps with Native ViewBox Zoom */}
       <section id="mindmap-section" className="fw-section" aria-label="全书与分章矢量思维导图">
         <div className="fw-section__head">
           <div>
-            <h2 className="fw-section__title">一、全书总纲与分章高清矢量思维导图（9 张 · 支持动态放大）</h2>
+            <h2 className="fw-section__title">全书与分章矢量思维导图</h2>
             <p className="fw-section__sub">
-              直接把鼠标移到图上滚轮即可无级放大（60%–450%）、按住拖拽平移、双击定点放大，或点「全屏放大看细节」沉浸浏览。
+              9 张纯矢量 SVG，滚轮缩放至 800% 依然锐利，支持拖拽平移、双击定点放大与全屏查看。
             </p>
           </div>
+          <span className="badge badge--accent num">9 张纯矢量 SVG</span>
         </div>
 
-        <div className="chapter-tabs" role="tablist" aria-label="切换思维导图" style={{ marginBottom: '12px' }}>
+        <ScrollStrip role="tablist" ariaLabel="切换思维导图" className="fw-strip">
           {MIND_MAPS.map((m) => (
             <button
               key={m.id}
               type="button"
               role="tab"
-              className="chapter-chip"
+              className={activeMapId === m.id ? 'chip chip--active' : 'chip'}
               aria-selected={activeMapId === m.id}
-              aria-pressed={activeMapId === m.id}
               onClick={() => setActiveMapId(m.id)}
             >
               {m.label}
             </button>
           ))}
-        </div>
+        </ScrollStrip>
 
         <InteractiveMindMapStage
           src={`${baseUrl}mindmaps/${activeMap.file}`}
@@ -580,43 +712,43 @@ export function KnowledgeFramework({
         <div className="mindmap-caption">
           <span>{activeMap.caption}</span>
           {activeMap.chapterId !== 'all' && (
-            <div className="mock-pager">
+            <div className="btn-group">
               <button
                 type="button"
-                className="btn btn--quiet btn--sm"
+                className="btn btn--ghost btn--sm"
                 onClick={() => onJumpToChapterCards(activeMap.chapterId)}
               >
-                <BookOpen size={13} aria-hidden="true" />
-                本章考点精读
+                <BookOpen size={14} aria-hidden="true" />
+                <span>本章精读</span>
               </button>
               <button
                 type="button"
-                className="btn btn--quiet btn--sm"
+                className="btn btn--ghost btn--sm"
                 onClick={() => onJumpToChapterProblems(activeMap.chapterId)}
               >
-                <ClipboardCheck size={13} aria-hidden="true" />
-                本章真题精讲
+                <ClipboardCheck size={14} aria-hidden="true" />
+                <span>本章真题</span>
               </button>
               <button
                 type="button"
                 className="btn btn--primary btn--sm"
                 onClick={() => onJumpToChapterQuiz(activeMap.chapterId)}
               >
-                <Layers size={13} aria-hidden="true" />
-                本章在线刷题
+                <Layers size={14} aria-hidden="true" />
+                <span>本章刷题</span>
               </button>
             </div>
           )}
         </div>
       </section>
 
-      {/* Section 2: Chapter Blueprint Cards (Ch1-Ch8/9) */}
+      {/* Section 2: Chapter Blueprint Cards (2-column grid) */}
       <section className="fw-section" aria-label="分章知识框架蓝图">
         <div className="fw-section__head">
           <div>
-            <h2 className="fw-section__title">二、分章考点蓝图、必背公式与考场避坑清单</h2>
+            <h2 className="fw-section__title">分章考点蓝图与高频公式</h2>
             <p className="fw-section__sub">
-              每章一键串联「考纲精读卡 / 真题题型回顾 / 章节刷题 / 原版课件预览 / 教材正文检索」。
+              每章汇总核心考点、必背公式与真题避坑，一键联动精读、真题、刷题、课件与教材。
             </p>
           </div>
         </div>
@@ -628,14 +760,14 @@ export function KnowledgeFramework({
             return (
               <article key={bp.chapterId} className="blueprint-card">
                 <header className="blueprint-card__head">
-                  <div>
-                    <span className="tag tag--accent">{bp.layerTag}</span>
+                  <div className="blueprint-card__title-group">
+                    <span className="blueprint-card__eyebrow">{bp.layerTag}</span>
                     <h3 className="blueprint-card__title">
                       {ch?.num === 8 ? '第 8–9 章 ' : `第 ${ch?.num} 章 `}
                       {ch?.title}
                     </h3>
                   </div>
-                  <span className="tag num">
+                  <span className="badge num">
                     {st.cards} 卡 · {st.problems} 精讲
                   </span>
                 </header>
@@ -657,53 +789,56 @@ export function KnowledgeFramework({
                   ))}
                 </div>
 
-                <div className="diff-callout">
-                  <strong>真题避坑：</strong>
-                  <RichInline text={bp.examTraps} />
+                <div className="callout callout--warning">
+                  <AlertTriangle size={15} className="callout__icon" aria-hidden="true" />
+                  <div className="callout__body">
+                    <strong>真题避坑：</strong>
+                    <RichInline text={bp.examTraps} />
+                  </div>
                 </div>
 
                 <footer className="blueprint-actions">
                   <button
                     type="button"
-                    className="btn btn--quiet btn--sm"
+                    className="btn btn--ghost btn--xs"
                     onClick={() => onJumpToChapterCards(bp.chapterId)}
                   >
                     <BookOpen size={13} aria-hidden="true" />
-                    考纲精读
+                    <span>考纲精读</span>
                   </button>
                   {st.problems > 0 && (
                     <button
                       type="button"
-                      className="btn btn--quiet btn--sm"
+                      className="btn btn--ghost btn--xs"
                       onClick={() => onJumpToChapterProblems(bp.chapterId)}
                     >
                       <ClipboardCheck size={13} aria-hidden="true" />
-                      真题精讲
+                      <span>真题精讲</span>
                     </button>
                   )}
                   <button
                     type="button"
-                    className="btn btn--primary btn--sm"
+                    className="btn btn--ghost btn--xs btn--ghost-accent"
                     onClick={() => onJumpToChapterQuiz(bp.chapterId)}
                   >
                     <Layers size={13} aria-hidden="true" />
-                    章节刷题
+                    <span>章节刷题</span>
                   </button>
                   <button
                     type="button"
-                    className="btn btn--accent-outline btn--sm"
+                    className="btn btn--ghost btn--xs"
                     onClick={() => onOpenPptRef(bp.pptFile, 1)}
                   >
                     <Presentation size={13} aria-hidden="true" />
-                    看课件
+                    <span>看课件</span>
                   </button>
                   <button
                     type="button"
-                    className="btn btn--quiet btn--sm"
+                    className="btn btn--ghost btn--xs"
                     onClick={() => onJumpToReaderDoc(bp.textbookDoc, false)}
                   >
                     <Search size={13} aria-hidden="true" />
-                    查教材
+                    <span>查教材</span>
                   </button>
                 </footer>
               </article>
@@ -712,257 +847,355 @@ export function KnowledgeFramework({
         </div>
       </section>
 
-      {/* Section 3: Reference Comparison Tables */}
+      {/* Section 3: Reference Cheat-Sheet Tables */}
       <section className="fw-section" aria-label="核心结构与排序复杂度速查表">
         <div className="fw-section__head">
           <div>
-            <h2 className="fw-section__title">三、数据结构选型与八大排序复杂度速查表</h2>
-            <p className="fw-section__sub">考前 3 分钟必背：存储结构对比 + 内部排序时空复杂度与稳定性对照。</p>
+            <h2 className="fw-section__title">数据结构选型与排序速查表</h2>
+            <p className="fw-section__sub">考前 3 分钟速览：存储特性对比与八大内部排序复杂度。</p>
           </div>
         </div>
 
-        <div className="exam-table-scroll">
-          <table className="bundle-table">
-            <thead>
-              <tr>
-                <th>数据结构</th>
-                <th>逻辑关系</th>
-                <th>典型存储与密度</th>
-                <th>访问效率</th>
-                <th>增删 / 关键算法复杂度</th>
-                <th>高频考场应用</th>
-              </tr>
-            </thead>
-            <tbody>
-              {STRUCTURE_COMPARE_ROWS.map((r) => (
-                <tr key={r.struct}>
-                  <td><strong>{r.struct}</strong></td>
-                  <td>{r.relation}</td>
-                  <td>{r.storage}</td>
-                  <td><code>{r.access}</code></td>
-                  <td><code>{r.mutate}</code></td>
-                  <td>{r.examUse}</td>
+        <div className="table-card">
+          <div className="table-card__head">
+            <h3>数据结构选型对比</h3>
+          </div>
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>数据结构</th>
+                  <th>逻辑关系</th>
+                  <th>典型存储与密度</th>
+                  <th>访问效率</th>
+                  <th>增删 / 关键算法</th>
+                  <th>高频考场应用</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {STRUCTURE_COMPARE_ROWS.map((r) => (
+                  <tr key={r.struct}>
+                    <td>
+                      <strong>{r.struct}</strong>
+                    </td>
+                    <td>{r.relation}</td>
+                    <td>{r.storage}</td>
+                    <td>
+                      <code className="inline-code">{r.access}</code>
+                    </td>
+                    <td>
+                      <code className="inline-code">{r.mutate}</code>
+                    </td>
+                    <td>{r.examUse}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div className="exam-table-scroll" style={{ marginTop: 'var(--space-md)' }}>
-          <table className="bundle-table">
-            <thead>
-              <tr>
-                <th>内部排序算法</th>
-                <th>平均时间</th>
-                <th>最好时间</th>
-                <th>最坏时间</th>
-                <th>辅助空间</th>
-                <th>稳定性</th>
-                <th>关键考点</th>
-              </tr>
-            </thead>
-            <tbody>
-              {SORT_COMPARE_ROWS.map((r) => (
-                <tr key={r.name}>
-                  <td><strong>{r.name}</strong></td>
-                  <td><code>{r.avg}</code></td>
-                  <td><code>{r.best}</code></td>
-                  <td><code>{r.worst}</code></td>
-                  <td><code>{r.space}</code></td>
-                  <td>
-                    <span className={r.stable === '稳定' ? 'tag tag--ok' : 'tag tag--warn'}>
-                      {r.stable}
-                    </span>
-                  </td>
-                  <td>{r.note}</td>
+        <div className="table-card" style={{ marginTop: 'var(--space-5)' }}>
+          <div className="table-card__head">
+            <h3>内部排序复杂度与稳定性</h3>
+          </div>
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>内部排序算法</th>
+                  <th>平均时间</th>
+                  <th>最好时间</th>
+                  <th>最坏时间</th>
+                  <th>辅助空间</th>
+                  <th>稳定性</th>
+                  <th>关键考点</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {SORT_COMPARE_ROWS.map((r) => (
+                  <tr key={r.name}>
+                    <td>
+                      <strong>{r.name}</strong>
+                    </td>
+                    <td>
+                      <code className="inline-code num">{r.avg}</code>
+                    </td>
+                    <td>
+                      <code className="inline-code num">{r.best}</code>
+                    </td>
+                    <td>
+                      <code className="inline-code num">{r.worst}</code>
+                    </td>
+                    <td>
+                      <code className="inline-code num">{r.space}</code>
+                    </td>
+                    <td>
+                      <span
+                        className={
+                          r.stable === '稳定' ? 'badge badge--success' : 'badge badge--error'
+                        }
+                      >
+                        {r.stable}
+                      </span>
+                    </td>
+                    <td>{r.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      {/* Section 4: Full Course Materials Archive */}
+      {/* Section 4: Full Course Materials Center */}
       <section className="fw-section" aria-label="全套课程资料档案库">
         <div className="fw-section__head">
           <div>
-            <h2 className="fw-section__title">四、全套课程与 MOOC 讲义资料中心（支持站内预览与原件下载）</h2>
+            <h2 className="fw-section__title">资料中心</h2>
             <p className="fw-section__sub">
-              公开托管本地全部课件、真题、作业 PDF、8 张真题原图、9 份教材 Word，以及西北大学 MOOC 第 15/21 次开课全部 73 份原版讲义（9 份分章 PDF 合集 + 讲义与习题汇总 Word），手机/电脑免下载直接翻页预览。
+              全部课件、真题、作业、教材 Word 与 MOOC 讲义均支持站内预览与原件下载。
             </p>
           </div>
           {manifest && (
-            <span className="tag num">
-              共 {manifest.totalFiles} 份 · {manifest.totalSizeMB} MB
+            <span className="badge badge--accent num">
+              {manifest.totalFiles} 份 · {manifest.totalSizeMB} MB
             </span>
           )}
         </div>
 
-        {manifestLoading && (
-          <div className="state-panel">正在读取资料总清单…</div>
-        )}
+        {manifestLoading && <SkeletonCards count={6} label="正在读取资料清单…" />}
         {manifestError && (
-          <div className="state-panel state-panel--error">
-            <p>资料清单加载失败：{manifestError}</p>
-            <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryManifest}>
-              重试加载
-            </button>
+          <div className="callout callout--error">
+            <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
+            <div className="callout__body">
+              <p>资料清单加载失败：{manifestError}</p>
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                style={{ marginTop: '8px' }}
+                onClick={onRetryManifest}
+              >
+                重试加载
+              </button>
+            </div>
           </div>
         )}
 
         {manifest && (
           <>
-            <div className="filter-bar">
-              <div className="chapter-tabs" role="group" aria-label="按资料类型筛选">
+            <div className="materials-toolbar">
+              <ScrollStrip role="group" ariaLabel="按资料类型筛选" className="materials-toolbar__chips">
                 <button
                   type="button"
-                  className="chapter-chip"
+                  className={matCategory === 'all' ? 'chip chip--active' : 'chip'}
                   aria-pressed={matCategory === 'all'}
                   onClick={() => setMatCategory('all')}
                 >
-                  全部（{manifest.totalFiles}）
+                  全部 <span className="chip__count num">{manifest.totalFiles}</span>
                 </button>
                 {categories.map(([cat, cnt]) => (
                   <button
                     key={cat}
                     type="button"
-                    className="chapter-chip"
+                    className={matCategory === cat ? 'chip chip--active' : 'chip'}
                     aria-pressed={matCategory === cat}
                     onClick={() => setMatCategory(cat)}
                   >
-                    {cat}（{cnt}）
+                    {cat} <span className="chip__count num">{cnt}</span>
                   </button>
                 ))}
+              </ScrollStrip>
+
+              <div className="search-field materials-toolbar__search">
+                <Search size={15} className="search-field__icon" aria-hidden="true" />
+                <input
+                  type="search"
+                  className="search-field__input"
+                  placeholder="筛选文件名或关键词…"
+                  value={matQuery}
+                  onChange={(e) => setMatQuery(e.target.value)}
+                />
+                {matQuery && (
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn--xs"
+                    aria-label="清空资料筛选词"
+                    onClick={() => setMatQuery('')}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                )}
               </div>
-              <input
-                type="search"
-                className="text-input"
-                style={{ maxWidth: '240px' }}
-                placeholder="筛选文件名或关键词…"
-                value={matQuery}
-                onChange={(e) => setMatQuery(e.target.value)}
-              />
             </div>
 
-            <div className="materials-grid">
-              {filteredFiles.map((f) => {
-                const isImg = f.ext === 'png' || f.ext === 'jpg';
-                const isPpt = f.ext === 'ppt' || f.ext === 'pptx';
-                const isDocx = f.ext === 'docx';
-                const isPdf = f.ext === 'pdf';
-                const docKeyMap: Record<string, string> = {
-                  'exam-654': 'exam654',
-                  'exam-592-pdf': 'exam592',
-                  'hw1-pdf': 'hw1',
-                  'hw2-pdf': 'hw2',
-                  'mooc-ch01': 'mooc-ch01',
-                  'mooc-ch02': 'mooc-ch02',
-                  'mooc-ch03': 'mooc-ch03',
-                  'mooc-ch04': 'mooc-ch04',
-                  'mooc-ch05': 'mooc-ch05',
-                  'mooc-ch06': 'mooc-ch06',
-                  'mooc-ch07': 'mooc-ch07',
-                  'mooc-ch08': 'mooc-ch08',
-                  'mooc-ch09': 'mooc-ch09',
-                };
-                return (
-                  <article key={f.id} className="material-card">
-                    <div className="material-card__top">
-                      <span className="tag tag--accent">{f.category}</span>
-                      <span className="tag num">
-                        {f.ext.toUpperCase()} · {f.sizeLabel}
-                      </span>
-                    </div>
-                    <h3 className="material-card__title">{f.title}</h3>
-                    <p className="material-card__file">{f.fileName}</p>
-                    <p className="material-card__note">{f.note}</p>
-                    <div className="material-card__actions">
-                      {isPpt && f.previewPdfUrl && (
-                        <button
-                          type="button"
-                          className="btn btn--primary btn--sm"
-                          onClick={() => {
-                            const cleanName = f.urlPath.split('/').pop() ?? '';
-                            onOpenPptRef(cleanName, 1);
-                          }}
-                        >
-                          <Presentation size={13} aria-hidden="true" />
-                          在线预览（{f.pages}页）
-                        </button>
-                      )}
-                      {isPdf && f.previewPdfUrl && (
-                        <button
-                          type="button"
-                          className="btn btn--primary btn--sm"
-                          onClick={() =>
-                            onOpenPdf({
-                              kind: 'pdf',
-                              pdfUrl: f.previewPdfUrl!,
-                              title: f.title,
-                              subtitle: f.fileName,
-                              pageNum: 1,
-                              totalPages: f.pages,
-                              downloadUrl: f.urlPath,
-                              downloadName: f.fileName,
-                              docKey: docKeyMap[f.id],
-                            })
-                          }
-                        >
-                          <FileText size={13} aria-hidden="true" />
-                          站内翻页（{f.pages}页）
-                        </button>
-                      )}
-                      {isDocx && f.indexed && (
-                        <button
-                          type="button"
-                          className="btn btn--accent-outline btn--sm"
-                          onClick={() => onJumpToReaderDoc(f.fileName, false)}
-                        >
-                          <Search size={13} aria-hidden="true" />
-                          全文检索
-                        </button>
-                      )}
-                      {isImg && (
-                        <button
-                          type="button"
-                          className="btn btn--accent-outline btn--sm"
-                          onClick={() => setPreviewImgUrl({ url: `${baseUrl}${f.urlPath}`, title: f.title })}
-                        >
-                          <ImageIcon size={13} aria-hidden="true" />
-                          查看大图
-                        </button>
-                      )}
-                      <a
-                        className="btn btn--quiet btn--sm"
-                        href={`${baseUrl}${f.urlPath}`}
-                        download={f.fileName}
-                      >
-                        <Download size={13} aria-hidden="true" />
-                        下载原件
-                      </a>
-                      {(isPdf || isImg) && (
+            {filteredFiles.length === 0 ? (
+              <EmptyState
+                icon={<FileText size={24} />}
+                title="没有找到匹配的资料"
+                description="试试切换资料分类或更换文件名关键词。"
+                action={
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => {
+                      setMatCategory('all');
+                      setMatQuery('');
+                    }}
+                  >
+                    重置筛选
+                  </button>
+                }
+              />
+            ) : (
+              <div className="materials-grid">
+                {filteredFiles.map((f) => {
+                  const isImg = f.ext === 'png' || f.ext === 'jpg';
+                  const isPpt = f.ext === 'ppt' || f.ext === 'pptx';
+                  const isDocx = f.ext === 'docx';
+                  const isPdf = f.ext === 'pdf';
+                  const isEncrypted = /密码|加密/.test(`${f.title} ${f.note}`);
+                  const ftClass = isPdf
+                    ? 'ft-badge--pdf'
+                    : isPpt
+                      ? 'ft-badge--ppt'
+                      : isDocx
+                        ? 'ft-badge--docx'
+                        : 'ft-badge--img';
+                  const docKeyMap: Record<string, string> = {
+                    'exam-654': 'exam654',
+                    'exam-592-pdf': 'exam592',
+                    'hw1-pdf': 'hw1',
+                    'hw2-pdf': 'hw2',
+                    'mooc-ch01': 'mooc-ch01',
+                    'mooc-ch02': 'mooc-ch02',
+                    'mooc-ch03': 'mooc-ch03',
+                    'mooc-ch04': 'mooc-ch04',
+                    'mooc-ch05': 'mooc-ch05',
+                    'mooc-ch06': 'mooc-ch06',
+                    'mooc-ch07': 'mooc-ch07',
+                    'mooc-ch08': 'mooc-ch08',
+                    'mooc-ch09': 'mooc-ch09',
+                  };
+                  return (
+                    <article key={f.id} className="material-card">
+                      <div className="material-card__top">
+                        <div className="material-card__badges">
+                          <span className={`ft-badge ${ftClass}`}>{f.ext.toUpperCase()}</span>
+                          <span className="badge">{f.category}</span>
+                          {isEncrypted && (
+                            <span className="badge badge--warning">
+                              <Lock size={11} aria-hidden="true" />
+                              需课程密码
+                            </span>
+                          )}
+                        </div>
+                        <span className="material-card__size num">{f.sizeLabel}</span>
+                      </div>
+
+                      <h3 className="material-card__title" title={f.title}>
+                        {f.title}
+                      </h3>
+                      <p className="material-card__file" title={f.fileName}>
+                        {f.fileName}
+                      </p>
+                      <p className="material-card__note" title={f.note}>
+                        {f.note}
+                      </p>
+
+                      <div className="material-card__actions">
+                        {isPpt && f.previewPdfUrl && (
+                          <button
+                            type="button"
+                            className="btn btn--primary btn--sm"
+                            onClick={() => {
+                              const cleanName = f.urlPath.split('/').pop() ?? '';
+                              onOpenPptRef(cleanName, 1);
+                            }}
+                          >
+                            <Presentation size={14} aria-hidden="true" />
+                            <span>在线预览（{f.pages}页）</span>
+                          </button>
+                        )}
+                        {isPdf && f.previewPdfUrl && (
+                          <button
+                            type="button"
+                            className="btn btn--primary btn--sm"
+                            onClick={() =>
+                              onOpenPdf({
+                                kind: 'pdf',
+                                pdfUrl: f.previewPdfUrl!,
+                                title: f.title,
+                                subtitle: f.fileName,
+                                pageNum: 1,
+                                totalPages: f.pages,
+                                downloadUrl: f.urlPath,
+                                downloadName: f.fileName,
+                                docKey: docKeyMap[f.id],
+                              })
+                            }
+                          >
+                            <FileText size={14} aria-hidden="true" />
+                            <span>站内翻页（{f.pages}页）</span>
+                          </button>
+                        )}
+                        {isDocx && f.indexed && (
+                          <button
+                            type="button"
+                            className="btn btn--primary btn--sm"
+                            onClick={() => onJumpToReaderDoc(f.fileName, false)}
+                          >
+                            <Search size={14} aria-hidden="true" />
+                            <span>全文检索</span>
+                          </button>
+                        )}
+                        {isImg && (
+                          <button
+                            type="button"
+                            className="btn btn--primary btn--sm"
+                            onClick={() =>
+                              setPreviewImgUrl({ url: `${baseUrl}${f.urlPath}`, title: f.title })
+                            }
+                          >
+                            <ImageIcon size={14} aria-hidden="true" />
+                            <span>查看大图</span>
+                          </button>
+                        )}
+
                         <a
-                          className="btn btn--quiet btn--sm"
+                          className="btn btn--secondary btn--sm"
                           href={`${baseUrl}${f.urlPath}`}
-                          target="_blank"
-                          rel="noreferrer"
+                          download={f.fileName}
                         >
-                          <ExternalLink size={13} aria-hidden="true" />
+                          <Download size={14} aria-hidden="true" />
+                          <span>下载原件</span>
                         </a>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+
+                        {(isPdf || isImg) && (
+                          <a
+                            className="icon-btn icon-btn--sm"
+                            href={`${baseUrl}${f.urlPath}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`在新窗口打开 ${f.title}`}
+                            title="新窗口打开"
+                          >
+                            <ExternalLink size={14} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </>
         )}
       </section>
 
-      {/* Simple Lightbox for original Exam 592 PNGs */}
+      {/* Lightbox Modal for Exam 592 original scans */}
       {previewImgUrl && (
         <div
-          className="drawer-backdrop"
+          className="modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label={previewImgUrl.title}
@@ -970,40 +1203,37 @@ export function KnowledgeFramework({
             if (e.target === e.currentTarget) setPreviewImgUrl(null);
           }}
         >
-          <div className="drawer-panel drawer-panel--wide">
-            <header className="drawer-header">
-              <h2 className="study-block__title">{previewImgUrl.title}</h2>
-              <button
-                type="button"
-                className="btn btn--quiet btn--sm"
-                onClick={() => setPreviewImgUrl(null)}
-              >
-                关闭
-              </button>
-            </header>
-            <div className="drawer-body">
-              <img
-                src={previewImgUrl.url}
-                alt={previewImgUrl.title}
-                style={{ width: '100%', height: 'auto', border: '1px solid var(--color-rule)' }}
-              />
-              <div style={{ marginTop: 'var(--space-md)', display: 'flex', gap: 'var(--space-xs)' }}>
-                <a className="btn btn--primary btn--sm" href={previewImgUrl.url} download>
+          <div className="viewer-modal viewer-modal--img">
+            <header className="viewer-modal__head">
+              <strong className="viewer-modal__title">{previewImgUrl.title}</strong>
+              <div className="btn-group">
+                <a className="btn btn--secondary btn--sm" href={previewImgUrl.url} download>
                   <Download size={14} aria-hidden="true" />
-                  下载该原图
+                  <span>下载原图</span>
                 </a>
                 <button
                   type="button"
-                  className="btn btn--accent-outline btn--sm"
+                  className="btn btn--primary btn--sm"
                   onClick={() => {
                     setPreviewImgUrl(null);
                     onJumpToPaper(2);
                   }}
                 >
-                  去刷 A 卷 592 配套题目
+                  <span>去刷 A卷 592</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </button>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="关闭大图预览"
+                  onClick={() => setPreviewImgUrl(null)}
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
               </div>
+            </header>
+            <div className="viewer-modal__canvas">
+              <img src={previewImgUrl.url} alt={previewImgUrl.title} className="viewer-modal__img" />
             </div>
           </div>
         </div>

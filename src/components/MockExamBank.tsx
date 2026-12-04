@@ -7,20 +7,26 @@ import {
   Award,
   Bookmark,
   BookOpen,
+  Check,
   CheckCircle2,
   ClipboardCheck,
   Download,
   Eye,
   FileText,
+  Grid2x2,
   History,
+  Layers,
   List,
   Play,
   Presentation,
   RotateCcw,
+  Search,
   Send,
   Shuffle,
+  Star,
   TrendingUp,
   Upload,
+  X,
   XCircle,
 } from 'lucide-react';
 import type {
@@ -35,6 +41,16 @@ import type {
 } from '../types';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
+import {
+  EmptyState,
+  MobileSheet,
+  PaperCombobox,
+  ScrollStrip,
+  SkeletonCards,
+  ToastNotice,
+  ToggleSwitch,
+  UsageTipPopover,
+} from './UiPrimitives';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 type BankTab = 'paper' | 'custom' | 'wrong' | 'bookmark' | 'browse';
@@ -90,21 +106,37 @@ function shuffleArray<T>(arr: T[]): T[] {
   return copy;
 }
 
-function AccuracyTrendChart({ submissions }: { submissions: MockPaperSubmission[] }) {
-  const ordered = [...submissions].reverse().slice(-15); // chronological, last 15 rounds
+function AccuracyTrendChart({
+  submissions,
+  onStartFirstRound,
+}: {
+  submissions: MockPaperSubmission[];
+  onStartFirstRound: () => void;
+}) {
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const ordered = [...submissions].reverse().slice(-15);
+
   if (ordered.length === 0) {
     return (
-      <div className="state-panel">
-        <p>完成任意一轮刷题并点击「交卷计分 / 记录本轮正确率」后，这里会自动绘制你的历次正确率提升曲线！</p>
-      </div>
+      <EmptyState
+        icon={<TrendingUp size={22} />}
+        title="还没有交卷记录"
+        description="完成任意一轮刷题并点击「结算并记入历次正确率」，即可在这里追踪每次提升曲线。"
+        action={
+          <button type="button" className="btn btn--primary btn--sm" onClick={onStartFirstRound}>
+            <Play size={14} aria-hidden="true" />
+            <span>开始第一轮</span>
+          </button>
+        }
+      />
     );
   }
 
-  const W = 680;
-  const H = 196;
+  const W = 720;
+  const H = 204;
   const padL = 44;
   const padR = 24;
-  const padT = 22;
+  const padT = 26;
   const padB = 34;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
@@ -114,16 +146,31 @@ function AccuracyTrendChart({ submissions }: { submissions: MockPaperSubmission[
   const yOf = (pct: number) => padT + innerH * (1 - Math.max(0, Math.min(100, pct)) / 100);
 
   const pts = ordered.map((s, i) => ({ x: xOf(i), y: yOf(s.accuracyPct), sub: s, idx: i + 1 }));
-  const polyline = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const areaPath =
+    pts.length > 1
+      ? `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + innerH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + innerH).toFixed(1)} Z`
+      : '';
+  const hovered = hoverIdx !== null ? pts[hoverIdx] : null;
 
   return (
     <div className="accuracy-chart-wrap">
-      <svg viewBox={`0 0 ${W} ${H}`} className="diagram-svg" role="img" aria-label="历次刷题正确率走势图">
-        <rect x="0" y="0" width={W} height={H} fill="#F8F6F1" />
-        {/* Horizontal reference lines */}
+      <svg viewBox={`0 0 ${W} ${H}`} className="accuracy-chart-svg" role="img" aria-label="历次刷题正确率走势图">
+        <defs>
+          <linearGradient id="accAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0.01" />
+          </linearGradient>
+        </defs>
+
         {[0, 60, 85, 100].map((v) => {
           const y = yOf(v);
-          const stroke = v === 85 ? '#2B6B46' : v === 60 ? '#A83324' : '#CFC8BA';
+          const stroke =
+            v === 85
+              ? 'var(--color-success)'
+              : v === 60
+                ? 'var(--color-warning)'
+                : 'var(--color-border)';
           return (
             <g key={v}>
               <line
@@ -132,44 +179,88 @@ function AccuracyTrendChart({ submissions }: { submissions: MockPaperSubmission[
                 x2={W - padR}
                 y2={y}
                 stroke={stroke}
-                strokeWidth={v === 60 || v === 85 ? 1.1 : 0.8}
-                strokeDasharray={v === 60 || v === 85 ? '4 3' : undefined}
-                opacity={0.7}
+                strokeWidth={v === 60 || v === 85 ? 1.1 : 0.9}
+                strokeDasharray={v === 60 || v === 85 ? '4 4' : undefined}
+                opacity={v === 60 || v === 85 ? 0.65 : 0.9}
               />
-              <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill="#66635B" fontFamily="monospace">
+              <text
+                x={padL - 8}
+                y={y + 4}
+                textAnchor="end"
+                fontSize="10.5"
+                fill="var(--color-text-3)"
+                fontFamily="var(--font-mono)"
+              >
                 {v}%
               </text>
             </g>
           );
         })}
-        <text x={W - padR} y={yOf(85) - 4} textAnchor="end" fontSize="9.5" fill="#2B6B46">
+
+        <text x={W - padR} y={yOf(85) - 5} textAnchor="end" fontSize="10" fill="var(--color-success)">
           优秀线 85%
         </text>
-        <text x={W - padR} y={yOf(60) - 4} textAnchor="end" fontSize="9.5" fill="#A83324">
+        <text x={W - padR} y={yOf(60) - 5} textAnchor="end" fontSize="10" fill="var(--color-warning)">
           及格线 60%
         </text>
 
-        {/* Trend polyline */}
+        {areaPath && <path d={areaPath} fill="url(#accAreaGrad)" />}
         {pts.length > 1 && (
-          <polyline fill="none" stroke="#1E4DB7" strokeWidth="2.4" points={polyline} />
+          <path
+            d={linePath}
+            fill="none"
+            stroke="var(--color-accent)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         )}
 
-        {/* Nodes & labels */}
-        {pts.map((p) => {
-          const col = p.sub.accuracyPct >= 85 ? '#2B6B46' : p.sub.accuracyPct >= 60 ? '#1E4DB7' : '#A83324';
+        {pts.map((p, i) => {
+          const isHover = hoverIdx === i;
           return (
-            <g key={p.sub.id}>
-              <circle cx={p.x} cy={p.y} r="5.5" fill={col} stroke="#F8F6F1" strokeWidth="1.8" />
-              <text x={p.x} y={Math.max(13, p.y - 9)} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={col}>
+            <g
+              key={p.sub.id}
+              style={{ cursor: 'pointer' }}
+              onMouseEnter={() => setHoverIdx(i)}
+              onMouseLeave={() => setHoverIdx(null)}
+            >
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={isHover ? 7 : 5}
+                fill="var(--color-accent)"
+                stroke="var(--color-surface)"
+                strokeWidth="2.2"
+              />
+              <text
+                x={p.x}
+                y={Math.max(14, p.y - 11)}
+                textAnchor="middle"
+                fontSize="10.5"
+                fontWeight="700"
+                fill="var(--color-text)"
+                fontFamily="var(--font-mono)"
+              >
                 {p.sub.accuracyPct}%
               </text>
-              <text x={p.x} y={H - 12} textAnchor="middle" fontSize="9.5" fill="#66635B">
+              <text x={p.x} y={H - 12} textAnchor="middle" fontSize="10" fill="var(--color-text-3)">
                 第{p.idx}次
               </text>
             </g>
           );
         })}
       </svg>
+
+      {hovered && (
+        <div className="chart-tooltip num">
+          <strong>{hovered.sub.paperTitle ?? `套卷 ${hovered.sub.paperId}`}</strong>
+          <span>
+            第 {hovered.sub.round} 轮 · {hovered.sub.objectiveCorrect}/{hovered.sub.objectiveTotal} 题正确（
+            {hovered.sub.accuracyPct}%） · {formatTime(hovered.sub.ts)}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -254,6 +345,8 @@ export function MockExamBank({
   const [showDashboard, setShowDashboard] = useState<boolean>(true);
   const [lastSubmission, setLastSubmission] = useState<MockPaperSubmission | null>(null);
   const [expandedSubId, setExpandedSubId] = useState<string | null>(null);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Custom quiz generator state
   const [customChapters, setCustomChapters] = useState<string[]>([
@@ -280,6 +373,12 @@ export function MockExamBank({
   const [browsePage, setBrowsePage] = useState<number>(1);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const quizAreaRef = useRef<HTMLDivElement | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => setToastMsg(null), 2200);
+  };
 
   // React to deep jumps from KnowledgeFramework
   useEffect(() => {
@@ -325,7 +424,6 @@ export function MockExamBank({
     return dataset.questions.filter((q) => Boolean(practiceState.bookmarkedKeys[q.dedupeKey]));
   }, [dataset, practiceState]);
 
-  // Active deck resolution
   const activeDeckInfo = useMemo<{
     deckId: number;
     title: string;
@@ -379,7 +477,61 @@ export function MockExamBank({
   const currentQ = activeQuestions[safeIndex] ?? null;
   const currentRound = practiceState.paperRounds[activeDeckInfo.deckId] ?? 1;
 
-  // Live accuracy KPIs across all submissions
+  // Keyboard shortcuts: A-D / 1-4 to pick option, Left/Right to navigate questions
+  useEffect(() => {
+    if (bankTab === 'browse' || !currentQ) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setCurIndex((i) => Math.max(0, i - 1));
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setCurIndex((i) => Math.min(activeQuestions.length - 1, i + 1));
+        return;
+      }
+
+      if (currentQ.options.length > 0) {
+        const upper = e.key.toUpperCase();
+        const numMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3 };
+        let optKey: string | null = null;
+        if (upper in { A: 1, B: 1, C: 1, D: 1 }) {
+          if (currentQ.options.some((o) => o.key === upper)) optKey = upper;
+        } else if (e.key in numMap) {
+          const opt = currentQ.options[numMap[e.key]];
+          if (opt) optKey = opt.key;
+        }
+        if (optKey) {
+          e.preventDefault();
+          onRecordOptionSelect(
+            currentQ.dedupeKey,
+            optKey,
+            currentQ.type === '多选题',
+            quizRuleMode === 'instant',
+            currentQ.answerKeys,
+            currentRound,
+          );
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [bankTab, currentQ, activeQuestions.length, quizRuleMode, currentRound, onRecordOptionSelect]);
+
   const dashboardStats = useMemo(() => {
     const subs = practiceState.paperSubmissions;
     const totalRounds = subs.length;
@@ -390,7 +542,6 @@ export function MockExamBank({
     const bestAcc = totalRounds > 0 ? Math.max(...subs.map((s) => s.accuracyPct)) : null;
     const latestAcc = totalRounds > 0 ? subs[0].accuracyPct : null;
 
-    // Also compute current-deck live stats
     let deckObjTotal = 0;
     let deckObjDone = 0;
     let deckObjCorrect = 0;
@@ -409,7 +560,6 @@ export function MockExamBank({
     return { totalRounds, avgAcc, bestAcc, latestAcc, deckObjTotal, deckObjDone, deckObjCorrect };
   }, [practiceState, activeQuestions]);
 
-  // Browse list filtering
   const browseList = useMemo(() => {
     if (!dataset) return [];
     const q = browseQuery.trim().toLowerCase();
@@ -443,7 +593,6 @@ export function MockExamBank({
         : customChapters.map((c) => (c === 'ch8' ? 'Ch8-9' : c.toUpperCase())).join('+');
     const title = `自由组卷（${chTag} · ${picked.length}题）`;
 
-    // Clear previous selections on picked questions so user starts fresh cleanly
     onStartNewRound(nextSid, picked.map((q) => q.dedupeKey));
     setCustomSessionId(nextSid);
     setCustomSessionIds(picked.map((q) => q.id));
@@ -477,12 +626,12 @@ export function MockExamBank({
     );
     setLastSubmission(sub);
     setShowDashboard(true);
-    // Reveal answers for graded review
     const rev: Record<string, boolean> = {};
     activeQuestions.forEach((q) => {
       rev[q.dedupeKey] = true;
     });
     setShowAnswerMap((prev) => ({ ...prev, ...rev }));
+    showToast(`已结算第 ${sub.round} 轮 · 正确率 ${sub.accuracyPct}%`);
   };
 
   const handleExportBackup = () => {
@@ -495,6 +644,7 @@ export function MockExamBank({
     a.download = `ds-exam-studio-progress-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    showToast('已导出本机刷题进度 JSON');
   };
 
   const handleImportFile = (file: File) => {
@@ -504,132 +654,303 @@ export function MockExamBank({
         const parsed = JSON.parse(String(reader.result)) as MockPracticeState;
         if (parsed && typeof parsed === 'object' && Array.isArray(parsed.paperSubmissions)) {
           onImportPracticeState(parsed);
+          showToast('已成功导入进度备份');
         }
       } catch {
-        // Ignore invalid json
+        showToast('备份文件格式无效');
       }
     };
     reader.readAsText(file);
   };
 
+  const renderAnswerSheet = (onSelectCell?: () => void) => {
+    const objPct =
+      dashboardStats.deckObjTotal > 0
+        ? Math.round((dashboardStats.deckObjDone / dashboardStats.deckObjTotal) * 100)
+        : 0;
+    return (
+      <div className="sheet-card">
+        <div className="sheet-card__head">
+          <div>
+            <strong>答题卡</strong>
+            <span className="sheet-card__sub num">
+              {activeQuestions.length} 题 · 第 {currentRound} 轮
+            </span>
+          </div>
+          {dashboardStats.deckObjTotal > 0 && (
+            <span className="badge badge--accent num">
+              已判 {dashboardStats.deckObjDone}/{dashboardStats.deckObjTotal}
+            </span>
+          )}
+        </div>
+
+        {dashboardStats.deckObjTotal > 0 && (
+          <div className="sheet-progress">
+            <div className="mini-progress mini-progress--md">
+              <span className="mini-progress__fill" style={{ width: `${objPct}%` }} />
+            </div>
+            <span className="sheet-progress__meta num">
+              对 {dashboardStats.deckObjCorrect} 题
+              {dashboardStats.deckObjDone > 0
+                ? ` · 实时 ${Math.round((dashboardStats.deckObjCorrect / dashboardStats.deckObjDone) * 100)}%`
+                : ''}
+            </span>
+          </div>
+        )}
+
+        <div className="sheet-grid">
+          {activeQuestions.map((q, idx) => {
+            const grade = getGradeResult(q, practiceState);
+            const picked = (practiceState.selectedOptions[q.dedupeKey]?.length ?? 0) > 0;
+            const rating = practiceState.selfRatings[q.dedupeKey];
+            const isOk = grade === 'correct' || rating === 'mastered';
+            const isWrong = grade === 'wrong' || rating === 'missed';
+            const isPending = !isOk && !isWrong && (picked || rating === 'fuzzy');
+            const isCurrent = idx === safeIndex;
+
+            let cls = 'sheet-cell num';
+            if (isCurrent) cls += ' sheet-cell--active';
+            if (isOk) cls += ' sheet-cell--ok';
+            else if (isWrong) cls += ' sheet-cell--wrong';
+            else if (isPending) cls += ' sheet-cell--picked';
+
+            const statusLabel = isOk ? '正确' : isWrong ? '错误' : isPending ? '已选待交' : '未作答';
+
+            return (
+              <button
+                key={q.id}
+                type="button"
+                className={cls}
+                onClick={() => {
+                  setCurIndex(idx);
+                  onSelectCell?.();
+                }}
+                aria-label={`第 ${idx + 1} 题（${q.type}，${statusLabel}）`}
+                title={`第 ${idx + 1} 题 · ${statusLabel}`}
+              >
+                <span className="sheet-cell__num">{idx + 1}</span>
+                {isOk && <Check size={10} className="sheet-cell__mark" aria-hidden="true" />}
+                {isWrong && <X size={10} className="sheet-cell__mark" aria-hidden="true" />}
+                {isPending && <span className="sheet-cell__dot" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="sheet-legend" aria-label="答题卡状态图例">
+          <span className="sheet-legend__item">
+            <span className="sheet-legend__dot sheet-legend__dot--ok">✓</span>正确
+          </span>
+          <span className="sheet-legend__item">
+            <span className="sheet-legend__dot sheet-legend__dot--wrong">✕</span>错误
+          </span>
+          <span className="sheet-legend__item">
+            <span className="sheet-legend__dot sheet-legend__dot--picked">•</span>待交
+          </span>
+          <span className="sheet-legend__item">
+            <span className="sheet-legend__dot sheet-legend__dot--cur" />当前
+          </span>
+        </div>
+
+        <div className="sheet-actions">
+          <button
+            type="button"
+            className="btn btn--primary btn--full"
+            onClick={() => {
+              handleSubmitRoundNow();
+              onSelectCell?.();
+            }}
+          >
+            <Send size={15} aria-hidden="true" />
+            <span>{quizRuleMode === 'exam' ? '整卷交卷并计分' : '结算并记入历次正确率'}</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--full"
+            onClick={() => {
+              onStartNewRound(
+                activeDeckInfo.deckId,
+                activeQuestions.map((q) => q.dedupeKey),
+              );
+              setLastSubmission(null);
+              setShowAnswerMap({});
+              setCurIndex(0);
+              onSelectCell?.();
+            }}
+          >
+            <Play size={14} aria-hidden="true" />
+            <span>开第 {currentRound + 1} 轮重刷</span>
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   if (loading) {
     return (
-      <div className="state-panel">
-        <p>正在加载 849 道数据结构完整刷题题库（两套 A 卷 + 两次作业 + 西北大学 MOOC 全套 325 题）…</p>
+      <div className="mock-page">
+        <header className="page-header">
+          <div className="page-header__main">
+            <h1>在线刷题</h1>
+            <p className="page-header__sub">正在载入 22 套试卷与 849 道题库…</p>
+          </div>
+        </header>
+        <SkeletonCards count={4} label="正在加载 849 道数据结构完整刷题题库" />
       </div>
     );
   }
 
   if (error || !dataset) {
     return (
-      <div className="state-panel state-panel--error">
-        <p>题库加载失败：{error ?? '数据为空'}</p>
-        <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryLoad}>
-          重新加载题库
-        </button>
-      </div>
+      <EmptyState
+        icon={<AlertTriangle size={24} />}
+        title="题库加载失败"
+        description={error ?? '数据为空，请重试。'}
+        action={
+          <button type="button" className="btn btn--primary btn--sm" onClick={onRetryLoad}>
+            重新加载题库
+          </button>
+        }
+      />
     );
   }
 
   return (
     <div className="mock-page">
-      {/* Top Accuracy Dashboard & Multi-Round KPI Strip */}
-      <section className="accuracy-ledger" aria-label="历次刷题正确率追踪仪表盘">
-        <div className="accuracy-ledger__head">
-          <div>
-            <h1 className="ledger-strip__title">循环刷题程序 · 历次正确率追踪中心</h1>
-            <p className="ledger-strip__desc">
-              收录 {dataset.papers.length} 套完整试卷共 <strong>{dataset.summary.totalQuestions}</strong> 题（其中{' '}
-              <strong>{dataset.summary.gradableCount}</strong> 道单选/多选/判断支持自动判分，{' '}
-              <strong>{dataset.summary.errataCount}</strong> 处原作业/MOOC 笔误已标注勘误）。支持反复多轮重刷、自由随机抽题，并永久留存每一次交卷的正确率曲线与错题记录。
-            </p>
-          </div>
-          <div className="mock-pager">
-            <button
-              type="button"
-              className="btn btn--accent-outline btn--sm"
-              onClick={() => setShowDashboard((v) => !v)}
-            >
-              <TrendingUp size={14} aria-hidden="true" />
-              {showDashboard ? '收起正确率曲线' : `展开历次正确率（${dashboardStats.totalRounds}轮）`}
-            </button>
-            <button type="button" className="btn btn--quiet btn--sm" onClick={handleExportBackup}>
-              <Download size={13} aria-hidden="true" />
-              导出进度
-            </button>
-            <button
-              type="button"
-              className="btn btn--quiet btn--sm"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Upload size={13} aria-hidden="true" />
-              导入备份
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/json"
-              className="visually-hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleImportFile(f);
-                e.target.value = '';
-              }}
-            />
-          </div>
-        </div>
+      <ToastNotice message={toastMsg} />
 
-        <div className="accuracy-kpi-grid">
-          <div className="exam-stat">
-            <span className="exam-stat__val">{dashboardStats.totalRounds}</span>
-            <span className="exam-stat__label">已交卷刷题轮次</span>
-          </div>
-          <div className="exam-stat">
-            <span className="exam-stat__val">
-              {dashboardStats.latestAcc !== null ? `${dashboardStats.latestAcc}%` : '—'}
+      {/* Page Header */}
+      <header className="page-header">
+        <div className="page-header__main">
+          <h1>在线刷题</h1>
+          <p className="page-header__sub">
+            {dataset.papers.length} 套完整试卷共 {dataset.summary.totalQuestions} 题（
+            {dataset.summary.gradableCount} 道自动判分 · {dataset.summary.errataCount} 处原卷勘误），支持多轮重刷与错题消灭。
+          </p>
+        </div>
+        <div className="page-header__meta">
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => setShowDashboard((v) => !v)}
+          >
+            <TrendingUp size={14} aria-hidden="true" />
+            <span>{showDashboard ? '收起曲线' : `正确率曲线（${dashboardStats.totalRounds}）`}</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={handleExportBackup}
+            title="导出本地刷题进度与错题记录"
+          >
+            <Download size={14} aria-hidden="true" />
+            <span>导出进度</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => fileInputRef.current?.click()}
+            title="导入之前导出的 JSON 进度备份"
+          >
+            <Upload size={14} aria-hidden="true" />
+            <span>导入备份</span>
+          </button>
+          <UsageTipPopover
+            summary="支持「即时判分」和「整卷模考」双模式；键盘 A–D 或 1–4 可快速作答，← / → 切换上一题与下一题。每轮结算后自动写入上方正确率曲线与错题本。"
+          />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json"
+            className="visually-hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) handleImportFile(f);
+              e.target.value = '';
+            }}
+          />
+        </div>
+      </header>
+
+      {/* 4 KPI Tiles + Collapsible Accuracy Chart */}
+      <section className="dashboard-panel" aria-label="刷题统计与正确率走势">
+        <div className="kpi-grid">
+          <div className="kpi-tile">
+            <span className="kpi-tile__icon kpi-tile__icon--accent" aria-hidden="true">
+              <Layers size={18} />
             </span>
-            <span className="exam-stat__label">最近一次正确率</span>
+            <div className="kpi-tile__body">
+              <span className="kpi-tile__val num">{dashboardStats.totalRounds}</span>
+              <span className="kpi-tile__label">已交卷刷题轮次</span>
+            </div>
           </div>
-          <div className="exam-stat">
-            <span className="exam-stat__val">
-              {dashboardStats.avgAcc !== null
-                ? `${dashboardStats.avgAcc}% / ${dashboardStats.bestAcc}%`
-                : '—'}
+          <div className="kpi-tile">
+            <span className="kpi-tile__icon kpi-tile__icon--success" aria-hidden="true">
+              <CheckCircle2 size={18} />
             </span>
-            <span className="exam-stat__label">历史平均 / 最高正确率</span>
+            <div className="kpi-tile__body">
+              <span className="kpi-tile__val num">
+                {dashboardStats.latestAcc !== null ? `${dashboardStats.latestAcc}%` : '—'}
+              </span>
+              <span className="kpi-tile__label">最近一次正确率</span>
+            </div>
           </div>
-          <div className="exam-stat">
-            <span className="exam-stat__val">{wrongQuestions.length}</span>
-            <span className="exam-stat__label">当前错题本待消灭</span>
+          <div className="kpi-tile">
+            <span className="kpi-tile__icon kpi-tile__icon--info" aria-hidden="true">
+              <TrendingUp size={18} />
+            </span>
+            <div className="kpi-tile__body">
+              <span className="kpi-tile__val num">
+                {dashboardStats.avgAcc !== null
+                  ? `${dashboardStats.avgAcc}% / ${dashboardStats.bestAcc}%`
+                  : '—'}
+              </span>
+              <span className="kpi-tile__label">历史平均 / 最高正确率</span>
+            </div>
+          </div>
+          <div className="kpi-tile">
+            <span className="kpi-tile__icon kpi-tile__icon--warn" aria-hidden="true">
+              <AlertTriangle size={18} />
+            </span>
+            <div className="kpi-tile__body">
+              <span className="kpi-tile__val num">{wrongQuestions.length}</span>
+              <span className="kpi-tile__label">当前错题本待消灭</span>
+            </div>
           </div>
         </div>
 
         {showDashboard && (
-          <div className="accuracy-dashboard-body">
-            <AccuracyTrendChart submissions={practiceState.paperSubmissions} />
+          <div className="dashboard-panel__chart">
+            <AccuracyTrendChart
+              submissions={practiceState.paperSubmissions}
+              onStartFirstRound={() => {
+                setBankTab('paper');
+                quizAreaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            />
 
             {practiceState.paperSubmissions.length > 0 && (
-              <div className="exam-table-scroll" style={{ marginTop: 'var(--space-sm)' }}>
-                <table className="bundle-table">
+              <div className="table-scroll" style={{ marginTop: 'var(--space-4)' }}>
+                <table className="data-table">
                   <thead>
                     <tr>
                       <th>时间</th>
-                      <th>刷题套卷 / 自由组卷</th>
+                      <th>套卷 / 自由组卷</th>
                       <th>轮次</th>
-                      <th>答对 / 客观总题</th>
+                      <th>答对 / 总题</th>
                       <th>正确率</th>
-                      <th>错题数</th>
-                      <th>快捷操作</th>
+                      <th>错题</th>
+                      <th>操作</th>
                     </tr>
                   </thead>
                   <tbody>
                     {practiceState.paperSubmissions.slice(0, 12).map((sub) => {
                       const pctCls =
                         sub.accuracyPct >= 85
-                          ? 'tag tag--ok'
+                          ? 'badge badge--success'
                           : sub.accuracyPct >= 60
-                            ? 'tag tag--accent'
-                            : 'tag tag--warn';
+                            ? 'badge badge--accent'
+                            : 'badge badge--error';
                       const isExpanded = expandedSubId === sub.id;
                       return (
                         <tr key={sub.id}>
@@ -646,28 +967,28 @@ export function MockExamBank({
                           </td>
                           <td className="num">{sub.wrongQuestionIds.length} 题</td>
                           <td>
-                            <div className="mock-pager">
+                            <div className="btn-group">
                               {sub.wrongQuestionIds.length > 0 && (
                                 <button
                                   type="button"
-                                  className="btn btn--accent-outline btn--sm"
+                                  className="btn btn--secondary btn--xs"
                                   onClick={() =>
                                     handleDrillWrongIds(
                                       sub.wrongQuestionIds,
-                                      `重刷错题（源自：${sub.paperTitle ?? '历史轮次'} 第${sub.round}轮）`,
+                                      `重刷错题（${sub.paperTitle ?? '历史轮次'} 第${sub.round}轮）`,
                                     )
                                   }
                                 >
-                                  重刷这 {sub.wrongQuestionIds.length} 道错题
+                                  重刷 {sub.wrongQuestionIds.length} 错题
                                 </button>
                               )}
                               {sub.wrongQuestionIds.length > 0 && (
                                 <button
                                   type="button"
-                                  className="btn btn--quiet btn--sm"
+                                  className="btn btn--ghost btn--xs"
                                   onClick={() => setExpandedSubId(isExpanded ? null : sub.id)}
                                 >
-                                  {isExpanded ? '收起' : '看错题'}
+                                  {isExpanded ? '收起' : '预览'}
                                 </button>
                               )}
                             </div>
@@ -681,7 +1002,7 @@ export function MockExamBank({
                                       <span>
                                         [{wq.id}] {wq.stemMarkdown.slice(0, 48)}…
                                       </span>
-                                      <span className="tag tag--ok">
+                                      <span className="badge badge--success">
                                         标答 {wq.answerKeys?.join('') ?? '见解析'}
                                       </span>
                                     </div>
@@ -701,158 +1022,102 @@ export function MockExamBank({
         )}
       </section>
 
-      {/* Main Mode Tabs */}
-      <div className="filter-bar">
-        <div className="segmented" role="tablist" aria-label="刷题入口模式">
-          <button
-            type="button"
-            role="tab"
-            className="segmented__btn"
-            aria-selected={bankTab === 'paper'}
-            aria-pressed={bankTab === 'paper'}
-            onClick={() => {
-              setBankTab('paper');
-              setCurIndex(0);
-              setLastSubmission(null);
-            }}
-          >
-            按套卷刷题（{dataset.papers.length} 套）
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="segmented__btn"
-            aria-selected={bankTab === 'custom'}
-            aria-pressed={bankTab === 'custom'}
-            onClick={() => {
-              setBankTab('custom');
-              setCurIndex(0);
-              setLastSubmission(null);
-            }}
-          >
-            自由组卷冲刺
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="segmented__btn"
-            aria-selected={bankTab === 'wrong'}
-            aria-pressed={bankTab === 'wrong'}
-            onClick={() => {
-              setBankTab('wrong');
-              setCurIndex(0);
-              setLastSubmission(null);
-            }}
-          >
-            错题本（{wrongQuestions.length}）
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="segmented__btn"
-            aria-selected={bankTab === 'bookmark'}
-            aria-pressed={bankTab === 'bookmark'}
-            onClick={() => {
-              setBankTab('bookmark');
-              setCurIndex(0);
-              setLastSubmission(null);
-            }}
-          >
-            收藏夹（{bookmarkedQuestions.length}）
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="segmented__btn"
-            aria-selected={bankTab === 'browse'}
-            aria-pressed={bankTab === 'browse'}
-            onClick={() => setBankTab('browse')}
-          >
-            全库检索（{dataset.summary.totalQuestions}）
-          </button>
-        </div>
+      {/* Underline Sub-tabs + Mode Segmented Control */}
+      <div className="subtabs-bar" ref={quizAreaRef}>
+        <ScrollStrip role="tablist" ariaLabel="刷题入口模式" className="underline-tabs-strip">
+          {(
+            [
+              ['paper', '按套卷刷题', dataset.papers.length],
+              ['custom', '自由组卷冲刺', null],
+              ['wrong', '错题本', wrongQuestions.length],
+              ['bookmark', '收藏夹', bookmarkedQuestions.length],
+              ['browse', '全库检索', dataset.summary.totalQuestions],
+            ] as Array<[BankTab, string, number | null]>
+          ).map(([id, label, count]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              className="underline-tab"
+              aria-selected={bankTab === id}
+              onClick={() => {
+                setBankTab(id);
+                if (id !== 'browse') {
+                  setCurIndex(0);
+                  setLastSubmission(null);
+                }
+              }}
+            >
+              <span>{label}</span>
+              {count !== null && <span className="underline-tab__count num">{count}</span>}
+            </button>
+          ))}
+        </ScrollStrip>
 
         {bankTab !== 'browse' && (
-          <div className="mock-pager">
-            <div className="segmented" role="group" aria-label="判分方式">
-              <button
-                type="button"
-                className="segmented__btn"
-                aria-pressed={quizRuleMode === 'instant'}
-                onClick={() => setQuizRuleMode('instant')}
-              >
-                即时判分模式
-              </button>
-              <button
-                type="button"
-                className="segmented__btn"
-                aria-pressed={quizRuleMode === 'exam'}
-                onClick={() => setQuizRuleMode('exam')}
-              >
-                整卷模考交卷
-              </button>
-            </div>
+          <div className="segmented" role="group" aria-label="判分方式">
+            <button
+              type="button"
+              className="segmented__btn"
+              aria-pressed={quizRuleMode === 'instant'}
+              onClick={() => setQuizRuleMode('instant')}
+            >
+              即时判分
+            </button>
+            <button
+              type="button"
+              className="segmented__btn"
+              aria-pressed={quizRuleMode === 'exam'}
+              onClick={() => setQuizRuleMode('exam')}
+            >
+              整卷模考
+            </button>
           </div>
         )}
       </div>
 
-      {/* Mode A: Paper Selector Bar */}
+      {/* Mode A: Searchable Grouped Paper Combobox */}
       {bankTab === 'paper' && (
-        <div className="study-block">
-          <div className="paper-picker-row">
-            <label htmlFor="paper-select" className="study-block__title">
-              选择刷题套卷：
-            </label>
-            <select
-              id="paper-select"
-              className="text-input"
-              style={{ maxWidth: '480px' }}
-              value={selectedPaperId}
-              onChange={(e) => {
-                setSelectedPaperId(Number(e.target.value));
+        <div className="paper-picker-bar">
+          <div className="paper-picker-bar__combo">
+            <PaperCombobox
+              papers={dataset.papers}
+              selectedPaperId={selectedPaperId}
+              paperRounds={practiceState.paperRounds}
+              onSelectPaper={(id) => {
+                setSelectedPaperId(id);
                 setCurIndex(0);
                 setLastSubmission(null);
               }}
-            >
-              {dataset.papers.map((p) => {
-                const r = practiceState.paperRounds[p.id] ?? 1;
-                return (
-                  <option key={p.id} value={p.id}>
-                    套卷 {p.id}：{p.title}（{p.questionCount}题 · {p.typeSummary} · 当前第{r}轮）
-                  </option>
-                );
-              })}
-            </select>
-            <label className="check-toggle">
-              <input
-                type="checkbox"
-                checked={onlyObjective}
-                onChange={(e) => {
-                  setOnlyObjective(e.target.checked);
-                  setCurIndex(0);
-                }}
-              />
-              <span>仅看可自动判分客观题</span>
-            </label>
+            />
           </div>
+          <ToggleSwitch
+            id="only-objective-switch"
+            checked={onlyObjective}
+            onChange={(next) => {
+              setOnlyObjective(next);
+              setCurIndex(0);
+            }}
+            label="仅看可自动判分客观题"
+          />
         </div>
       )}
 
       {/* Mode B: Custom Quiz Generator */}
       {bankTab === 'custom' && (
-        <div className="study-block">
-          <div className="study-block__head">
-            <h3 className="study-block__title">自定义章节与题量随机抽题（反复刷题、独立计正确率）</h3>
+        <section className="surface-card custom-gen-card" aria-label="自由组卷设置">
+          <div className="content-section__head">
+            <h3>自定义章节与题量冲刺卷</h3>
             <button type="button" className="btn btn--primary btn--sm" onClick={handleGenerateCustomQuiz}>
               <Shuffle size={14} aria-hidden="true" />
-              立即生成新一轮冲刺卷
+              <span>生成新一轮冲刺卷</span>
             </button>
           </div>
 
-          <div className="chapter-tabs" style={{ marginBottom: 'var(--space-sm)' }}>
+          <ScrollStrip role="group" ariaLabel="选择抽题章节" className="custom-gen-card__chips">
             <button
               type="button"
-              className="chapter-chip"
+              className={customChapters.length === chapters.length ? 'chip chip--active' : 'chip'}
               aria-pressed={customChapters.length === chapters.length}
               onClick={() => setCustomChapters(chapters.map((c) => c.id))}
             >
@@ -864,7 +1129,7 @@ export function MockExamBank({
                 <button
                   key={ch.id}
                   type="button"
-                  className="chapter-chip"
+                  className={on ? 'chip chip--active' : 'chip'}
                   aria-pressed={on}
                   onClick={() =>
                     setCustomChapters((prev) =>
@@ -880,32 +1145,26 @@ export function MockExamBank({
                 </button>
               );
             })}
-          </div>
+          </ScrollStrip>
 
           <div className="custom-quiz-controls">
-            <label className="check-toggle">
-              <input
-                type="checkbox"
-                checked={customOnlyObj}
-                onChange={(e) => setCustomOnlyObj(e.target.checked)}
-              />
-              <span>仅抽自动判分客观题（单选/多选/判断）</span>
-            </label>
-            <label className="check-toggle">
-              <input
-                type="checkbox"
-                checked={customShuffle}
-                onChange={(e) => setCustomShuffle(e.target.checked)}
-              />
-              <span>随机打乱题序</span>
-            </label>
-            <div className="mock-pager">
-              <span className="tag">本轮题量：</span>
+            <ToggleSwitch
+              checked={customOnlyObj}
+              onChange={setCustomOnlyObj}
+              label="仅抽自动判分客观题"
+            />
+            <ToggleSwitch
+              checked={customShuffle}
+              onChange={setCustomShuffle}
+              label="随机打乱题序"
+            />
+            <div className="btn-group">
+              <span className="section-hint">题量：</span>
               {[10, 20, 30, 50, 0].map((cnt) => (
                 <button
                   key={cnt}
                   type="button"
-                  className={customCount === cnt ? 'btn btn--accent-outline btn--sm' : 'btn btn--quiet btn--sm'}
+                  className={customCount === cnt ? 'chip chip--active chip--sm' : 'chip chip--sm'}
                   onClick={() => setCustomCount(cnt)}
                 >
                   {cnt === 0 ? '全部' : `${cnt} 题`}
@@ -913,12 +1172,12 @@ export function MockExamBank({
               ))}
             </div>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Active Quiz Submission Result Banner */}
+      {/* Submission Result Banner */}
       {lastSubmission && bankTab !== 'browse' && (
-        <section className="submission-banner" aria-label="本轮交卷成绩单">
+        <section className="role-card role-card--answer submission-banner" aria-label="本轮交卷成绩单">
           <div className="submission-banner__top">
             <div className="submission-banner__title">
               <Award size={18} aria-hidden="true" />
@@ -929,17 +1188,17 @@ export function MockExamBank({
             <span
               className={
                 lastSubmission.accuracyPct >= 85
-                  ? 'tag tag--ok num'
+                  ? 'badge badge--success num'
                   : lastSubmission.accuracyPct >= 60
-                    ? 'tag tag--accent num'
-                    : 'tag tag--warn num'
+                    ? 'badge badge--accent num'
+                    : 'badge badge--error num'
               }
             >
-              本轮正确率：{lastSubmission.accuracyPct}%（答对 {lastSubmission.objectiveCorrect} /{' '}
-              {lastSubmission.objectiveTotal} 道客观题）
+              正确率 {lastSubmission.accuracyPct}%（{lastSubmission.objectiveCorrect} /{' '}
+              {lastSubmission.objectiveTotal} 客观题）
             </span>
           </div>
-          <div className="submission-banner__actions">
+          <div className="btn-group">
             <button
               type="button"
               className="btn btn--primary btn--sm"
@@ -953,13 +1212,13 @@ export function MockExamBank({
                 setCurIndex(0);
               }}
             >
-              <Play size={13} aria-hidden="true" />
-              开启第 {currentRound + 1} 轮再刷一遍（旧成绩已保留）
+              <Play size={14} aria-hidden="true" />
+              <span>开第 {currentRound + 1} 轮再刷一遍</span>
             </button>
             {lastSubmission.wrongQuestionIds.length > 0 && (
               <button
                 type="button"
-                className="btn btn--accent-outline btn--sm"
+                className="btn btn--secondary btn--sm"
                 onClick={() =>
                   handleDrillWrongIds(
                     lastSubmission.wrongQuestionIds,
@@ -967,155 +1226,137 @@ export function MockExamBank({
                   )
                 }
               >
-                一键重刷本轮 {lastSubmission.wrongQuestionIds.length} 道错题
+                重刷本轮 {lastSubmission.wrongQuestionIds.length} 道错题
               </button>
             )}
           </div>
         </section>
       )}
 
-      {/* Interactive Quiz Focus Workbench (Paper / Custom / Wrong / Bookmark) */}
+      {/* Interactive Quiz Workbench */}
       {bankTab !== 'browse' && (
         <>
           {activeQuestions.length === 0 ? (
-            <div className="state-panel">
-              {bankTab === 'custom' ? (
-                <>
-                  <p>点击上方「立即生成新一轮冲刺卷」，按你的章节与题量要求随机抽取一套可计分测验。</p>
+            <EmptyState
+              icon={bankTab === 'wrong' ? <CheckCircle2 size={24} /> : <Layers size={24} />}
+              title={
+                bankTab === 'custom'
+                  ? '还未生成本轮冲刺卷'
+                  : bankTab === 'wrong'
+                    ? '太棒了，错题本目前为空'
+                    : bankTab === 'bookmark'
+                      ? '收藏夹暂无题目'
+                      : '当前筛选下暂无题目'
+              }
+              description={
+                bankTab === 'custom'
+                  ? '选择章节与题量后，一键抽取一套可自动计分的随机冲刺卷。'
+                  : bankTab === 'wrong'
+                    ? '去套卷或自由组卷中挑战一轮，答错的题目会自动归集到这里。'
+                    : '可关闭「仅看可自动判分客观题」或切换其他套卷。'
+              }
+              action={
+                bankTab === 'custom' ? (
                   <button
                     type="button"
                     className="btn btn--primary btn--sm"
                     onClick={handleGenerateCustomQuiz}
                   >
                     <Shuffle size={14} aria-hidden="true" />
-                    快速生成 20 题全书随机客观卷
+                    <span>快速生成 20 题全书随机客观卷</span>
                   </button>
-                </>
-              ) : bankTab === 'wrong' ? (
-                <p>太棒了！当前错题本为空，还没有待消灭的错题。去刷一套卷测试下掌握度吧！</p>
-              ) : (
-                <p>当前列表暂无题目（可取消「仅看客观题」或切换其他套卷）。</p>
-              )}
-            </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => {
+                      setBankTab('paper');
+                      setOnlyObjective(false);
+                    }}
+                  >
+                    返回套卷刷题
+                  </button>
+                )
+              }
+            />
           ) : (
-            <div className="quiz-workbench">
-              {/* Main Active Question Card */}
+            <div className="quiz-layout">
               {currentQ && (
-                <section className="desk quiz-card" aria-label="当前刷题作答区">
-                  <header className="desk-header">
-                    <div className="desk-header__top">
-                      <div className="source-row">
-                        <span className="tag tag--accent">{activeDeckInfo.title}</span>
-                        <span className="tag num">第 {currentRound} 轮</span>
-                        <span className="tag">{currentQ.type}</span>
-                        <span className="tag">{currentQ.score}</span>
-                        {currentQ.sourceLabel && <span className="tag">{currentQ.sourceLabel}</span>}
-                      </div>
-                      <div className="mock-pager">
-                        <button
-                          type="button"
-                          className={
-                            practiceState.bookmarkedKeys[currentQ.dedupeKey]
-                              ? 'btn btn--accent-outline btn--sm'
-                              : 'btn btn--quiet btn--sm'
-                          }
-                          onClick={() => onToggleBookmark(currentQ.dedupeKey)}
-                        >
-                          <Bookmark size={13} aria-hidden="true" />
-                          {practiceState.bookmarkedKeys[currentQ.dedupeKey] ? '已收藏' : '收藏'}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={() => {
-                            onResetQuestionRound(currentQ.dedupeKey);
-                            setShowAnswerMap((m) => ({ ...m, [currentQ.dedupeKey]: false }));
-                          }}
-                        >
-                          <RotateCcw size={13} aria-hidden="true" />
-                          重做本题
-                        </button>
-                      </div>
+                <section className="quiz-main" aria-label="当前刷题作答区">
+                  {/* Question Meta Header */}
+                  <header className="quiz-card-head">
+                    <div className="badge-row">
+                      <span className="badge badge--accent">{activeDeckInfo.title}</span>
+                      <span className="badge num">第 {currentRound} 轮</span>
+                      <span className="badge">{currentQ.type}</span>
+                      <span className="badge num">{currentQ.score}</span>
+                      {currentQ.sourceLabel && <span className="badge">{currentQ.sourceLabel}</span>}
                     </div>
-
-                    {/* Top progress & action bar */}
-                    <div className="quiz-progress-strip">
-                      <span className="num">
-                        当前进度：第 <strong>{safeIndex + 1}</strong> / {activeQuestions.length} 题
-                        {dashboardStats.deckObjTotal > 0 && (
-                          <>
-                            {' '}
-                            · 本轮客观已判 {dashboardStats.deckObjDone}/{dashboardStats.deckObjTotal}（已对{' '}
-                            {dashboardStats.deckObjCorrect} 题
-                            {dashboardStats.deckObjDone > 0
-                              ? `，实时正确率 ${Math.round((dashboardStats.deckObjCorrect / dashboardStats.deckObjDone) * 100)}%`
-                              : ''}
-                            ）
-                          </>
-                        )}
-                      </span>
-                      <div className="mock-pager">
-                        <button
-                          type="button"
-                          className="btn btn--primary btn--sm"
-                          onClick={handleSubmitRoundNow}
-                        >
-                          <Send size={13} aria-hidden="true" />
-                          {quizRuleMode === 'exam' ? '整卷交卷并计分' : '结算并记入历次正确率'}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={() => {
-                            onStartNewRound(
-                              activeDeckInfo.deckId,
-                              activeQuestions.map((q) => q.dedupeKey),
-                            );
-                            setLastSubmission(null);
-                            setShowAnswerMap({});
-                            setCurIndex(0);
-                          }}
-                        >
-                          <Play size={13} aria-hidden="true" />
-                          开第 {currentRound + 1} 轮重刷
-                        </button>
-                      </div>
+                    <div className="btn-group">
+                      <button
+                        type="button"
+                        className={
+                          practiceState.bookmarkedKeys[currentQ.dedupeKey]
+                            ? 'icon-btn icon-btn--active'
+                            : 'icon-btn'
+                        }
+                        aria-pressed={Boolean(practiceState.bookmarkedKeys[currentQ.dedupeKey])}
+                        aria-label={
+                          practiceState.bookmarkedKeys[currentQ.dedupeKey] ? '取消收藏本题' : '收藏本题'
+                        }
+                        title={
+                          practiceState.bookmarkedKeys[currentQ.dedupeKey] ? '已收藏（点击取消）' : '收藏本题'
+                        }
+                        onClick={() => onToggleBookmark(currentQ.dedupeKey)}
+                      >
+                        <Star
+                          size={17}
+                          fill={
+                            practiceState.bookmarkedKeys[currentQ.dedupeKey] ? 'currentColor' : 'none'
+                          }
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        aria-label="重做本题"
+                        title="重做本题"
+                        onClick={() => {
+                          onResetQuestionRound(currentQ.dedupeKey);
+                          setShowAnswerMap((m) => ({ ...m, [currentQ.dedupeKey]: false }));
+                        }}
+                      >
+                        <RotateCcw size={16} aria-hidden="true" />
+                      </button>
                     </div>
                   </header>
 
-                  {/* Question Stem — unmistakable pure-white card with dark slate accent */}
-                  <div className="stem-box">
-                    <div className="role-bar">
-                      <div className="role-bar__left">
-                        <span className="role-pill role-pill--question">原题题干</span>
-                        <span className="tag">{currentQ.type} · {currentQ.score}</span>
-                      </div>
-                      <span className="role-hint">{currentQ.sourceLabel}</span>
+                  {/* Original Stem Card */}
+                  <div className="role-card role-card--question">
+                    <div className="role-card__meta">
+                      <span className="badge badge--ink">
+                        原题 · 第 {safeIndex + 1} / {activeQuestions.length} 题
+                      </span>
+                      <span className="kbd-tip">快捷键：A–D / 1–4 作答 · ← / → 切题</span>
                     </div>
                     <RichExamContent markdown={currentQ.stemMarkdown} />
                   </div>
 
+                  {/* Errata Callout */}
                   {currentQ.errata && (
-                    <div
-                      className={
-                        currentQ.errata.severity === 'warn'
-                          ? 'errata-callout errata-callout--warn'
-                          : 'errata-callout'
-                      }
-                    >
-                      <AlertTriangle size={15} aria-hidden="true" style={{ flexShrink: 0, marginTop: '3px' }} />
-                      <div>
-                        <span className="role-pill role-pill--errata" style={{ marginRight: '8px' }}>
-                          {currentQ.errata.tag}
-                        </span>
-                        {currentQ.errata.note}
+                    <div className="callout callout--warning">
+                      <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
+                      <div className="callout__body">
+                        <strong>{currentQ.errata.tag}：</strong>
+                        <RichInline text={currentQ.errata.note} />
                       </div>
                     </div>
                   )}
 
                   <DiagramRenderer type={currentQ.diagramType} />
 
-                  {/* Objective Options */}
+                  {/* Selectable Option Cards */}
                   {currentQ.options.length > 0 && (() => {
                     const isMulti = currentQ.type === '多选题';
                     const sel = practiceState.selectedOptions[currentQ.dedupeKey] ?? [];
@@ -1125,31 +1366,21 @@ export function MockExamBank({
                       Boolean(showAnswerMap[currentQ.dedupeKey]) ||
                       (quizRuleMode === 'instant' && !isMulti && sel.length > 0);
                     return (
-                      <div>
-                        <div className="answer-zone-label">
-                          <span className="role-pill role-pill--act">作答区</span>
-                          <span className="role-hint">
-                            {isMulti
-                              ? '多选题：勾选全部正确项后点下方「提交多选答案」'
-                              : quizRuleMode === 'instant'
-                                ? '即时判分模式：点击任意选项立即对答案'
-                                : '整卷模考模式：选完后点上方「整卷交卷并计分」'}
-                          </span>
-                        </div>
-                        <div className="practice-mcq-list">
+                      <div className="option-list" role="group" aria-label="题目选项">
                         {currentQ.options.map((opt) => {
                           const picked = sel.includes(opt.key);
                           const isKey = currentQ.answerKeys?.includes(opt.key) ?? false;
-                          let cls = 'mock-opt-btn';
-                          if (showGraded && isKey) cls += ' mock-opt-btn--correct';
-                          else if (showGraded && picked && !isKey) cls += ' mock-opt-btn--wrong';
-                          else if (picked) cls += ' mock-opt-btn--picked';
+                          let cls = 'option-card';
+                          if (showGraded && isKey) cls += ' option-card--correct';
+                          else if (showGraded && picked && !isKey) cls += ' option-card--wrong';
+                          else if (picked) cls += ' option-card--selected';
 
                           return (
                             <button
                               key={opt.key}
                               type="button"
                               className={cls}
+                              aria-pressed={picked}
                               onClick={() =>
                                 onRecordOptionSelect(
                                   currentQ.dedupeKey,
@@ -1161,12 +1392,22 @@ export function MockExamBank({
                                 )
                               }
                             >
-                              <span className="mock-opt-key">{opt.key}</span>
-                              <span className="mock-opt-text">
+                              <span className="option-card__bubble">{opt.key}</span>
+                              <span className="option-card__text">
                                 <RichInline text={opt.text} />
                               </span>
-                              {showGraded && isKey && <CheckCircle2 size={16} className="mock-opt-icon" />}
-                              {showGraded && picked && !isKey && <XCircle size={16} className="mock-opt-icon" />}
+                              {showGraded && isKey && (
+                                <span className="option-card__status option-card__status--ok">
+                                  <CheckCircle2 size={18} aria-hidden="true" />
+                                  <span className="visually-hidden">正确答案</span>
+                                </span>
+                              )}
+                              {showGraded && picked && !isKey && (
+                                <span className="option-card__status option-card__status--err">
+                                  <XCircle size={18} aria-hidden="true" />
+                                  <span className="visually-hidden">错误选项</span>
+                                </span>
+                              )}
                             </button>
                           );
                         })}
@@ -1175,6 +1416,7 @@ export function MockExamBank({
                           <button
                             type="button"
                             className="btn btn--primary btn--sm"
+                            style={{ alignSelf: 'flex-start' }}
                             disabled={sel.length === 0}
                             onClick={() =>
                               onSubmitMultiOption(currentQ.dedupeKey, currentQ.answerKeys, currentRound)
@@ -1183,22 +1425,17 @@ export function MockExamBank({
                             提交多选答案（已选：{sel.join('') || '无'}）
                           </button>
                         )}
-                        </div>
                       </div>
                     );
                   })()}
 
-                  {/* Subjective / Fill-in-the-blank scratchpad & self rating */}
+                  {/* Subjective / Fill-in-the-blank Input */}
                   {currentQ.options.length === 0 && (
                     <div className="practice-draft-wrap">
-                      <div className="answer-zone-label" style={{ marginTop: '4px', marginBottom: 0 }}>
-                        <span className="role-pill role-pill--act">作答区（填空/主观题）</span>
-                        <span className="role-hint">先写答案，再点「查看标准答案与解析」自评掌握度</span>
-                      </div>
                       <textarea
-                        className="personal-note-input"
+                        className="textarea"
                         rows={3}
-                        placeholder="可先在此输入你的填空答案或解题步骤，再点「查看标准答案」并自评掌握度…"
+                        placeholder="可先写下你的填空答案或解题步骤，再点「查看标准答案与解析」自评掌握度…"
                         value={practiceState.selfNotes[currentQ.dedupeKey] ?? ''}
                         onChange={(e) => onUpdateSelfNote(currentQ.dedupeKey, e.target.value)}
                       />
@@ -1214,17 +1451,19 @@ export function MockExamBank({
                           }
                         >
                           <Eye size={14} aria-hidden="true" />
-                          {showAnswerMap[currentQ.dedupeKey] ? '隐藏标准答案' : '查看标准答案与解析'}
+                          <span>
+                            {showAnswerMap[currentQ.dedupeKey] ? '隐藏标准答案' : '查看标准答案与解析'}
+                          </span>
                         </button>
-                        <div className="mock-pager">
+                        <div className="btn-group">
                           {(['mastered', 'fuzzy', 'missed'] as SelfRating[]).map((r) => (
                             <button
                               key={r}
                               type="button"
                               className={
                                 practiceState.selfRatings[currentQ.dedupeKey] === r
-                                  ? 'btn btn--accent-outline btn--sm'
-                                  : 'btn btn--quiet btn--sm'
+                                  ? 'chip chip--active chip--sm'
+                                  : 'chip chip--sm'
                               }
                               onClick={() =>
                                 onRecordSubjective(currentQ.dedupeKey, r, quizRuleMode, currentRound)
@@ -1238,54 +1477,56 @@ export function MockExamBank({
                     </div>
                   )}
 
-                  {/* Answer & Explanation Reveal — clearly differentiated from exam question */}
+                  {/* Peek Answer Ghost Button */}
+                  {currentQ.options.length > 0 &&
+                    !practiceState.submittedKeys[currentQ.dedupeKey] &&
+                    !showAnswerMap[currentQ.dedupeKey] && (
+                      <div>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() =>
+                            setShowAnswerMap((m) => ({ ...m, [currentQ.dedupeKey]: true }))
+                          }
+                        >
+                          <Eye size={14} aria-hidden="true" />
+                          <span>提前偷看解析</span>
+                        </button>
+                      </div>
+                    )}
+
+                  {/* Revealed Answer & Explanation */}
                   {(Boolean(showAnswerMap[currentQ.dedupeKey]) ||
-                    (currentQ.options.length > 0 && Boolean(practiceState.submittedKeys[currentQ.dedupeKey]))) && (() => {
+                    (currentQ.options.length > 0 &&
+                      Boolean(practiceState.submittedKeys[currentQ.dedupeKey]))) && (() => {
                     const isOfficial = currentQ.answerMarkdown.includes('MOOC 官方平台标准答案');
                     return (
                       <div
-                        className={isOfficial ? 'answer-panel answer-panel--official' : 'answer-panel'}
-                        style={{ marginTop: 'var(--space-md)' }}
+                        className={
+                          isOfficial ? 'role-card role-card--answer' : 'role-card role-card--guide'
+                        }
                       >
-                        <div className="role-bar">
-                          <div className="role-bar__left">
-                            <span className={isOfficial ? 'role-pill role-pill--official' : 'role-pill role-pill--answer'}>
-                              {isOfficial ? 'MOOC 官方标答与解析' : '参考答案与辅导解析'}
-                            </span>
-                          </div>
-                          <span className="role-hint">以下为答案与辅导说明文字，非原卷题干</span>
+                        <div className="role-card__meta">
+                          <span className={isOfficial ? 'badge badge--success' : 'badge badge--accent'}>
+                            {isOfficial ? 'MOOC 官方标答与解析' : '标准答案与辅导解析'}
+                          </span>
                         </div>
                         <RichExamContent markdown={currentQ.answerMarkdown} />
                       </div>
                     );
                   })()}
 
-                  {/* Quick show-answer toggle for exam mode / unsubmitted */}
-                  {currentQ.options.length > 0 &&
-                    !practiceState.submittedKeys[currentQ.dedupeKey] &&
-                    !showAnswerMap[currentQ.dedupeKey] && (
-                      <div style={{ marginTop: 'var(--space-sm)' }}>
-                        <button
-                          type="button"
-                          className="btn btn--quiet btn--sm"
-                          onClick={() =>
-                            setShowAnswerMap((m) => ({ ...m, [currentQ.dedupeKey]: true }))
-                          }
-                        >
-                          <Eye size={13} aria-hidden="true" />
-                          提前偷看解析
-                        </button>
-                      </div>
-                    )}
-
-                  {/* Source Locators Strip */}
-                  <div className="direct-locate-bar" style={{ marginTop: 'var(--space-md)' }}>
-                    <span className="direct-locate-bar__label">原件与溯源：</span>
-                    <div className="mock-q__anchors">
+                  {/* Source Chips & Deep Walkthrough Link */}
+                  {(currentQ.sourcePdf ||
+                    (currentQ.pptAnchors?.length ?? 0) > 0 ||
+                    currentQ.anchors.length > 0 ||
+                    currentQ.relatedProblemId) && (
+                    <div className="source-chip-row">
+                      <span className="source-chip-row__label">溯源：</span>
                       {currentQ.sourcePdf && (
                         <button
                           type="button"
-                          className="btn btn--quiet btn--sm mock-anchor-btn"
+                          className="source-chip source-chip--muted"
                           onClick={() =>
                             onOpenPdf({
                               kind: 'pdf',
@@ -1298,81 +1539,91 @@ export function MockExamBank({
                           }
                         >
                           <FileText size={13} aria-hidden="true" />
-                          原卷 PDF P{currentQ.sourcePdf.pageNum}
+                          <span>原卷 PDF P{currentQ.sourcePdf.pageNum}</span>
                         </button>
                       )}
                       {currentQ.pptAnchors?.slice(0, 1).map((pa) => (
                         <button
                           key={pa.pptId}
                           type="button"
-                          className="btn btn--accent-outline btn--sm mock-anchor-btn"
+                          className="source-chip"
                           onClick={() => onOpenPptRef(pa.docFile, pa.slideNum)}
                         >
                           <Presentation size={13} aria-hidden="true" />
-                          PPT：{pa.title.slice(0, 14)}（P{pa.slideNum}）
+                          <span>
+                            PPT {pa.title.slice(0, 14)}（P{pa.slideNum}）
+                          </span>
                         </button>
                       ))}
                       {currentQ.anchors.slice(0, 1).map((a) => (
                         <button
                           key={a.corpusId}
                           type="button"
-                          className="btn btn--quiet btn--sm mock-anchor-btn"
+                          className="source-chip source-chip--muted"
                           onClick={() => onOpenContext(a.corpusId)}
                         >
                           <BookOpen size={13} aria-hidden="true" />
-                          教材：{a.section.slice(0, 14)} {a.page}
+                          <span>
+                            教材 {a.section.slice(0, 14)} {a.page}
+                          </span>
                         </button>
                       ))}
                       {currentQ.relatedProblemId && (
                         <button
                           type="button"
-                          className="btn btn--primary btn--sm mock-anchor-btn"
+                          className="btn btn--secondary btn--xs"
                           onClick={() => onJumpToDeepProblem(currentQ.relatedProblemId!)}
                         >
                           <ClipboardCheck size={13} aria-hidden="true" />
-                          打开本题深度精讲
+                          <span>打开本题深度精讲</span>
                           <ArrowUpRight size={13} aria-hidden="true" />
                         </button>
                       )}
                     </div>
-                  </div>
+                  )}
 
                   {/* Per-question Attempt History */}
                   {(practiceState.attemptHistory[currentQ.dedupeKey]?.length ?? 0) > 0 && (
-                    <div className="practice-history-box" style={{ marginTop: 'var(--space-sm)' }}>
-                      <div className="tag" style={{ marginBottom: '6px' }}>
-                        <History size={12} aria-hidden="true" style={{ marginRight: '4px' }} />
-                        本题历史作答轨迹（共 {practiceState.attemptHistory[currentQ.dedupeKey].length} 次）
-                      </div>
+                    <div className="history-box">
+                      <span className="badge">
+                        <History size={12} aria-hidden="true" />
+                        历史作答 {practiceState.attemptHistory[currentQ.dedupeKey].length} 次
+                      </span>
                       <ul className="attempt-list">
                         {practiceState.attemptHistory[currentQ.dedupeKey].slice(0, 5).map((h, i) => (
                           <li key={i} className="attempt-list__row">
-                            <span className="num">{formatTime(h.ts)}</span>
-                            <span className="tag">第 {h.round} 轮</span>
+                            <span className="attempt-list__time num">{formatTime(h.ts)}</span>
+                            <span className="badge badge--xs num">第 {h.round} 轮</span>
                             {h.selected && (
-                              <span className={h.isCorrect ? 'tag tag--ok' : 'tag tag--warn'}>
-                                选 {h.selected.join('')} · {h.isCorrect ? '正确' : '错误'}
+                              <span
+                                className={
+                                  h.isCorrect ? 'badge badge--xs badge--success' : 'badge badge--xs badge--error'
+                                }
+                              >
+                                选 {h.selected.join('')} · {h.isCorrect ? '✓' : '✕'}
                               </span>
                             )}
-                            {h.selfRating && <span className="tag">{RATING_LABELS[h.selfRating]}</span>}
+                            {h.selfRating && (
+                              <span className="badge badge--xs">{RATING_LABELS[h.selfRating]}</span>
+                            )}
                           </li>
                         ))}
                       </ul>
                     </div>
                   )}
 
-                  {/* Prev / Next Footer */}
+                  {/* Desktop Prev / Next Footer */}
                   <footer className="quiz-nav-footer">
                     <button
                       type="button"
-                      className="btn btn--quiet"
+                      className="btn btn--secondary"
                       disabled={safeIndex <= 0}
                       onClick={() => setCurIndex((i) => Math.max(0, i - 1))}
                     >
                       <ArrowLeft size={15} aria-hidden="true" />
-                      上一题
+                      <span>上一题</span>
                     </button>
-                    <span className="num">
+                    <span className="pager-count num">
                       {safeIndex + 1} / {activeQuestions.length}
                     </span>
                     <button
@@ -1381,48 +1632,58 @@ export function MockExamBank({
                       disabled={safeIndex >= activeQuestions.length - 1}
                       onClick={() => setCurIndex((i) => Math.min(activeQuestions.length - 1, i + 1))}
                     >
-                      下一题
+                      <span>下一题</span>
                       <ArrowRight size={15} aria-hidden="true" />
                     </button>
                   </footer>
                 </section>
               )}
 
-              {/* Right Answer Sheet Grid (答题卡) */}
-              <aside className="quiz-sheet" aria-label="本轮题号答题卡">
-                <div className="quiz-sheet__head">
-                  <strong>题号答题卡（{activeQuestions.length} 题）</strong>
-                  <span className="tag num">第 {currentRound} 轮</span>
-                </div>
-                <div className="quiz-sheet__grid">
-                  {activeQuestions.map((q, idx) => {
-                    const grade = getGradeResult(q, practiceState);
-                    const picked = (practiceState.selectedOptions[q.dedupeKey]?.length ?? 0) > 0;
-                    const rating = practiceState.selfRatings[q.dedupeKey];
-                    let cls = 'sheet-cell num';
-                    if (idx === safeIndex) cls += ' sheet-cell--active';
-                    if (grade === 'correct' || rating === 'mastered') cls += ' sheet-cell--ok';
-                    else if (grade === 'wrong' || rating === 'missed') cls += ' sheet-cell--wrong';
-                    else if (picked || rating === 'fuzzy') cls += ' sheet-cell--picked';
-                    return (
-                      <button
-                        key={q.id}
-                        type="button"
-                        className={cls}
-                        onClick={() => setCurIndex(idx)}
-                        title={`第 ${idx + 1} 题（${q.type}）`}
-                      >
-                        {idx + 1}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="quiz-sheet__legend">
-                  <span className="tag tag--ok">绿=对/掌握</span>
-                  <span className="tag tag--warn">红=错/不会</span>
-                  <span className="tag tag--accent">蓝=已选待交</span>
-                </div>
+              {/* Desktop Sticky Right Rail */}
+              <aside className="quiz-rail desktop-only-rail" aria-label="本轮题号答题卡">
+                {renderAnswerSheet()}
               </aside>
+
+              {/* Mobile Sticky Bottom Bar + Sheet */}
+              <div className="mobile-quiz-bar">
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  disabled={safeIndex <= 0}
+                  onClick={() => setCurIndex((i) => Math.max(0, i - 1))}
+                >
+                  <ArrowLeft size={15} aria-hidden="true" />
+                  <span>上一题</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => setMobileSheetOpen(true)}
+                >
+                  <Grid2x2 size={15} aria-hidden="true" />
+                  <span className="num">
+                    {safeIndex + 1} / {activeQuestions.length} · 答题卡
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  disabled={safeIndex >= activeQuestions.length - 1}
+                  onClick={() => setCurIndex((i) => Math.min(activeQuestions.length - 1, i + 1))}
+                >
+                  <span>下一题</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </div>
+
+              <MobileSheet
+                open={mobileSheetOpen}
+                title={`答题卡（${activeQuestions.length} 题）`}
+                variant="sheet"
+                onClose={() => setMobileSheetOpen(false)}
+              >
+                {renderAnswerSheet(() => setMobileSheetOpen(false))}
+              </MobileSheet>
             </div>
           )}
         </>
@@ -1430,12 +1691,12 @@ export function MockExamBank({
 
       {/* Mode E: Full Bank Search & Browse */}
       {bankTab === 'browse' && (
-        <div>
-          <div className="filter-bar">
-            <div className="chapter-tabs">
+        <div className="browse-section">
+          <div className="toolbar-row">
+            <ScrollStrip role="group" ariaLabel="按章节筛选题库" className="toolbar-row__strip">
               <button
                 type="button"
-                className="chapter-chip"
+                className={browseChapter === 'all' ? 'chip chip--active' : 'chip'}
                 aria-pressed={browseChapter === 'all'}
                 onClick={() => {
                   setBrowseChapter('all');
@@ -1448,7 +1709,7 @@ export function MockExamBank({
                 <button
                   key={ch.id}
                   type="button"
-                  className="chapter-chip"
+                  className={browseChapter === ch.id ? 'chip chip--active' : 'chip'}
                   aria-pressed={browseChapter === ch.id}
                   onClick={() => {
                     setBrowseChapter(ch.id);
@@ -1458,11 +1719,12 @@ export function MockExamBank({
                   {ch.num === 8 ? '第8–9章' : `第${ch.num}章`}
                 </button>
               ))}
-            </div>
-            <div className="mock-pager">
+            </ScrollStrip>
+
+            <div className="toolbar-row__right">
               <select
-                className="text-input"
-                style={{ width: 'auto' }}
+                className="select-input"
+                aria-label="按题型筛选"
                 value={browseType}
                 onChange={(e) => {
                   setBrowseType(e.target.value as 'all' | MockQuestionType);
@@ -1476,68 +1738,111 @@ export function MockExamBank({
                 <option value="填空题">填空题</option>
                 <option value="问答题">问答题</option>
               </select>
-              <input
-                type="search"
-                className="text-input"
-                style={{ maxWidth: '220px' }}
-                placeholder="搜题干或答案关键词…"
-                value={browseQuery}
-                onChange={(e) => {
-                  setBrowseQuery(e.target.value);
-                  setBrowsePage(1);
-                }}
-              />
+
+              <div className="search-field" style={{ width: '230px' }}>
+                <Search size={14} className="search-field__icon" aria-hidden="true" />
+                <input
+                  type="search"
+                  className="search-field__input"
+                  placeholder="搜题干或答案关键词…"
+                  value={browseQuery}
+                  onChange={(e) => {
+                    setBrowseQuery(e.target.value);
+                    setBrowsePage(1);
+                  }}
+                />
+                {browseQuery && (
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn--xs"
+                    aria-label="清空搜索"
+                    onClick={() => {
+                      setBrowseQuery('');
+                      setBrowsePage(1);
+                    }}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="mock-pager" style={{ marginBottom: 'var(--space-sm)' }}>
-            <span className="tag num">
-              <List size={12} aria-hidden="true" style={{ marginRight: '4px' }} />
-              共匹配 {browseList.length} 题（第 {browsePage} / {Math.max(1, Math.ceil(browseList.length / 20))} 页）
+          <div className="results-summary-bar">
+            <span className="badge num">
+              <List size={13} aria-hidden="true" />
+              匹配 {browseList.length} 题 · 第 {browsePage} /{' '}
+              {Math.max(1, Math.ceil(browseList.length / 20))} 页
             </span>
-            <button
-              type="button"
-              className="btn btn--quiet btn--sm"
-              disabled={browsePage <= 1}
-              onClick={() => setBrowsePage((p) => p - 1)}
-            >
-              上一页
-            </button>
-            <button
-              type="button"
-              className="btn btn--quiet btn--sm"
-              disabled={browsePage >= Math.ceil(browseList.length / 20)}
-              onClick={() => setBrowsePage((p) => p + 1)}
-            >
-              下一页
-            </button>
+            <div className="btn-group">
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                disabled={browsePage <= 1}
+                onClick={() => setBrowsePage((p) => p - 1)}
+              >
+                上一页
+              </button>
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                disabled={browsePage >= Math.ceil(browseList.length / 20)}
+                onClick={() => setBrowsePage((p) => p + 1)}
+              >
+                下一页
+              </button>
+            </div>
           </div>
 
-          <div className="reader-results">
-            {browseList.slice((browsePage - 1) * 20, browsePage * 20).map((q) => (
-              <article key={q.id} className="reader-hit">
-                <div className="reader-hit__meta">
-                  <span className="tag tag--accent">{q.id}</span>
-                  <span className="tag">{q.type}</span>
-                  <span className="tag">{q.sourceLabel}</span>
-                  {q.answerKeys && <span className="tag tag--ok">标答：{q.answerKeys.join('')}</span>}
-                </div>
-                <RichExamContent markdown={q.stemMarkdown} />
-                {q.options.length > 0 && (
-                  <div className="browse-opts">
-                    {q.options.map((o) => (
-                      <span key={o.key} className="browse-opt-pill">
-                        <strong>{o.key}.</strong> <RichInline text={o.text} />
-                      </span>
-                    ))}
+          {browseList.length === 0 ? (
+            <EmptyState
+              icon={<Bookmark size={22} />}
+              title="没有找到匹配的题目"
+              description="试试清空关键词或放宽章节与题型条件。"
+              action={
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => {
+                    setBrowseChapter('all');
+                    setBrowseType('all');
+                    setBrowseQuery('');
+                    setBrowsePage(1);
+                  }}
+                >
+                  重置筛选
+                </button>
+              }
+            />
+          ) : (
+            <div className="result-stack">
+              {browseList.slice((browsePage - 1) * 20, browsePage * 20).map((q) => (
+                <article key={q.id} className="result-card">
+                  <div className="badge-row">
+                    <span className="badge badge--accent num">{q.id}</span>
+                    <span className="badge">{q.type}</span>
+                    <span className="badge">{q.sourceLabel}</span>
+                    {q.answerKeys && (
+                      <span className="badge badge--success">标答 {q.answerKeys.join('')}</span>
+                    )}
                   </div>
-                )}
-                <div className="diff-callout" style={{ marginTop: 'var(--space-xs)' }}>
-                  <RichExamContent markdown={q.answerMarkdown} />
-                </div>
-              </article>
-            ))}
-          </div>
+                  <RichExamContent markdown={q.stemMarkdown} />
+                  {q.options.length > 0 && (
+                    <div className="browse-opts">
+                      {q.options.map((o) => (
+                        <span key={o.key} className="browse-opt-pill">
+                          <strong>{o.key}.</strong> <RichInline text={o.text} />
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="role-card role-card--guide" style={{ marginTop: 'var(--space-2)' }}>
+                    <RichExamContent markdown={q.answerMarkdown} />
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

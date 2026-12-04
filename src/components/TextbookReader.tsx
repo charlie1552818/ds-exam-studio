@@ -1,5 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Check, Copy, Download, FileText, Presentation, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  BookOpen,
+  Check,
+  Copy,
+  Download,
+  FileText,
+  Presentation,
+  Search,
+  X,
+} from 'lucide-react';
 import type {
   ContextDrawerTarget,
   CorpusRecord,
@@ -10,7 +20,9 @@ import type {
   UserAnnotationState,
 } from '../types';
 import { HighlightedText } from './VerbatimLocatorBar';
+import { RichInline } from './RichExamContent';
 import { PPT_PDF_MAP } from './ContextDrawer';
+import { EmptyState, ScrollStrip, SkeletonCards } from './UiPrimitives';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 
@@ -30,6 +42,7 @@ interface Props {
   initialQuery?: string;
   initialSubTab?: 'search' | 'ppt' | 'notesPdf' | 'notes';
   initialDocFilter?: string;
+  focusSearchNonce?: number;
   onRetryLoad: () => void;
   onRetryPptLoad: () => void;
   onRetryNotesLoad: () => void;
@@ -76,6 +89,7 @@ export function TextbookReader({
   initialQuery,
   initialSubTab,
   initialDocFilter,
+  focusSearchNonce,
   onRetryLoad,
   onRetryPptLoad,
   onRetryNotesLoad,
@@ -92,6 +106,7 @@ export function TextbookReader({
   const [pptDocFilter, setPptDocFilter] = useState('all');
   const [pdfDocFilter, setPdfDocFilter] = useState('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const baseUrl = import.meta.env.BASE_URL;
 
   useEffect(() => {
@@ -102,6 +117,15 @@ export function TextbookReader({
       else setDocFilter(initialDocFilter);
     }
   }, [initialQuery, initialSubTab, initialDocFilter]);
+
+  useEffect(() => {
+    if (!focusSearchNonce) return;
+    if (subTab === 'notes') setSubTab('search');
+    window.setTimeout(() => {
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
+    }, 30);
+  }, [focusSearchNonce, subTab]);
 
   const textbookDocs = useMemo(() => {
     if (!corpus) return [];
@@ -117,10 +141,10 @@ export function TextbookReader({
     return Array.from(seen);
   }, [pptCorpus]);
 
-  const tbResults = useMemo(() => {
+  const tbResultsAll = useMemo(() => {
     if (!corpus) return [];
     const q = query.trim().toLowerCase();
-    const list = corpus.filter((r) => {
+    return corpus.filter((r) => {
       if (docFilter !== 'all' && r.docFile !== docFilter) return false;
       if (!q) return true;
       return (
@@ -129,13 +153,13 @@ export function TextbookReader({
         r.section.toLowerCase().includes(q)
       );
     });
-    return list.slice(0, 80);
   }, [corpus, docFilter, query]);
+  const tbResults = useMemo(() => tbResultsAll.slice(0, 80), [tbResultsAll]);
 
-  const pptResults = useMemo(() => {
+  const pptResultsAll = useMemo(() => {
     if (!pptCorpus) return [];
     const q = query.trim().toLowerCase();
-    const list = pptCorpus.filter((r) => {
+    return pptCorpus.filter((r) => {
       if (pptDocFilter !== 'all' && r.docFile !== pptDocFilter) return false;
       if (!q) return true;
       return (
@@ -144,8 +168,8 @@ export function TextbookReader({
         r.chapter.toLowerCase().includes(q)
       );
     });
-    return list.slice(0, 80);
   }, [pptCorpus, pptDocFilter, query]);
+  const pptResults = useMemo(() => pptResultsAll.slice(0, 80), [pptResultsAll]);
 
   const pdfResultsAll = useMemo(() => {
     if (!notesCorpus) return [];
@@ -164,7 +188,6 @@ export function TextbookReader({
       );
     });
   }, [notesCorpus, pdfDocFilter, query]);
-
   const pdfResults = useMemo(() => pdfResultsAll.slice(0, 80), [pdfResultsAll]);
 
   const allChecklist = useMemo(() => {
@@ -210,94 +233,133 @@ export function TextbookReader({
     window.setTimeout(() => setCopiedId(null), 1600);
   };
 
+  const isMac =
+    typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+
+  const renderSuggestedEmpty = (corpusName: string) => (
+    <EmptyState
+      icon={<Search size={24} />}
+      title={`在${corpusName}中未找到「${query}」`}
+      description="试试切换上方其他语料标签，或点击下方高频关键词快速定位。"
+      action={
+        <div className="btn-group" style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
+          {HOT_KEYWORDS.slice(0, 6).map((kw) => (
+            <button key={kw} type="button" className="chip chip--sm" onClick={() => setQuery(kw)}>
+              {kw}
+            </button>
+          ))}
+        </div>
+      }
+    />
+  );
+
   return (
     <div className="reader-page">
-      <div className="filter-bar">
-        <div className="segmented" role="tablist" aria-label="资料定位子视图">
-          <button
-            type="button"
-            role="tab"
-            className="segmented__btn"
-            aria-selected={subTab === 'search'}
-            aria-pressed={subTab === 'search'}
-            onClick={() => setSubTab('search')}
-          >
-            教材 Word 检索（{corpus?.length ?? '16,824'} 段）
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="segmented__btn"
-            aria-selected={subTab === 'ppt'}
-            aria-pressed={subTab === 'ppt'}
-            onClick={() => setSubTab('ppt')}
-          >
-            原版 PPT 检索（{pptCorpus?.length ?? 980} 页）
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="segmented__btn"
-            aria-selected={subTab === 'notesPdf'}
-            aria-pressed={subTab === 'notesPdf'}
-            onClick={() => setSubTab('notesPdf')}
-          >
-            真题、作业与 MOOC 讲义 PDF（{notesCorpus?.length ?? 375} 页）
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="segmented__btn"
-            aria-selected={subTab === 'notes'}
-            aria-pressed={subTab === 'notes'}
-            onClick={() => setSubTab('notes')}
-          >
-            我的批注打卡（{allChecklist.filter((x) => x.checked).length}/{allChecklist.length}）
-          </button>
-        </div>
-      </div>
-
+      {/* Large Top Search Bar */}
       {subTab !== 'notes' && (
-        <div className="study-block">
-          <div className="reader-search-row">
-            <Search size={16} aria-hidden="true" />
+        <div className="reader-hero-search">
+          <div className="search-field search-field--lg">
+            <Search size={18} className="search-field__icon" aria-hidden="true" />
+            <label htmlFor="global-reader-search" className="visually-hidden">
+              全文检索教材、课件与讲义
+            </label>
             <input
+              ref={searchInputRef}
+              id="global-reader-search"
               type="search"
-              className="text-input"
-              placeholder="输入任意数据结构术语、公式名或算法（如 KMP、哈夫曼、快速转置、循环队列、Dijkstra）…"
+              className="search-field__input"
+              placeholder="输入数据结构术语、公式名或算法（如 KMP、哈夫曼、快速转置、Dijkstra）…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            {query && (
-              <button type="button" className="btn btn--quiet btn--sm" onClick={() => setQuery('')}>
-                清空
+            {query ? (
+              <button
+                type="button"
+                className="icon-btn icon-btn--xs"
+                aria-label="清空检索词"
+                onClick={() => setQuery('')}
+              >
+                <X size={15} aria-hidden="true" />
               </button>
+            ) : (
+              <kbd className="kbd-hint">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
             )}
           </div>
-          <div className="hot-kw-row">
-            <span className="tag">高频快搜：</span>
+
+          <ScrollStrip role="group" ariaLabel="高频快搜关键词" className="hot-kw-strip">
+            <span className="hot-kw-strip__label">高频词：</span>
             {HOT_KEYWORDS.map((kw) => (
               <button
                 key={kw}
                 type="button"
-                className="chapter-chip"
+                className={query === kw ? 'chip chip--active chip--sm' : 'chip chip--sm'}
                 aria-pressed={query === kw}
                 onClick={() => setQuery(kw)}
               >
                 {kw}
               </button>
             ))}
-          </div>
+          </ScrollStrip>
         </div>
       )}
 
+      {/* Corpus Underline Tabs */}
+      <div className="subtabs-bar">
+        <ScrollStrip role="tablist" ariaLabel="资料定位子视图" className="underline-tabs-strip">
+          <button
+            type="button"
+            role="tab"
+            className="underline-tab"
+            aria-selected={subTab === 'search'}
+            onClick={() => setSubTab('search')}
+          >
+            <span>教材 Word</span>
+            <span className="underline-tab__count num">
+              {(corpus?.length ?? 16824).toLocaleString()} 段
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="underline-tab"
+            aria-selected={subTab === 'ppt'}
+            onClick={() => setSubTab('ppt')}
+          >
+            <span>原版 PPT</span>
+            <span className="underline-tab__count num">{pptCorpus?.length ?? 980} 页</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="underline-tab"
+            aria-selected={subTab === 'notesPdf'}
+            onClick={() => setSubTab('notesPdf')}
+          >
+            <span>真题·作业·MOOC PDF</span>
+            <span className="underline-tab__count num">{notesCorpus?.length ?? 375} 页</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="underline-tab"
+            aria-selected={subTab === 'notes'}
+            onClick={() => setSubTab('notes')}
+          >
+            <span>我的批注打卡</span>
+            <span className="underline-tab__count num">
+              {allChecklist.filter((x) => x.checked).length}/{allChecklist.length}
+            </span>
+          </button>
+        </ScrollStrip>
+      </div>
+
       {/* SubTab 1: Textbook Word Search */}
       {subTab === 'search' && (
-        <div>
-          <div className="chapter-tabs" style={{ marginBottom: 'var(--space-md)' }}>
+        <div className="reader-pane">
+          <ScrollStrip role="group" ariaLabel="按教材分册筛选" className="book-filter-strip">
             <button
               type="button"
-              className="chapter-chip"
+              className={docFilter === 'all' ? 'chip chip--active' : 'chip'}
               aria-pressed={docFilter === 'all'}
               onClick={() => setDocFilter('all')}
             >
@@ -307,81 +369,105 @@ export function TextbookReader({
               <button
                 key={d}
                 type="button"
-                className="chapter-chip"
+                className={docFilter === d ? 'chip chip--active' : 'chip'}
                 aria-pressed={docFilter === d}
                 onClick={() => setDocFilter(d)}
               >
                 {d.replace('Data_Structures_Textbook_', '').replace('.docx', '')}
               </button>
             ))}
-          </div>
+          </ScrollStrip>
 
-          {loading && <div className="state-panel">正在加载教材 Word 语料库…</div>}
+          {loading && <SkeletonCards count={5} label="正在加载教材 Word 语料库" />}
           {error && (
-            <div className="state-panel state-panel--error">
-              <p>教材语料加载失败：{error}</p>
-              <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryLoad}>
-                重试
-              </button>
+            <div className="callout callout--error">
+              <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
+              <div className="callout__body">
+                <p>教材语料加载失败：{error}</p>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  style={{ marginTop: '8px' }}
+                  onClick={onRetryLoad}
+                >
+                  重试
+                </button>
+              </div>
             </div>
           )}
 
           {corpus && (
-            <div className="reader-results">
-              {tbResults.map((r) => (
-                <article key={r.id} className="reader-hit">
-                  <div className="reader-hit__meta">
-                    <span className="tag tag--accent">{r.docFile}</span>
-                    <span className="tag">{r.chapter}</span>
-                    <span className="tag">{r.page}</span>
-                    <span className="tag num">第 {r.paraIndex} 段</span>
-                  </div>
-                  <p className="reader-hit__text">
-                    <HighlightedText text={r.text.slice(0, 380)} highlight={query.trim() || undefined} />
-                  </p>
-                  <div className="reader-hit__actions">
-                    <button
-                      type="button"
-                      className="btn btn--accent-outline btn--sm"
-                      onClick={() => onOpenContext(r.id, query.trim() || undefined)}
-                    >
-                      <BookOpen size={13} aria-hidden="true" />
-                      打开上下文段落
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn--quiet btn--sm"
-                      onClick={() => handleCopy(r.id, r.searchPrefix)}
-                    >
-                      {copiedId === r.id ? <Check size={13} /> : <Copy size={13} />}
-                      <span>{copiedId === r.id ? '已复制段首' : '复制 Word 搜索段首'}</span>
-                    </button>
-                    <a
-                      className="btn btn--quiet btn--sm"
-                      href={`${baseUrl}materials/textbook/${r.docFile}`}
-                      download={r.docFile}
-                    >
-                      <Download size={13} aria-hidden="true" />
-                      下载 Word
-                    </a>
-                  </div>
-                </article>
-              ))}
-              {tbResults.length === 0 && (
-                <div className="state-panel">未找到包含「{query}」的教材段落，请更换关键词。</div>
+            <>
+              <div className="results-summary-bar">
+                <span className="badge badge--accent num">
+                  教材 Word · 命中 {tbResultsAll.length.toLocaleString()} 段
+                  {tbResultsAll.length > 80 ? '（显示前 80 条）' : ''}
+                </span>
+              </div>
+
+              {tbResults.length === 0 ? (
+                renderSuggestedEmpty('教材 Word')
+              ) : (
+                <div className="result-stack">
+                  {tbResults.map((r) => (
+                    <article key={r.id} className="result-card">
+                      <div className="badge-row">
+                        <span className="ft-badge ft-badge--docx">DOCX</span>
+                        <span className="badge badge--accent">
+                          {r.docFile.replace('Data_Structures_Textbook_', '')}
+                        </span>
+                        <span className="badge">{r.chapter}</span>
+                        <span className="badge num">{r.page}</span>
+                        <span className="badge num">第 {r.paraIndex} 段</span>
+                      </div>
+                      <p className="result-card__snippet">
+                        <HighlightedText
+                          text={r.text.slice(0, 380)}
+                          highlight={query.trim() || undefined}
+                        />
+                      </p>
+                      <div className="result-card__actions">
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--sm"
+                          onClick={() => onOpenContext(r.id, query.trim() || undefined)}
+                        >
+                          <BookOpen size={14} aria-hidden="true" />
+                          <span>打开上下文段落</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => handleCopy(r.id, r.searchPrefix)}
+                        >
+                          {copiedId === r.id ? <Check size={14} /> : <Copy size={14} />}
+                          <span>{copiedId === r.id ? '已复制段首' : '复制 Word 搜索段首'}</span>
+                        </button>
+                        <a
+                          className="btn btn--ghost btn--sm"
+                          href={`${baseUrl}materials/textbook/${r.docFile}`}
+                          download={r.docFile}
+                        >
+                          <Download size={14} aria-hidden="true" />
+                          <span>下载 Word</span>
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               )}
-            </div>
+            </>
           )}
         </div>
       )}
 
-      {/* SubTab 2: Original PPT Visual Slide Search */}
+      {/* SubTab 2: Original PPT Search */}
       {subTab === 'ppt' && (
-        <div>
-          <div className="chapter-tabs" style={{ marginBottom: 'var(--space-md)' }}>
+        <div className="reader-pane">
+          <ScrollStrip role="group" ariaLabel="按课件筛选" className="book-filter-strip">
             <button
               type="button"
-              className="chapter-chip"
+              className={pptDocFilter === 'all' ? 'chip chip--active' : 'chip'}
               aria-pressed={pptDocFilter === 'all'}
               onClick={() => setPptDocFilter('all')}
             >
@@ -391,181 +477,232 @@ export function TextbookReader({
               <button
                 key={d}
                 type="button"
-                className="chapter-chip"
+                className={pptDocFilter === d ? 'chip chip--active' : 'chip'}
                 aria-pressed={pptDocFilter === d}
                 onClick={() => setPptDocFilter(d)}
               >
                 {PPT_PDF_MAP[d]?.displayName ?? d}
               </button>
             ))}
-          </div>
+          </ScrollStrip>
 
-          {pptLoading && <div className="state-panel">正在加载原版课件索引…</div>}
+          {pptLoading && <SkeletonCards count={5} label="正在加载原版 PPT 索引" />}
           {pptError && (
-            <div className="state-panel state-panel--error">
-              <p>课件索引加载失败：{pptError}</p>
-              <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryPptLoad}>
-                重试
-              </button>
+            <div className="callout callout--error">
+              <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
+              <div className="callout__body">
+                <p>课件索引加载失败：{pptError}</p>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  style={{ marginTop: '8px' }}
+                  onClick={onRetryPptLoad}
+                >
+                  重试
+                </button>
+              </div>
             </div>
           )}
 
           {pptCorpus && (
-            <div className="reader-results">
-              {pptResults.map((r) => (
-                <article key={r.id} className="reader-hit">
-                  <div className="reader-hit__meta">
-                    <span className="tag tag--accent">{PPT_PDF_MAP[r.docFile]?.displayName ?? r.docFile}</span>
-                    <span className="tag num">第 {r.slideNum} 页</span>
-                    <span className="tag">{r.chapter}</span>
-                  </div>
-                  <h4 className="reader-hit__title">{r.title}</h4>
-                  <p className="reader-hit__text">
-                    <HighlightedText text={r.text.slice(0, 320)} highlight={query.trim() || undefined} />
-                  </p>
-                  <div className="reader-hit__actions">
-                    <button
-                      type="button"
-                      className="btn btn--primary btn--sm"
-                      onClick={() => onOpenPptRef(r.docFile, r.slideNum, query.trim() || undefined)}
-                    >
-                      <Presentation size={13} aria-hidden="true" />
-                      打开第 {r.slideNum} 页原版幻灯片
-                    </button>
-                    <a
-                      className="btn btn--quiet btn--sm"
-                      href={`${baseUrl}${r.materialUrl}`}
-                      download={r.docFile}
-                    >
-                      <Download size={13} aria-hidden="true" />
-                      下载原版 PPT
-                    </a>
-                  </div>
-                </article>
-              ))}
-              {pptResults.length === 0 && (
-                <div className="state-panel">未找到包含「{query}」的课件幻灯片。</div>
+            <>
+              <div className="results-summary-bar">
+                <span className="badge badge--accent num">
+                  原版 PPT · 命中 {pptResultsAll.length} 页
+                  {pptResultsAll.length > 80 ? '（显示前 80 页）' : ''}
+                </span>
+              </div>
+
+              {pptResults.length === 0 ? (
+                renderSuggestedEmpty('原版 PPT')
+              ) : (
+                <div className="result-stack">
+                  {pptResults.map((r) => (
+                    <article key={r.id} className="result-card">
+                      <div className="badge-row">
+                        <span className="ft-badge ft-badge--ppt">PPT</span>
+                        <span className="badge badge--accent">
+                          {PPT_PDF_MAP[r.docFile]?.displayName ?? r.docFile}
+                        </span>
+                        <span className="badge num">第 {r.slideNum} 页</span>
+                        <span className="badge">{r.chapter}</span>
+                      </div>
+                      <h3 className="result-card__title">
+                        <RichInline text={r.title} />
+                      </h3>
+                      <p className="result-card__snippet">
+                        <HighlightedText
+                          text={r.text.slice(0, 320)}
+                          highlight={query.trim() || undefined}
+                        />
+                      </p>
+                      <div className="result-card__actions">
+                        <button
+                          type="button"
+                          className="btn btn--primary btn--sm"
+                          onClick={() => onOpenPptRef(r.docFile, r.slideNum, query.trim() || undefined)}
+                        >
+                          <Presentation size={14} aria-hidden="true" />
+                          <span>打开第 {r.slideNum} 页幻灯片</span>
+                        </button>
+                        <a
+                          className="btn btn--secondary btn--sm"
+                          href={`${baseUrl}${r.materialUrl}`}
+                          download={r.docFile}
+                        >
+                          <Download size={14} aria-hidden="true" />
+                          <span>下载原版 PPT</span>
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               )}
-            </div>
+            </>
           )}
         </div>
       )}
 
       {/* SubTab 3: Exam, Homework & NWU MOOC Handouts PDF Search */}
       {subTab === 'notesPdf' && (
-        <div>
-          <div className="chapter-tabs" style={{ marginBottom: 'var(--space-md)' }}>
+        <div className="reader-pane">
+          <ScrollStrip role="group" ariaLabel="按 PDF 文档筛选" className="book-filter-strip">
             {[
               ['all', `全部 PDF（${notesCorpus?.length ?? 375} 页）`],
-              ['exam654', 'A卷闭卷 654（7页）'],
-              ['exam592', 'A卷开卷 592（8页）'],
-              ['hw1', '第一次作业（15页）'],
-              ['hw2', '第二次作业（23页）'],
-              ['mooc_all', '全部西北大学 MOOC 讲义（322页）'],
-              ['mooc-ch01', 'MOOC 第1章 绪论'],
-              ['mooc-ch02', 'MOOC 第2章 线性表'],
-              ['mooc-ch03', 'MOOC 第3章 栈队列'],
-              ['mooc-ch04', 'MOOC 第4章 串'],
-              ['mooc-ch05', 'MOOC 第5章 数组广义表'],
-              ['mooc-ch06', 'MOOC 第6章 树二叉树'],
-              ['mooc-ch07', 'MOOC 第7章 图'],
-              ['mooc-ch08', 'MOOC 第8章 查找'],
-              ['mooc-ch09', 'MOOC 第9章 内部排序'],
+              ['exam654', 'A卷闭卷 654'],
+              ['exam592', 'A卷开卷 592'],
+              ['hw1', '第一次作业'],
+              ['hw2', '第二次作业'],
+              ['mooc_all', '全部 MOOC 讲义（322页）'],
+              ['mooc-ch01', 'MOOC Ch1'],
+              ['mooc-ch02', 'MOOC Ch2'],
+              ['mooc-ch03', 'MOOC Ch3'],
+              ['mooc-ch04', 'MOOC Ch4'],
+              ['mooc-ch05', 'MOOC Ch5'],
+              ['mooc-ch06', 'MOOC Ch6'],
+              ['mooc-ch07', 'MOOC Ch7'],
+              ['mooc-ch08', 'MOOC Ch8'],
+              ['mooc-ch09', 'MOOC Ch9'],
             ].map(([k, lb]) => (
               <button
                 key={k}
                 type="button"
-                className="chapter-chip"
+                className={pdfDocFilter === k ? 'chip chip--active' : 'chip'}
                 aria-pressed={pdfDocFilter === k}
                 onClick={() => setPdfDocFilter(k)}
               >
                 {lb}
               </button>
             ))}
-          </div>
+          </ScrollStrip>
 
-          {notesCorpus && pdfResultsAll.length > 80 && (
-            <p className="fw-section__sub" style={{ marginBottom: 'var(--space-sm)' }}>
-              当前匹配 {pdfResultsAll.length} 页，仅展示前 80 页；输入关键词或选择具体章节可快速精准定位。
-            </p>
-          )}
-
-          {notesLoading && <div className="state-panel">正在加载真题与作业 PDF 索引…</div>}
+          {notesLoading && <SkeletonCards count={5} label="正在加载真题与 MOOC 讲义 PDF 索引" />}
           {notesError && (
-            <div className="state-panel state-panel--error">
-              <p>PDF 索引加载失败：{notesError}</p>
-              <button type="button" className="btn btn--quiet btn--sm" onClick={onRetryNotesLoad}>
-                重试
-              </button>
+            <div className="callout callout--error">
+              <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
+              <div className="callout__body">
+                <p>PDF 索引加载失败：{notesError}</p>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  style={{ marginTop: '8px' }}
+                  onClick={onRetryNotesLoad}
+                >
+                  重试
+                </button>
+              </div>
             </div>
           )}
 
           {notesCorpus && (
-            <div className="reader-results">
-              {pdfResults.map((r) => (
-                <article key={r.id} className="reader-hit">
-                  <div className="reader-hit__meta">
-                    <span className="tag tag--accent">{r.docLabel}</span>
-                    <span className="tag num">
-                      第 {r.pageNum} / {r.totalPages} 页
-                    </span>
-                    <span className="tag">{r.chapter}</span>
-                  </div>
-                  <p className="reader-hit__text">
-                    <HighlightedText text={r.text.slice(0, 320)} highlight={query.trim() || undefined} />
-                  </p>
-                  <div className="reader-hit__actions">
-                    <button
-                      type="button"
-                      className="btn btn--primary btn--sm"
-                      onClick={() =>
-                        onOpenPdf({
-                          kind: 'pdf',
-                          pdfUrl: r.pdfUrl,
-                          title: r.docLabel,
-                          subtitle: r.docFile,
-                          pageNum: r.pageNum,
-                          totalPages: r.totalPages,
-                          docKey: r.docKey,
-                          highlight: query.trim() || undefined,
-                        })
-                      }
-                    >
-                      <FileText size={13} aria-hidden="true" />
-                      高清查看第 {r.pageNum} 页原卷
-                    </button>
-                  </div>
-                </article>
-              ))}
-              {pdfResults.length === 0 && (
-                <div className="state-panel">未找到匹配的真题或作业页码。</div>
+            <>
+              <div className="results-summary-bar">
+                <span className="badge badge--accent num">
+                  PDF 语料 · 命中 {pdfResultsAll.length} 页
+                  {pdfResultsAll.length > 80 ? '（显示前 80 页）' : ''}
+                </span>
+              </div>
+
+              {pdfResults.length === 0 ? (
+                renderSuggestedEmpty('PDF 资料')
+              ) : (
+                <div className="result-stack">
+                  {pdfResults.map((r) => (
+                    <article key={r.id} className="result-card">
+                      <div className="badge-row">
+                        <span className="ft-badge ft-badge--pdf">PDF</span>
+                        <span className="badge badge--accent">{r.docLabel}</span>
+                        <span className="badge num">
+                          第 {r.pageNum} / {r.totalPages} 页
+                        </span>
+                        <span className="badge">{r.chapter}</span>
+                      </div>
+                      <p className="result-card__snippet">
+                        <HighlightedText
+                          text={r.text.slice(0, 320)}
+                          highlight={query.trim() || undefined}
+                        />
+                      </p>
+                      <div className="result-card__actions">
+                        <button
+                          type="button"
+                          className="btn btn--primary btn--sm"
+                          onClick={() =>
+                            onOpenPdf({
+                              kind: 'pdf',
+                              pdfUrl: r.pdfUrl,
+                              title: r.docLabel,
+                              subtitle: r.docFile,
+                              pageNum: r.pageNum,
+                              totalPages: r.totalPages,
+                              docKey: r.docKey,
+                              highlight: query.trim() || undefined,
+                            })
+                          }
+                        >
+                          <FileText size={14} aria-hidden="true" />
+                          <span>高清查看第 {r.pageNum} 页</span>
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               )}
-            </div>
+            </>
           )}
         </div>
       )}
 
       {/* SubTab 4: Personal Annotation Checklist */}
       {subTab === 'notes' && (
-        <div className="reader-results">
+        <div className="result-stack">
           {allChecklist.map((item) => (
-            <article key={item.id} className="reader-hit">
-              <div className="reader-hit__meta">
-                <label className="check-toggle">
+            <article key={item.id} className="result-card">
+              <div className="badge-row" style={{ justifyContent: 'space-between' }}>
+                <span className="badge badge--accent">
+                  <RichInline text={item.source} />
+                </span>
+                <label className={item.checked ? 'check-pill check-pill--checked' : 'check-pill'}>
                   <input
                     type="checkbox"
                     checked={item.checked}
                     onChange={() => onToggleChecked(item.id)}
                   />
+                  <span className="check-pill__box" aria-hidden="true">
+                    {item.checked && <Check size={12} />}
+                  </span>
                   <span>{item.checked ? '已掌握' : '待复习'}</span>
                 </label>
-                <span className="tag">{item.source}</span>
               </div>
-              <p className="reader-hit__text">{item.text}</p>
+              <p className="result-card__snippet">
+                <RichInline text={item.text} />
+              </p>
               {item.custom && (
-                <div className="diff-callout">
-                  <strong>我的个人批注：</strong>
-                  {item.custom}
+                <div className="callout callout--warning">
+                  <div className="callout__body">
+                    <strong>我的笔记：</strong>
+                    {item.custom}
+                  </div>
                 </div>
               )}
             </article>

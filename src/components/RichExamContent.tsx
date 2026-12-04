@@ -1,7 +1,52 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import katex from 'katex';
 
 let mermaidInitialized = false;
+
+function CodeBlockWithTools({ code, lang }: { code: string; lang?: string }) {
+  const [copied, setCopied] = useState(false);
+  const lines = useMemo(() => code.replace(/\n$/, '').split('\n'), [code]);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  return (
+    <div className="code-card">
+      <div className="code-card__head">
+        <span className="code-card__lang">{lang ? lang.toUpperCase() : 'CODE'}</span>
+        <button type="button" className="btn btn--ghost btn--xs" onClick={handleCopy}>
+          {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+          <span>{copied ? '已复制' : '复制代码'}</span>
+        </button>
+      </div>
+      <pre className="exam-code-block">
+        <code>
+          {lines.map((line, i) => (
+            <span key={i} className="code-line">
+              <span className="code-line__num num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="code-line__text">{line || ' '}</span>
+            </span>
+          ))}
+        </code>
+      </pre>
+    </div>
+  );
+}
 
 async function getMermaid() {
   const mod = await import('mermaid');
@@ -12,15 +57,15 @@ async function getMermaid() {
       theme: 'base',
       securityLevel: 'loose',
       themeVariables: {
-        background: '#F8F6F1',
-        primaryColor: '#F1EDE4',
-        primaryTextColor: '#161614',
-        primaryBorderColor: '#161614',
-        lineColor: '#4A4944',
-        secondaryColor: '#ECE6DA',
-        tertiaryColor: '#F8F6F1',
-        edgeLabelBackground: '#F8F6F1',
-        fontFamily: 'Noto Sans SC, Microsoft YaHei, sans-serif',
+        background: '#FFFFFF',
+        primaryColor: '#EEF2FF',
+        primaryTextColor: '#101828',
+        primaryBorderColor: '#4F46E5',
+        lineColor: '#475467',
+        secondaryColor: '#F2F4F7',
+        tertiaryColor: '#FFFFFF',
+        edgeLabelBackground: '#FFFFFF',
+        fontFamily: 'Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif',
         fontSize: '13px',
       },
     });
@@ -313,11 +358,7 @@ export function RichExamContent({ markdown }: { markdown: string }) {
           );
         }
         if (block.kind === 'code') {
-          return (
-            <pre key={idx} className="exam-code-block">
-              <code>{block.code}</code>
-            </pre>
-          );
+          return <CodeBlockWithTools key={idx} code={block.code} lang={block.lang} />;
         }
         if (block.kind === 'table') {
           return (
