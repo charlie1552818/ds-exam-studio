@@ -55,55 +55,55 @@
   --font-body: var(--font-sans);
   --font-outlier: var(--font-mono);
 
-  /* Specimen Warm-Paper Palette — Light (米色压米色、直角无阴影、AA >= 4.5:1) */
-  --color-canvas: #F2EDE2;
+  /* Specimen Warm-Paper & Ink Palette — Light (米色压米色、暖墨黑主色、直角无阴影、AA >= 4.5:1) */
+  --color-canvas: #F1ECE1;
   --color-surface: #F8F5EE;
-  --color-surface-2: #EBE5D8;
-  --color-surface-3: #E1D9C9;
+  --color-surface-2: #EAE4D6;
+  --color-surface-3: #DFD8C8;
   --color-surface-translucent: rgba(248, 245, 238, 0.96);
-  --color-border: #D5CCBC;
-  --color-border-strong: #A99E8A;
+  --color-border: #D5CCB9;
+  --color-border-strong: #9F9582;
   --color-text: #1B1A17;
-  --color-text-2: #44413A;
-  --color-text-3: #5C574D;
+  --color-text-2: #47433B;
+  --color-text-3: #5E594F;
 
-  --color-accent: #1E4DB7;
-  --color-accent-hover: #163C93;
-  --color-accent-pressed: #102D70;
-  --color-accent-soft: #E8EEF9;
-  --color-on-accent: #FAF8F3;
+  --color-accent: #1C1B18;
+  --color-accent-hover: #35322C;
+  --color-accent-pressed: #0F0E0C;
+  --color-accent-soft: #E6E0D2;
+  --color-on-accent: #FAF8F2;
 
-  --color-success: #2B6B46;
-  --color-success-soft: #E8F2EC;
-  --color-success-border: #B3D1BE;
-  --color-error: #A83324;
-  --color-error-soft: #F7E8E5;
-  --color-error-border: #DFB6AE;
-  --color-warning: #8C560B;
-  --color-warning-soft: #F5EBD7;
-  --color-warning-border: #D9BE89;
-  --color-info: #1E4DB7;
-  --color-info-soft: #E8EEF9;
-  --color-info-border: #B8CBEF;
+  --color-success: #2C5C40;
+  --color-success-soft: #E8EFE8;
+  --color-success-border: #B5C8B8;
+  --color-error: #9B3628;
+  --color-error-soft: #F3E7E2;
+  --color-error-border: #D6B4AA;
+  --color-warning: #7D5115;
+  --color-warning-soft: #F2E9D6;
+  --color-warning-border: #D2BA8E;
+  --color-info: #33302A;
+  --color-info-soft: #E8E2D4;
+  --color-info-border: #C2B8A3;
 
   /* Content-role surfaces */
-  --color-textbook-bg: #F3EAD4;
-  --color-textbook-border: #D2BC8E;
-  --color-textbook-mark: #EFD78E;
+  --color-textbook-bg: #F3EBDA;
+  --color-textbook-border: #D2C09A;
+  --color-textbook-mark: #EBD490;
   --color-textbook-mark-ink: #1B1A17;
-  --color-viewer-canvas: #E7E0D2;
-  --color-dot-grid: #CFC6B4;
+  --color-viewer-canvas: #E6DFD0;
+  --color-dot-grid: #CEC5B3;
   --color-scrim: rgba(27, 26, 23, 0.48);
 
   /* File-type badges */
-  --color-ft-pdf-bg: #F7E8E5;
-  --color-ft-pdf-ink: #A83324;
-  --color-ft-ppt-bg: #F5EBD7;
-  --color-ft-ppt-ink: #8C560B;
-  --color-ft-docx-bg: #E8EEF9;
-  --color-ft-docx-ink: #1E4DB7;
-  --color-ft-img-bg: #E8F2EC;
-  --color-ft-img-ink: #2B6B46;
+  --color-ft-pdf-bg: #F3E7E2;
+  --color-ft-pdf-ink: #9B3628;
+  --color-ft-ppt-bg: #F2E9D6;
+  --color-ft-ppt-ink: #7D5115;
+  --color-ft-docx-bg: #E6E0D2;
+  --color-ft-docx-ink: #1C1B18;
+  --color-ft-img-bg: #E8EFE8;
+  --color-ft-img-ink: #2C5C40;
 
   /* Legacy aliases */
   --color-paper: var(--color-surface);
@@ -161,53 +161,53 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Warm Archival Charcoal-Paper — Dark (直角无阴影) */
+  /* Warm Archival Charcoal & Ivory — Dark (直角无阴影) */
   --color-canvas: #141311;
   --color-surface: #1C1A17;
   --color-surface-2: #24211D;
   --color-surface-3: #2E2A24;
   --color-surface-translucent: rgba(28, 26, 23, 0.94);
   --color-border: #38332B;
-  --color-border-strong: #544D41;
-  --color-text: #F1ECE1;
-  --color-text-2: #C8C0B0;
-  --color-text-3: #A69E8F;
+  --color-border-strong: #574F43;
+  --color-text: #F2EDE2;
+  --color-text-2: #C9C1B2;
+  --color-text-3: #A8A090;
 
-  --color-accent: #7FA6F7;
-  --color-accent-hover: #6490F0;
-  --color-accent-pressed: #4A78E0;
-  --color-accent-soft: rgba(127, 166, 247, 0.14);
+  --color-accent: #F0EAE0;
+  --color-accent-hover: #DDD6C6;
+  --color-accent-pressed: #C8BFA9;
+  --color-accent-soft: rgba(240, 234, 224, 0.11);
   --color-on-accent: #141311;
 
-  --color-success: #5CC88D;
-  --color-success-soft: rgba(92, 200, 141, 0.14);
-  --color-success-border: rgba(92, 200, 141, 0.36);
-  --color-error: #F08072;
-  --color-error-soft: rgba(240, 128, 114, 0.14);
-  --color-error-border: rgba(240, 128, 114, 0.36);
-  --color-warning: #EAB95A;
-  --color-warning-soft: rgba(234, 185, 90, 0.14);
-  --color-warning-border: rgba(234, 185, 90, 0.36);
-  --color-info: #7FA6F7;
-  --color-info-soft: rgba(127, 166, 247, 0.14);
-  --color-info-border: rgba(127, 166, 247, 0.34);
+  --color-success: #7BC49A;
+  --color-success-soft: rgba(123, 196, 154, 0.12);
+  --color-success-border: rgba(123, 196, 154, 0.30);
+  --color-error: #E3887B;
+  --color-error-soft: rgba(227, 136, 123, 0.12);
+  --color-error-border: rgba(227, 136, 123, 0.30);
+  --color-warning: #DFB86E;
+  --color-warning-soft: rgba(223, 184, 110, 0.12);
+  --color-warning-border: rgba(223, 184, 110, 0.30);
+  --color-info: #D8D1C3;
+  --color-info-soft: rgba(216, 209, 195, 0.11);
+  --color-info-border: rgba(216, 209, 195, 0.28);
 
   --color-textbook-bg: #272116;
   --color-textbook-border: #55472D;
-  --color-textbook-mark: rgba(234, 185, 90, 0.34);
+  --color-textbook-mark: rgba(223, 184, 110, 0.34);
   --color-textbook-mark-ink: #FAF3E3;
   --color-viewer-canvas: #1A1815;
   --color-dot-grid: #CFC6B4;
   --color-scrim: rgba(8, 7, 6, 0.72);
 
-  --color-ft-pdf-bg: rgba(240, 128, 114, 0.16);
-  --color-ft-pdf-ink: #F5A398;
-  --color-ft-ppt-bg: rgba(234, 185, 90, 0.16);
-  --color-ft-ppt-ink: #F2CB7E;
-  --color-ft-docx-bg: rgba(127, 166, 247, 0.16);
-  --color-ft-docx-ink: #A5C2FA;
-  --color-ft-img-bg: rgba(92, 200, 141, 0.16);
-  --color-ft-img-ink: #84D9AA;
+  --color-ft-pdf-bg: rgba(227, 136, 123, 0.14);
+  --color-ft-pdf-ink: #EEA59A;
+  --color-ft-ppt-bg: rgba(223, 184, 110, 0.14);
+  --color-ft-ppt-ink: #ECCB88;
+  --color-ft-docx-bg: rgba(240, 234, 224, 0.12);
+  --color-ft-docx-ink: #F0EAE0;
+  --color-ft-img-bg: rgba(123, 196, 154, 0.14);
+  --color-ft-img-ink: #92D4AE;
 
   --shadow-sm: none;
   --shadow-md: none;

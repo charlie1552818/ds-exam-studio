@@ -38,7 +38,7 @@ export function StackPopDiagram() {
         <path d="M 140 34 L 140 162 L 240 162 L 240 34" fill="none" stroke="#161614" strokeWidth="2.4" />
         {[
           { y: 122, label: 'a1（栈底）', fill: '#EFECE4', stroke: '#A79F8F' },
-          { y: 84, label: 'a2（压在 a1 上）', fill: '#E9EFFB', stroke: '#1E4DB7' },
+          { y: 84, label: 'a2（压在 a1 上）', fill: '#E7E1D3', stroke: '#1C1B18' },
           { y: 46, label: 'a3（栈顶）', fill: '#E8F3EC', stroke: '#2B6B46' },
         ].map((item) => (
           <g key={item.label}>
@@ -65,7 +65,7 @@ export function StackPopDiagram() {
         <text x="394" y="50" fontSize="12.5" fontWeight="700" fill="#161614">
           相对出栈序锁定结论：
         </text>
-        <text x="394" y="74" fontSize="11.5" fill="#1E4DB7" fontWeight="600">
+        <text x="394" y="74" fontSize="11.5" fill="#1C1B18" fontWeight="600">
           必满足：a3 先于 a2，a2 先于 a1
         </text>
         <text x="394" y="98" fontSize="11" fill="#373632">
@@ -157,7 +157,7 @@ export function SparseTransposeDiagram() {
               key={i}
               d={`M 212 ${y1} C 310 ${y1}, 365 ${y2}, 456 ${y2}`}
               fill="none"
-              stroke={isCur ? '#A83324' : '#1E4DB7'}
+              stroke={isCur ? '#A83324' : '#1C1B18'}
               strokeWidth={isCur ? 2.4 : 1.2}
               opacity={isCur ? 1 : 0.45}
             />
@@ -175,8 +175,8 @@ export function SparseTransposeDiagram() {
                 y={y}
                 width="188"
                 height="24"
-                fill={isCur ? '#F9EAE7' : done ? '#E9EFFB' : '#EFECE4'}
-                stroke={isCur ? '#A83324' : done ? '#1E4DB7' : '#CFC8BA'}
+                fill={isCur ? '#F9EAE7' : done ? '#E7E1D3' : '#EFECE4'}
+                stroke={isCur ? '#A83324' : done ? '#1C1B18' : '#CFC8BA'}
                 strokeWidth={isCur ? 1.6 : 1}
               />
               <text x="118" y={y + 16} textAnchor="middle" fontSize="11.2" fontFamily="monospace" fill="#161614">
@@ -340,7 +340,7 @@ export function BTree654Diagram() {
           const rank = activeSeq.indexOf(n.id) + 1;
           return (
             <g key={n.id}>
-              <circle cx={n.x} cy={n.y} r="17" fill="#E9EFFB" stroke="#1E4DB7" strokeWidth="1.8" />
+              <circle cx={n.x} cy={n.y} r="17" fill="#E7E1D3" stroke="#1C1B18" strokeWidth="1.8" />
               <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#161614">
                 {n.id}
               </text>
@@ -407,7 +407,7 @@ export function Huffman654Diagram() {
           return (
             <g key={`${u}-${v}`}>
               <line x1={nu.x} y1={nu.y} x2={nv.x} y2={nv.y} stroke="#4A4944" strokeWidth="1.5" />
-              <text x={mx} y={my} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={bit === '0' ? '#1E4DB7' : '#A83324'}>
+              <text x={mx} y={my} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={bit === '0' ? '#1C1B18' : '#A83324'}>
                 {bit}
               </text>
             </g>
@@ -421,7 +421,7 @@ export function Huffman654Diagram() {
                 <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#161614">
                   {n.label}
                 </text>
-                <text x={n.x} y={n.y + 24} textAnchor="middle" fontSize="10" fontFamily="monospace" fontWeight="700" fill="#1E4DB7">
+                <text x={n.x} y={n.y + 24} textAnchor="middle" fontSize="10" fontFamily="monospace" fontWeight="700" fill="#1C1B18">
                   {n.code}
                 </text>
               </>
@@ -515,7 +515,7 @@ export function Mst592Diagram() {
             width = 2.8;
             dash = isV2V3 ? '6 3' : undefined;
           } else if (algo === 'prim' && isV3V4) {
-            stroke = '#1E4DB7';
+            stroke = '#1C1B18';
             width = 2.8;
           } else if (algo === 'prim' && isV2V3) {
             stroke = '#A83324';
@@ -548,7 +548,7 @@ export function Mst592Diagram() {
         <text x="420" y="106" fontSize="11" fill="#A83324" fontWeight="600">
           {algo === 'kruskal' ? '┅┅ Kruskal 可选 (V2,V3)=8' : '┅┅ Prim 不可选 (V2,V3)'}
         </text>
-        <text x="420" y="130" fontSize="11" fill="#1E4DB7" fontWeight="600">
+        <text x="420" y="130" fontSize="11" fill="#1C1B18" fontWeight="600">
           {algo === 'kruskal' ? '━━ Kruskal 也可选 (V3,V4)' : '━━ Prim 第2步必选 (V3,V4)'}
         </text>
         <text x="420" y="156" fontSize="11.5" fontWeight="700" fill="#161614">答案：V2 和 V3</text>
@@ -723,17 +723,17 @@ export function Maze592Diagram() {
             let fill = '#F8F6F1';
             let txt = '#161614';
             if (isWall) {
-              fill = '#373632';
+              fill = '#8A8376';
               txt = '#F8F6F1';
             } else if (isPopped) {
-              fill = '#A83324';
+              fill = '#9B3628';
               txt = '#F8F6F1';
             } else if (inStack) {
-              fill = '#E9EFFB';
-              txt = '#1E4DB7';
+              fill = '#E6E0D2';
+              txt = '#1C1B18';
             } else if (isVis) {
-              fill = '#E8F3EC';
-              txt = '#2B6B46';
+              fill = '#E8EFE8';
+              txt = '#2C5C40';
             }
             return (
               <g key={cell}>
@@ -757,8 +757,8 @@ export function Maze592Diagram() {
               y="66"
               width="44"
               height="32"
-              fill={idx === cur.stack.length - 1 ? '#1E4DB7' : '#F8F6F1'}
-              stroke="#1E4DB7"
+              fill={idx === cur.stack.length - 1 ? '#1C1B18' : '#F8F6F1'}
+              stroke="#1C1B18"
               strokeWidth="1.4"
             />
             <text
@@ -774,10 +774,10 @@ export function Maze592Diagram() {
           </g>
         ))}
         <text x="236" y="138" fontSize="11" fontWeight="600">
-          <tspan fill="#A83324">■ 红色=本步弹出</tspan>
-          <tspan fill="#1E4DB7">　■ 蓝色=待探栈内</tspan>
-          <tspan fill="#2B6B46">　■ 绿色=已探通道</tspan>
-          <tspan fill="#373632">　■ 深灰=墙</tspan>
+          <tspan fill="#9B3628">■ 红色=本步弹出</tspan>
+          <tspan fill="#1C1B18">　■ 墨色=待探栈内</tspan>
+          <tspan fill="#2C5C40">　■ 松绿=已探通道</tspan>
+          <tspan fill="#8A8376">　■ 暖灰=墙</tspan>
         </text>
         <text x="236" y="162" fontSize="11" fill="#373632">
           压栈逆序口诀：要求「东→南→西→北」先走 ⇒ 必须「北→西→南→东」入栈

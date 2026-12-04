@@ -1221,7 +1221,7 @@ export default function App() {
                 <span className="badge badge--accent num">
                   已掌握 {solvedCount} / {studyData.problems.length}
                 </span>
-                <UsageTipPopover summary="白底强边框卡片为试卷原题；下方提供 PPT/教材直达定位、审题触发信号、逐项排除、分步演练播放器及翠绿标准答案卡。右上角可切换三种学习模式。" />
+                <UsageTipPopover summary="暖白强边框卡片为试卷原题；下方提供 PPT/教材直达定位、审题触发信号、逐项排除、分步演练播放器及松绿标准答案卡。右上角可切换三种学习模式。" />
               </div>
             </header>
           )}

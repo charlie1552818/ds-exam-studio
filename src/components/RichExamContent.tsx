@@ -62,7 +62,7 @@ async function getMermaid() {
         primaryTextColor: '#1B1A17',
         primaryBorderColor: '#1B1A17',
         lineColor: '#4A4740',
-        secondaryColor: '#E8EEF9',
+        secondaryColor: '#EAE4D6',
         tertiaryColor: '#F8F6F1',
         edgeLabelBackground: '#F8F6F1',
         fontFamily: 'Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif',
