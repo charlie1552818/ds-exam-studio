@@ -14,6 +14,7 @@ import {
   Presentation,
   RotateCcw,
   Search,
+  Shuffle,
   Sparkles,
   StepForward,
   X,
@@ -24,6 +25,7 @@ import { DiagramRenderer } from './InteractiveDiagrams';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { RichExamContent, RichInline, stripMarkdownPlain } from './RichExamContent';
 import { parsePptRefChips } from '../utils/pptRefParser';
+import { buildShuffledOptions, getSessionShuffleSalt } from '../utils/optionShuffle';
 import { EmptyState, MobileSheet, ScrollStrip } from './UiPrimitives';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
@@ -104,6 +106,8 @@ export function ProblemWalkthrough({
   const [practiceSubmittedMap, setPracticeSubmittedMap] = useState<Record<string, boolean>>({});
   const [practiceShowFullMap, setPracticeShowFullMap] = useState<Record<string, boolean>>({});
   const [historyOpenMap, setHistoryOpenMap] = useState<Record<string, boolean>>({});
+  const [sessionSalt] = useState<number>(() => getSessionShuffleSalt());
+  const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
 
@@ -516,58 +520,114 @@ export function ProblemWalkthrough({
               {studyMode === 'practice' && (
                 <section className="surface-card" aria-label="实战自测区">
                   <div className="content-section__head">
-                    <h3>实战自测</h3>
+                    <div className="badge-row">
+                      <h3>实战自测</h3>
+                      {activeProblem.type === 'mcq' && activeProblem.options && (
+                        <span className="badge">
+                          <Shuffle size={12} aria-hidden="true" />
+                          每次乱序
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="button"
                       className="btn btn--ghost btn--sm"
                       onClick={() => {
                         onPracticeReset(activeProblem.id);
+                        setRetryNonceMap((m) => ({
+                          ...m,
+                          [activeProblem.id]: (m[activeProblem.id] ?? 0) + 1,
+                        }));
                         setPracticeSubmittedMap((m) => ({ ...m, [activeProblem.id]: false }));
                         setPracticeShowFullMap((m) => ({ ...m, [activeProblem.id]: false }));
                       }}
                     >
                       <RotateCcw size={14} aria-hidden="true" />
-                      <span>重置重刷</span>
+                      <span>重置重刷（重新乱序）</span>
                     </button>
                   </div>
 
-                  {activeProblem.type === 'mcq' && activeProblem.options ? (
-                    <div className="option-list">
-                      {activeProblem.options.map((opt) => {
-                        const picked = userState.problemMcqPicks[activeProblem.id];
-                        const isPicked = picked === opt.label;
-                        const isAnswered = Boolean(picked);
-                        let cls = 'option-card';
-                        if (isAnswered && opt.isCorrect) cls += ' option-card--correct';
-                        else if (isAnswered && isPicked && !opt.isCorrect) cls += ' option-card--wrong';
-                        return (
-                          <button
-                            key={opt.label}
-                            type="button"
-                            className={cls}
-                            onClick={() =>
-                              onPracticeMcqPick(activeProblem.id, opt.label, opt.isCorrect)
-                            }
-                          >
-                            <span className="option-card__bubble">{opt.label}</span>
-                            <span className="option-card__text">
-                              <RichInline text={opt.optionText} />
+                  {activeProblem.type === 'mcq' && activeProblem.options ? (() => {
+                    const shuffled = buildShuffledOptions(
+                      activeProblem.options,
+                      (o) => o.label,
+                      (o) => o.optionText,
+                      `prob:${activeProblem.id}`,
+                      1,
+                      retryNonceMap[activeProblem.id] ?? 0,
+                      sessionSalt,
+                      '单选题',
+                    );
+                    const picked = userState.problemMcqPicks[activeProblem.id];
+                    const isAnswered = Boolean(picked);
+                    const pickedCorrect =
+                      isAnswered &&
+                      Boolean(activeProblem.options.find((o) => o.label === picked)?.isCorrect);
+                    const correctEntry = shuffled.entries.find((e) => e.item.isCorrect);
+                    const pickedDisplay = picked ? shuffled.origToDisplay[picked] ?? picked : '';
+
+                    return (
+                      <div className="option-list">
+                        {shuffled.entries.map(({ item: opt, originalKey, displayKey }) => {
+                          const isPicked = picked === originalKey;
+                          let cls = 'option-card';
+                          if (isAnswered) cls += ' option-card--locked';
+                          if (isAnswered && opt.isCorrect) cls += ' option-card--correct';
+                          else if (isAnswered && isPicked && !opt.isCorrect) cls += ' option-card--wrong';
+                          return (
+                            <button
+                              key={`${originalKey}-${displayKey}`}
+                              type="button"
+                              className={cls}
+                              disabled={isAnswered}
+                              onClick={() =>
+                                onPracticeMcqPick(activeProblem.id, originalKey, opt.isCorrect)
+                              }
+                            >
+                              <span className="option-card__bubble">{displayKey}</span>
+                              <span className="option-card__text">
+                                <RichInline text={opt.optionText} />
+                              </span>
+                              {isAnswered && opt.isCorrect && (
+                                <span className="option-card__status option-card__status--ok">
+                                  <CheckCircle2 size={18} aria-hidden="true" />
+                                </span>
+                              )}
+                              {isAnswered && isPicked && !opt.isCorrect && (
+                                <span className="option-card__status option-card__status--err">
+                                  <XCircle size={18} aria-hidden="true" />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+
+                        {isAnswered && (
+                          <div className="option-lock-bar" role="status">
+                            <span
+                              className={
+                                pickedCorrect ? 'badge badge--success' : 'badge badge--error'
+                              }
+                            >
+                              {pickedCorrect
+                                ? `本题已判对锁定（本轮选 ${pickedDisplay}${
+                                    shuffled.isShuffled && correctEntry
+                                      ? ` · 原卷 ${correctEntry.originalKey}`
+                                      : ''
+                                  }）`
+                                : `本题已判错锁定（你选 ${pickedDisplay} · 正确为本轮 ${
+                                    correctEntry?.displayKey ?? ''
+                                  }${
+                                    shuffled.isShuffled && correctEntry
+                                      ? ` / 原卷 ${correctEntry.originalKey}`
+                                      : ''
+                                  }）`}
                             </span>
-                            {isAnswered && opt.isCorrect && (
-                              <span className="option-card__status option-card__status--ok">
-                                <CheckCircle2 size={18} aria-hidden="true" />
-                              </span>
-                            )}
-                            {isAnswered && isPicked && !opt.isCorrect && (
-                              <span className="option-card__status option-card__status--err">
-                                <XCircle size={18} aria-hidden="true" />
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })() : (
                     <div className="practice-draft-wrap">
                       <label htmlFor={`draft-${activeProblem.id}`} className="visually-hidden">
                         写下你的解题草稿或伪代码

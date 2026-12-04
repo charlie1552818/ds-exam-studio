@@ -648,6 +648,8 @@ export default function App() {
 
   const handlePracticeMcqPick = useCallback((pid: string, label: string, isCorrect: boolean) => {
     setUserState((prev) => {
+      // Lock once picked for this attempt; require clicking 「重置重刷」 to retry
+      if (prev.problemMcqPicks[pid]) return prev;
       const rec: ProblemAttemptRecord = { ts: Date.now(), selected: label, isCorrect };
       const prevHist = prev.problemAttempts[pid] ?? [];
       return {
@@ -726,8 +728,27 @@ export default function App() {
       answerKeys: string[] | undefined,
       round: number,
     ) => {
-      let srsGrade: boolean | undefined;
+      // Lock graded questions in the current round so clicking the right option cannot overwrite a wrong grade
+      if (mockPractice.submittedKeys[dedupeKey]) {
+        return;
+      }
+
+      const curNow = mockPractice.selectedOptions[dedupeKey] ?? [];
+      const nextNow = isMulti
+        ? curNow.includes(optionKey)
+          ? curNow.filter((k) => k !== optionKey)
+          : [...curNow, optionKey].sort()
+        : [optionKey];
+
+      const srsGrade =
+        !isMulti && instantGrade && answerKeys && answerKeys.length > 0
+          ? [...nextNow].sort().join('') === [...answerKeys].sort().join('')
+          : undefined;
+
       setMockPractice((prev) => {
+        if (prev.submittedKeys[dedupeKey]) {
+          return prev;
+        }
         const cur = prev.selectedOptions[dedupeKey] ?? [];
         const next = isMulti
           ? cur.includes(optionKey)
@@ -740,7 +761,6 @@ export default function App() {
             answerKeys && answerKeys.length > 0
               ? [...next].sort().join('') === [...answerKeys].sort().join('')
               : undefined;
-          srsGrade = ok;
           const rec: MockAttemptRecord = {
             ts: Date.now(),
             mode: 'instant',
@@ -767,24 +787,34 @@ export default function App() {
           submittedKeys: { ...prev.submittedKeys, [dedupeKey]: false },
         };
       });
+
       if (srsGrade !== undefined) {
-        setSrsState((prev) => applySrsOutcome(prev, dedupeKey, srsGrade!));
+        setSrsState((prev) => applySrsOutcome(prev, dedupeKey, srsGrade));
       }
       bumpBackupCounter();
     },
-    [bumpBackupCounter],
+    [bumpBackupCounter, mockPractice.selectedOptions, mockPractice.submittedKeys],
   );
 
   const handleSubmitMultiOption = useCallback(
     (dedupeKey: string, answerKeys: string[] | undefined, round: number) => {
-      let srsGrade: boolean | undefined;
+      if (mockPractice.submittedKeys[dedupeKey]) return;
+      const selNow = mockPractice.selectedOptions[dedupeKey] ?? [];
+      if (selNow.length === 0) return;
+
+      const srsGrade =
+        answerKeys && answerKeys.length > 0
+          ? [...selNow].sort().join('') === [...answerKeys].sort().join('')
+          : undefined;
+
       setMockPractice((prev) => {
+        if (prev.submittedKeys[dedupeKey]) return prev;
         const sel = prev.selectedOptions[dedupeKey] ?? [];
+        if (sel.length === 0) return prev;
         const ok =
           answerKeys && answerKeys.length > 0 && sel.length > 0
             ? [...sel].sort().join('') === [...answerKeys].sort().join('')
             : undefined;
-        srsGrade = ok;
         const rec: MockAttemptRecord = {
           ts: Date.now(),
           mode: 'instant',
@@ -803,12 +833,13 @@ export default function App() {
           },
         };
       });
+
       if (srsGrade !== undefined) {
-        setSrsState((prev) => applySrsOutcome(prev, dedupeKey, srsGrade!));
+        setSrsState((prev) => applySrsOutcome(prev, dedupeKey, srsGrade));
       }
       bumpBackupCounter();
     },
-    [bumpBackupCounter],
+    [bumpBackupCounter, mockPractice.selectedOptions, mockPractice.submittedKeys],
   );
 
   const handleRecordSubjective = useCallback(

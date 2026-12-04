@@ -46,6 +46,7 @@ import type { SrsStateMap } from '../utils/srsStore';
 import { formatSrsStatus, isSrsDue } from '../utils/srsStore';
 import type { ResumeState } from '../utils/resumeStore';
 import { expandSearchQuery, scoreSmartText } from '../utils/smartSearch';
+import { buildShuffledOptions, getSessionShuffleSalt } from '../utils/optionShuffle';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import {
@@ -378,6 +379,8 @@ export function MockExamBank({
   const [expandedSubId, setExpandedSubId] = useState<string | null>(null);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [sessionSalt] = useState<number>(() => getSessionShuffleSalt());
+  const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
 
   // Exam mode countdown timer (default 120 min)
   const [timerDurationMin, setTimerDurationMin] = useState<number>(120);
@@ -543,6 +546,22 @@ export function MockExamBank({
   const currentQ = activeQuestions[safeIndex] ?? null;
   const currentRound = practiceState.paperRounds[activeDeckInfo.deckId] ?? 1;
 
+  // Deterministic per-round + per-retry option shuffle (skips 判断题 & positional wording like 「以上都对」)
+  const currentShuffled = useMemo(() => {
+    if (!currentQ || currentQ.options.length === 0) return null;
+    const retryNonce = retryNonceMap[currentQ.dedupeKey] ?? 0;
+    return buildShuffledOptions(
+      currentQ.options,
+      (o) => o.key,
+      (o) => o.text,
+      `${activeDeckInfo.deckId}:${currentQ.dedupeKey}`,
+      currentRound,
+      retryNonce,
+      sessionSalt,
+      currentQ.type,
+    );
+  }, [currentQ, activeDeckInfo.deckId, currentRound, retryNonceMap, sessionSalt]);
+
   // Report phone quiz focus mode so bottom tab bar hides while actively answering
   useEffect(() => {
     onQuizFocusChange(bankTab !== 'browse' && activeQuestions.length > 0);
@@ -600,21 +619,25 @@ export function MockExamBank({
         return;
       }
 
-      if (currentQ.options.length > 0) {
+      if (currentQ.options.length > 0 && currentShuffled) {
+        // Locked once graded in this round
+        if (practiceState.submittedKeys[currentQ.dedupeKey]) return;
         const upper = e.key.toUpperCase();
         const numMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3 };
-        let optKey: string | null = null;
+        let origKey: string | null = null;
         if (upper in { A: 1, B: 1, C: 1, D: 1 }) {
-          if (currentQ.options.some((o) => o.key === upper)) optKey = upper;
+          if (currentShuffled.displayToOrig[upper]) {
+            origKey = currentShuffled.displayToOrig[upper];
+          }
         } else if (e.key in numMap) {
-          const opt = currentQ.options[numMap[e.key]];
-          if (opt) optKey = opt.key;
+          const entry = currentShuffled.entries[numMap[e.key]];
+          if (entry) origKey = entry.originalKey;
         }
-        if (optKey) {
+        if (origKey) {
           e.preventDefault();
           onRecordOptionSelect(
             currentQ.dedupeKey,
-            optKey,
+            origKey,
             currentQ.type === '多选题',
             quizRuleMode === 'instant',
             currentQ.answerKeys,
@@ -625,7 +648,16 @@ export function MockExamBank({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [bankTab, currentQ, activeQuestions.length, quizRuleMode, currentRound, onRecordOptionSelect]);
+  }, [
+    bankTab,
+    currentQ,
+    currentShuffled,
+    practiceState.submittedKeys,
+    activeQuestions.length,
+    quizRuleMode,
+    currentRound,
+    onRecordOptionSelect,
+  ]);
 
   const dashboardStats = useMemo(() => {
     const subs = practiceState.paperSubmissions;
@@ -1673,10 +1705,14 @@ export function MockExamBank({
                       <button
                         type="button"
                         className="icon-btn"
-                        aria-label="重做本题"
-                        title="重做本题"
+                        aria-label="重做本题并重新乱序选项"
+                        title="重做本题（重新乱序选项）"
                         onClick={() => {
                           onResetQuestionRound(currentQ.dedupeKey);
+                          setRetryNonceMap((prev) => ({
+                            ...prev,
+                            [currentQ.dedupeKey]: (prev[currentQ.dedupeKey] ?? 0) + 1,
+                          }));
                           setShowAnswerMap((m) => ({ ...m, [currentQ.dedupeKey]: false }));
                         }}
                       >
@@ -1688,9 +1724,17 @@ export function MockExamBank({
                   {/* Original Stem Card */}
                   <div className="role-card role-card--question">
                     <div className="role-card__meta">
-                      <span className="badge badge--ink">
-                        原题 · 第 {safeIndex + 1} / {activeQuestions.length} 题
-                      </span>
+                      <div className="badge-row">
+                        <span className="badge badge--ink">
+                          原题 · 第 {safeIndex + 1} / {activeQuestions.length} 题
+                        </span>
+                        {currentShuffled?.isShuffled && (
+                          <span className="badge">
+                            <Shuffle size={12} aria-hidden="true" />
+                            选项已自动乱序
+                          </span>
+                        )}
+                      </div>
                       <span className="kbd-tip">快捷键：A–D / 1–4 作答 · ← / → 切题</span>
                     </div>
                     <RichExamContent markdown={currentQ.stemMarkdown} />
@@ -1709,35 +1753,44 @@ export function MockExamBank({
 
                   <DiagramRenderer type={currentQ.diagramType} />
 
-                  {/* Selectable Option Cards */}
-                  {currentQ.options.length > 0 && (() => {
+                  {/* Selectable Option Cards (auto-shuffled per round/retry & locked once graded) */}
+                  {currentQ.options.length > 0 && currentShuffled && (() => {
                     const isMulti = currentQ.type === '多选题';
                     const sel = practiceState.selectedOptions[currentQ.dedupeKey] ?? [];
                     const submitted = Boolean(practiceState.submittedKeys[currentQ.dedupeKey]);
+                    const gradeNow = getGradeResult(currentQ, practiceState);
                     const showGraded =
                       submitted ||
-                      Boolean(showAnswerMap[currentQ.dedupeKey]) ||
-                      (quizRuleMode === 'instant' && !isMulti && sel.length > 0);
+                      Boolean(showAnswerMap[currentQ.dedupeKey]);
+                    const selDisplayLabels = sel
+                      .map((k) => currentShuffled.origToDisplay[k] ?? k)
+                      .sort();
+                    const answerDisplayLabels = (currentQ.answerKeys ?? [])
+                      .map((k) => currentShuffled.origToDisplay[k] ?? k)
+                      .sort();
+
                     return (
                       <div className="option-list" role="group" aria-label="题目选项">
-                        {currentQ.options.map((opt) => {
-                          const picked = sel.includes(opt.key);
-                          const isKey = currentQ.answerKeys?.includes(opt.key) ?? false;
+                        {currentShuffled.entries.map(({ item: opt, originalKey, displayKey }) => {
+                          const picked = sel.includes(originalKey);
+                          const isKey = currentQ.answerKeys?.includes(originalKey) ?? false;
                           let cls = 'option-card';
+                          if (submitted) cls += ' option-card--locked';
                           if (showGraded && isKey) cls += ' option-card--correct';
                           else if (showGraded && picked && !isKey) cls += ' option-card--wrong';
                           else if (picked) cls += ' option-card--selected';
 
                           return (
                             <button
-                              key={opt.key}
+                              key={`${originalKey}-${displayKey}`}
                               type="button"
                               className={cls}
+                              disabled={submitted}
                               aria-pressed={picked}
                               onClick={() =>
                                 onRecordOptionSelect(
                                   currentQ.dedupeKey,
-                                  opt.key,
+                                  originalKey,
                                   isMulti,
                                   quizRuleMode === 'instant',
                                   currentQ.answerKeys,
@@ -1745,7 +1798,7 @@ export function MockExamBank({
                                 )
                               }
                             >
-                              <span className="option-card__bubble">{opt.key}</span>
+                              <span className="option-card__bubble">{displayKey}</span>
                               <span className="option-card__text">
                                 <RichInline text={opt.text} />
                               </span>
@@ -1765,6 +1818,41 @@ export function MockExamBank({
                           );
                         })}
 
+                        {submitted && (
+                          <div className="option-lock-bar" role="status">
+                            <span
+                              className={
+                                gradeNow === 'correct'
+                                  ? 'badge badge--success'
+                                  : gradeNow === 'wrong'
+                                    ? 'badge badge--error'
+                                    : 'badge'
+                              }
+                            >
+                              {gradeNow === 'correct'
+                                ? `本轮已判对锁定（你选了 ${selDisplayLabels.join('')}）`
+                                : gradeNow === 'wrong'
+                                  ? `本轮已判错锁定（你选 ${selDisplayLabels.join('')} · 正确 ${answerDisplayLabels.join('')}，已入错题本）`
+                                  : '本题本轮已提交锁定'}
+                            </span>
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--xs"
+                              onClick={() => {
+                                onResetQuestionRound(currentQ.dedupeKey);
+                                setRetryNonceMap((prev) => ({
+                                  ...prev,
+                                  [currentQ.dedupeKey]: (prev[currentQ.dedupeKey] ?? 0) + 1,
+                                }));
+                                setShowAnswerMap((m) => ({ ...m, [currentQ.dedupeKey]: false }));
+                              }}
+                            >
+                              <RotateCcw size={13} aria-hidden="true" />
+                              <span>重做本题（重新乱序）</span>
+                            </button>
+                          </div>
+                        )}
+
                         {isMulti && !submitted && quizRuleMode === 'instant' && (
                           <button
                             type="button"
@@ -1775,7 +1863,7 @@ export function MockExamBank({
                               onSubmitMultiOption(currentQ.dedupeKey, currentQ.answerKeys, currentRound)
                             }
                           >
-                            提交多选答案（已选：{sel.join('') || '无'}）
+                            提交多选答案（已选：{selDisplayLabels.join('') || '无'}）
                           </button>
                         )}
                       </div>
@@ -1863,6 +1951,16 @@ export function MockExamBank({
                           <span className={isOfficial ? 'badge badge--success' : 'badge badge--accent'}>
                             {isOfficial ? 'MOOC 官方标答与解析' : '标准答案与辅导解析'}
                           </span>
+                          {currentShuffled?.isShuffled && currentQ.answerKeys && currentQ.answerKeys.length > 0 && (
+                            <span className="badge badge--success num">
+                              本轮对应正确选项：
+                              {currentQ.answerKeys
+                                .map((k) => currentShuffled.origToDisplay[k] ?? k)
+                                .sort()
+                                .join('')}
+                              （原卷 {currentQ.answerKeys.join('')}）
+                            </span>
+                          )}
                         </div>
                         <RichExamContent markdown={currentQ.answerMarkdown} />
                       </div>
