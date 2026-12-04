@@ -3750,10 +3750,12 @@
   gap: var(--space-3);
 }
 .mastery-row__pct {
-  font-size: var(--text-12);
+  font-size: var(--text-13);
   font-weight: 700;
-  min-width: 36px;
+  min-width: 44px;
   text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .mastery-row__pct--ok {
   color: var(--color-success);
