@@ -57,14 +57,14 @@ async function getMermaid() {
       theme: 'base',
       securityLevel: 'loose',
       themeVariables: {
-        background: '#FFFFFF',
-        primaryColor: '#EEF2FF',
-        primaryTextColor: '#101828',
-        primaryBorderColor: '#4F46E5',
-        lineColor: '#475467',
-        secondaryColor: '#F2F4F7',
-        tertiaryColor: '#FFFFFF',
-        edgeLabelBackground: '#FFFFFF',
+        background: '#F8F6F1',
+        primaryColor: '#EFEAE0',
+        primaryTextColor: '#1B1A17',
+        primaryBorderColor: '#1B1A17',
+        lineColor: '#4A4740',
+        secondaryColor: '#E8EEF9',
+        tertiaryColor: '#F8F6F1',
+        edgeLabelBackground: '#F8F6F1',
         fontFamily: 'Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif',
         fontSize: '13px',
       },
@@ -145,15 +145,27 @@ function renderLatexHtml(expr: string, displayMode: boolean): string {
   }
 }
 
+export function stripMarkdownPlain(text: string): string {
+  return text
+    .replace(/\$\$([^$]+)\$\$/g, '$1')
+    .replace(/\$([^$\n]+)\$/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\\text\{([^}]+)\}/g, '$1')
+    .replace(/\\times/g, '×')
+    .trim();
+}
+
 export function RichInline({ text }: { text: string }) {
   const nodes = useMemo(() => {
     const out: Array<
       | { kind: 'text'; val: string }
       | { kind: 'bold'; val: string }
+      | { kind: 'italic'; val: string }
       | { kind: 'code'; val: string }
       | { kind: 'math'; val: string; display: boolean }
     > = [];
-    const re = /\$\$([^$]+)\$\$|\$([^$\n]+)\$|\*\*([^*]+)\*\*|`([^`]+)`/g;
+    const re = /\$\$([^$]+)\$\$|\$([^$\n]+)\$|\*\*([\s\S]+?)\*\*|`([^`\n]+)`|\*([^*\n]+)\*/g;
     let last = 0;
     let m: RegExpExecArray | null;
 
@@ -169,6 +181,8 @@ export function RichInline({ text }: { text: string }) {
         out.push({ kind: 'bold', val: m[3] });
       } else if (m[4] !== undefined) {
         out.push({ kind: 'code', val: m[4] });
+      } else if (m[5] !== undefined) {
+        out.push({ kind: 'italic', val: m[5] });
       }
       last = m.index + m[0].length;
     }
@@ -182,7 +196,20 @@ export function RichInline({ text }: { text: string }) {
     <>
       {nodes.map((node, idx) => {
         if (node.kind === 'text') return <span key={idx}>{node.val}</span>;
-        if (node.kind === 'bold') return <strong key={idx}>{node.val}</strong>;
+        if (node.kind === 'bold') {
+          return (
+            <strong key={idx}>
+              <RichInline text={node.val} />
+            </strong>
+          );
+        }
+        if (node.kind === 'italic') {
+          return (
+            <em key={idx}>
+              <RichInline text={node.val} />
+            </em>
+          );
+        }
         if (node.kind === 'code') {
           return (
             <code key={idx} className="inline-code">

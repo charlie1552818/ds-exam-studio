@@ -46,19 +46,37 @@ function renderPlainWithHighlight(segment: string, highlight?: string) {
   );
 }
 
+function cleanSnippetRaw(text: string, stripBoxDrawing: boolean): string {
+  let out = text;
+  if (stripBoxDrawing) {
+    // Clean Word table box-drawing borders (│ ─ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼ ┃ ━ ═) into tidy separators
+    out = out
+      .replace(/[┌┐└┘├┤┬┴┼─━═]{2,}/g, ' ')
+      .replace(/\s*[│┃║]\s*/g, ' · ')
+      .replace(/^\s*·\s*|\s*·\s*$/g, '')
+      .replace(/(\s*·\s*){2,}/g, ' · ')
+      .replace(/\s{2,}/g, ' ');
+  }
+  return out;
+}
+
 /**
  * Renders verbatim textbook quotes and search snippets cleanly:
- * - Parses $$...$$, $...$, `code`, **bold**, and stray unclosed/bare LaTeX tokens (\text{...}) via KaTeX
+ * - Parses $$...$$, $...$, `code`, **bold**, and bare LaTeX expressions (\times, \le, \text{...}, \frac{...}{...}) via KaTeX
+ * - Cleans Word box-drawing border artifacts when requested
  * - Highlights search or key phrases with a marker-style <mark className="verbatim-mark">
  */
 export function HighlightedText({
   text,
   highlight,
+  cleanBoxDrawing = false,
 }: {
   text: string;
   highlight?: string;
+  cleanBoxDrawing?: boolean;
 }) {
   const tokens = useMemo(() => {
+    const cleaned = cleanSnippetRaw(text, cleanBoxDrawing);
     const out: Array<
       | { kind: 'text'; val: string }
       | { kind: 'math'; val: string; display: boolean }
@@ -66,13 +84,13 @@ export function HighlightedText({
       | { kind: 'bold'; val: string }
     > = [];
 
-    // Normalize bare \text{...} or \mathrm{...} outside $...$ when snippets get truncated mid-formula
-    const re = /\$\$([^$]+)\$\$|\$([^$\n]+)\$|`([^`\n]+)`|\*\*([^*\n]+)\*\*|(\\(?:text|mathrm|operatorname|mathbf)\{[^{}]+\})/g;
+    const re =
+      /\$\$([^$]+)\$\$|\$([^$\n]+)\$|`([^`\n]+)`|\*\*([^*\n]+)\*\*|(\\(?:frac\{[^{}]+\}\{[^{}]+\}|(?:text|mathrm|operatorname|mathbf)\{[^{}]+\}|(?:times|cdot|le|leq|ge|geq|neq|ne|approx|pm|infty|dots|cdots|ldots|to|rightarrow|leftarrow|Rightarrow|in|notin|subset|cup|cap|lfloor|rfloor|lceil|rceil|log_2|log|sum|prod)\b))/g;
     let last = 0;
     let m: RegExpExecArray | null;
-    while ((m = re.exec(text)) !== null) {
+    while ((m = re.exec(cleaned)) !== null) {
       if (m.index > last) {
-        out.push({ kind: 'text', val: text.slice(last, m.index) });
+        out.push({ kind: 'text', val: cleaned.slice(last, m.index) });
       }
       if (m[1] !== undefined) {
         out.push({ kind: 'math', val: m[1], display: true });
@@ -87,11 +105,11 @@ export function HighlightedText({
       }
       last = re.lastIndex;
     }
-    if (last < text.length) {
-      out.push({ kind: 'text', val: text.slice(last) });
+    if (last < cleaned.length) {
+      out.push({ kind: 'text', val: cleaned.slice(last) });
     }
     return out;
-  }, [text]);
+  }, [text, cleanBoxDrawing]);
 
   return (
     <>

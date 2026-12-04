@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   ClipboardCheck,
+  Keyboard,
   Layers,
   Moon,
   Network,
@@ -24,13 +25,40 @@ import type {
   StudyData,
   UserAnnotationState,
 } from './types';
-import { KnowledgeFramework } from './components/KnowledgeFramework';
-import { KnowledgeStudio } from './components/KnowledgeStudio';
-import { ProblemWalkthrough } from './components/ProblemWalkthrough';
-import { MockExamBank } from './components/MockExamBank';
-import { TextbookReader } from './components/TextbookReader';
-import { ContextDrawer } from './components/ContextDrawer';
-import { ProgressRing, UsageTipPopover } from './components/UiPrimitives';
+import { ProgressRing, SkeletonCards, UsageTipPopover } from './components/UiPrimitives';
+import { WeChatNoticeBanner } from './components/WeChatNoticeBanner';
+import { fetchJsonCached } from './utils/corpusCache';
+import { applySrsOutcome, isSrsDue, loadSrsState, saveSrsState } from './utils/srsStore';
+import type { SrsStateMap } from './utils/srsStore';
+import { loadResumeState, saveResumeState } from './utils/resumeStore';
+import type { ResumeState } from './utils/resumeStore';
+import { isWeChatBrowser } from './utils/wechat';
+
+// Route-level & overlay code splitting for faster first load on mobile & mainland networks
+const KnowledgeFramework = lazy(() =>
+  import('./components/KnowledgeFramework').then((m) => ({ default: m.KnowledgeFramework })),
+);
+const KnowledgeStudio = lazy(() =>
+  import('./components/KnowledgeStudio').then((m) => ({ default: m.KnowledgeStudio })),
+);
+const ProblemWalkthrough = lazy(() =>
+  import('./components/ProblemWalkthrough').then((m) => ({ default: m.ProblemWalkthrough })),
+);
+const MockExamBank = lazy(() =>
+  import('./components/MockExamBank').then((m) => ({ default: m.MockExamBank })),
+);
+const TextbookReader = lazy(() =>
+  import('./components/TextbookReader').then((m) => ({ default: m.TextbookReader })),
+);
+const ContextDrawer = lazy(() =>
+  import('./components/ContextDrawer').then((m) => ({ default: m.ContextDrawer })),
+);
+const CommandPaletteModal = lazy(() =>
+  import('./components/StudyOverlays').then((m) => ({ default: m.CommandPaletteModal })),
+);
+const ShortcutsHelpModal = lazy(() =>
+  import('./components/StudyOverlays').then((m) => ({ default: m.ShortcutsHelpModal })),
+);
 
 const studyData = rawStudyData as StudyData;
 const STORAGE_KEY = 'ds-exam-studio-annotations-v1';
@@ -188,6 +216,8 @@ export default function App() {
   const [mockPractice, setMockPractice] = useState<MockPracticeState>(() =>
     loadMockPracticeState(),
   );
+  const [srsState, setSrsState] = useState<SrsStateMap>(() => loadSrsState());
+  const [resumeState, setResumeState] = useState<ResumeState>(() => loadResumeState());
 
   // Cross-view deep links
   const [readerSeedQuery, setReaderSeedQuery] = useState<string>('');
@@ -197,9 +227,13 @@ export default function App() {
   const [readerSeedDoc, setReaderSeedDoc] = useState<string | undefined>(undefined);
   const [mockSeedChapter, setMockSeedChapter] = useState<string | undefined>(undefined);
   const [mockSeedPaperId, setMockSeedPaperId] = useState<number | undefined>(undefined);
+  const [mockSeedQuestionIdx, setMockSeedQuestionIdx] = useState<number | undefined>(undefined);
+  const [mockSeedTab, setMockSeedTab] = useState<
+    'paper' | 'custom' | 'srs' | 'wrong' | 'bookmark' | 'browse' | undefined
+  >(undefined);
   const [mockJumpNonce, setMockJumpNonce] = useState<number>(0);
 
-  // Lazy-loaded datasets
+  // Lazy-loaded datasets (cached in IndexedDB)
   const [corpus, setCorpus] = useState<CorpusRecord[] | null>(null);
   const [corpusLoading, setCorpusLoading] = useState<boolean>(false);
   const [corpusError, setCorpusError] = useState<string | null>(null);
@@ -224,8 +258,13 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => detectInitialTheme());
   const [scrolled, setScrolled] = useState(false);
   const [readerFocusNonce, setReaderFocusNonce] = useState(0);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [mobileQuizFocus, setMobileQuizFocus] = useState(false);
+  const inWeChat = useMemo(() => isWeChatBrowser(), []);
+  const [wechatDismissed, setWechatDismissed] = useState(false);
 
-  // Sync light/dark theme attribute & follow system if user hasn't explicitly overridden
+  // Theme sync
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
@@ -242,7 +281,7 @@ export default function App() {
     });
   }, []);
 
-  // Sticky topbar scroll elevation
+  // Scroll state
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
     onScroll();
@@ -250,25 +289,36 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Global Ctrl/Cmd + K shortcut opens 全文检索 and focuses search bar
-  const handleOpenQuickSearch = useCallback(() => {
-    setActiveView('reader');
-    setReaderFocusNonce((n) => n + 1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
+  // Global keyboard shortcuts: Ctrl/Cmd + K (Command Palette), ? (Shortcut Help)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        handleOpenQuickSearch();
+        setShortcutsOpen(false);
+        setPaletteOpen((v) => !v);
+        return;
+      }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const el = e.target as HTMLElement | null;
+        if (
+          el &&
+          (el.tagName === 'INPUT' ||
+            el.tagName === 'TEXTAREA' ||
+            el.tagName === 'SELECT' ||
+            el.isContentEditable)
+        ) {
+          return;
+        }
+        e.preventDefault();
+        setPaletteOpen(false);
+        setShortcutsOpen((v) => !v);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleOpenQuickSearch]);
+  }, []);
 
-  // Sync URL query params
+  // Sync URL query params (strictly preserved format)
   useEffect(() => {
     const params = new URLSearchParams();
     params.set('view', activeView);
@@ -282,11 +332,12 @@ export default function App() {
     window.history.replaceState(null, '', nextUrl);
   }, [activeView, selectedChapter, selectedCardId, selectedProblemId, studyMode]);
 
+  // Persist localStorage keys (exact formats preserved)
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }, [userState]);
 
@@ -294,17 +345,77 @@ export default function App() {
     try {
       window.localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(mockPractice));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }, [mockPractice]);
 
+  useEffect(() => {
+    saveSrsState(srsState);
+  }, [srsState]);
+
+  useEffect(() => {
+    saveResumeState(resumeState);
+  }, [resumeState]);
+
+  // Track resume progress for knowledge & problems automatically
+  useEffect(() => {
+    if (activeView === 'knowledge' && selectedCardId) {
+      const card = studyData.knowledgeCards.find((c) => c.id === selectedCardId);
+      if (card) {
+        setResumeState((prev) => ({
+          ...prev,
+          lastView: 'knowledge',
+          knowledgeCardId: card.id,
+          knowledgeCardTitle: card.title,
+          updatedAt: Date.now(),
+        }));
+      }
+    } else if (activeView === 'problems' && selectedProblemId) {
+      const prob = studyData.problems.find((p) => p.id === selectedProblemId);
+      if (prob) {
+        setResumeState((prev) => ({
+          ...prev,
+          lastView: 'problems',
+          problemId: prob.id,
+          problemTitle: prob.title,
+          updatedAt: Date.now(),
+        }));
+      }
+    }
+  }, [activeView, selectedCardId, selectedProblemId]);
+
+  const handleTrackQuizProgress = useCallback(
+    (paperId: number, paperTitle: string, questionIdx: number) => {
+      if (paperId <= 0) return;
+      setResumeState((prev) => ({
+        ...prev,
+        lastView: 'mockbank',
+        paperId,
+        paperTitle,
+        questionIdx,
+        updatedAt: Date.now(),
+      }));
+    },
+    [],
+  );
+
+  // Reset mobile focus mode when leaving mockbank
+  useEffect(() => {
+    if (activeView !== 'mockbank') {
+      setMobileQuizFocus(false);
+    }
+  }, [activeView]);
+
+  // Cached dataset loaders (IndexedDB + network)
   const fetchCorpus = useCallback(async () => {
     setCorpusLoading(true);
     setCorpusError(null);
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}textbook-corpus.json`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setCorpus((await res.json()) as CorpusRecord[]);
+      const data = await fetchJsonCached<CorpusRecord[]>(
+        'textbook-corpus',
+        `${import.meta.env.BASE_URL}textbook-corpus.json`,
+      );
+      setCorpus(data);
     } catch (err) {
       setCorpusError(err instanceof Error ? err.message : '网络读取失败');
     } finally {
@@ -316,9 +427,11 @@ export default function App() {
     setPptLoading(true);
     setPptError(null);
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}ppt-corpus.json`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setPptCorpus((await res.json()) as PptCorpusRecord[]);
+      const data = await fetchJsonCached<PptCorpusRecord[]>(
+        'ppt-corpus',
+        `${import.meta.env.BASE_URL}ppt-corpus.json`,
+      );
+      setPptCorpus(data);
     } catch (err) {
       setPptError(err instanceof Error ? err.message : '网络读取失败');
     } finally {
@@ -330,9 +443,11 @@ export default function App() {
     setNotesLoading(true);
     setNotesError(null);
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}notes-corpus.json`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setNotesCorpus((await res.json()) as NotesCorpusRecord[]);
+      const data = await fetchJsonCached<NotesCorpusRecord[]>(
+        'notes-corpus',
+        `${import.meta.env.BASE_URL}notes-corpus.json`,
+      );
+      setNotesCorpus(data);
     } catch (err) {
       setNotesError(err instanceof Error ? err.message : '网络读取失败');
     } finally {
@@ -344,9 +459,11 @@ export default function App() {
     setManifestLoading(true);
     setManifestError(null);
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}materials-manifest.json`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setManifest((await res.json()) as MaterialsManifest);
+      const data = await fetchJsonCached<MaterialsManifest>(
+        'materials-manifest',
+        `${import.meta.env.BASE_URL}materials-manifest.json`,
+      );
+      setManifest(data);
     } catch (err) {
       setManifestError(err instanceof Error ? err.message : '网络读取失败');
     } finally {
@@ -358,9 +475,11 @@ export default function App() {
     setMockLoading(true);
     setMockError(null);
     try {
-      const res = await fetch(`${import.meta.env.BASE_URL}mock-exams.json`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setMockDataset((await res.json()) as MockExamDataset);
+      const data = await fetchJsonCached<MockExamDataset>(
+        'mock-exams',
+        `${import.meta.env.BASE_URL}mock-exams.json`,
+      );
+      setMockDataset(data);
     } catch (err) {
       setMockError(err instanceof Error ? err.message : '网络读取失败');
     } finally {
@@ -413,7 +532,7 @@ export default function App() {
     }
   }, [activeView, mockDataset, mockLoading, mockError, fetchMockExams]);
 
-  // Handlers
+  // Handlers for annotations & problems
   const handleToggleChecked = useCallback((key: string) => {
     setUserState((prev) => ({
       ...prev,
@@ -491,6 +610,7 @@ export default function App() {
     });
   }, []);
 
+  // Handlers for Mock Exam Bank + automatic SRS 1/3/7 day scheduling
   const handleToggleMockDone = useCallback((dedupeKey: string) => {
     setMockPractice((prev) => ({
       ...prev,
@@ -514,6 +634,7 @@ export default function App() {
       answerKeys: string[] | undefined,
       round: number,
     ) => {
+      let srsGrade: boolean | undefined;
       setMockPractice((prev) => {
         const cur = prev.selectedOptions[dedupeKey] ?? [];
         const next = isMulti
@@ -527,6 +648,7 @@ export default function App() {
             answerKeys && answerKeys.length > 0
               ? [...next].sort().join('') === [...answerKeys].sort().join('')
               : undefined;
+          srsGrade = ok;
           const rec: MockAttemptRecord = {
             ts: Date.now(),
             mode: 'instant',
@@ -553,18 +675,23 @@ export default function App() {
           submittedKeys: { ...prev.submittedKeys, [dedupeKey]: false },
         };
       });
+      if (srsGrade !== undefined) {
+        setSrsState((prev) => applySrsOutcome(prev, dedupeKey, srsGrade!));
+      }
     },
     [],
   );
 
   const handleSubmitMultiOption = useCallback(
     (dedupeKey: string, answerKeys: string[] | undefined, round: number) => {
+      let srsGrade: boolean | undefined;
       setMockPractice((prev) => {
         const sel = prev.selectedOptions[dedupeKey] ?? [];
         const ok =
           answerKeys && answerKeys.length > 0 && sel.length > 0
             ? [...sel].sort().join('') === [...answerKeys].sort().join('')
             : undefined;
+        srsGrade = ok;
         const rec: MockAttemptRecord = {
           ts: Date.now(),
           mode: 'instant',
@@ -583,6 +710,9 @@ export default function App() {
           },
         };
       });
+      if (srsGrade !== undefined) {
+        setSrsState((prev) => applySrsOutcome(prev, dedupeKey, srsGrade!));
+      }
     },
     [],
   );
@@ -614,6 +744,11 @@ export default function App() {
           },
         };
       });
+      if (rating === 'missed') {
+        setSrsState((prev) => applySrsOutcome(prev, dedupeKey, false));
+      } else if (rating === 'mastered') {
+        setSrsState((prev) => applySrsOutcome(prev, dedupeKey, true));
+      }
     },
     [],
   );
@@ -650,6 +785,7 @@ export default function App() {
       let subjectiveTotal = 0;
       const wrongQuestionIds: string[] = [];
       const answersSnapshot: Record<string, string[]> = {};
+      const srsBatch: Array<{ key: string; ok: boolean }> = [];
 
       for (const q of questions) {
         const sel = mockPractice.selectedOptions[q.dedupeKey] ?? [];
@@ -662,6 +798,7 @@ export default function App() {
             answeredCount += 1;
             answersSnapshot[q.id] = sel;
             const ok = [...sel].sort().join('') === [...(q.answerKeys ?? [])].sort().join('');
+            srsBatch.push({ key: q.dedupeKey, ok });
             if (ok) objectiveCorrect += 1;
             else wrongQuestionIds.push(q.id);
           } else {
@@ -731,6 +868,16 @@ export default function App() {
         };
       });
 
+      if (srsBatch.length > 0) {
+        setSrsState((prev) => {
+          let next = prev;
+          for (const item of srsBatch) {
+            next = applySrsOutcome(next, item.key, item.ok, now);
+          }
+          return next;
+        });
+      }
+
       return submission;
     },
     [mockPractice],
@@ -764,6 +911,17 @@ export default function App() {
     }));
   }, []);
 
+  const handleExportProgressQuick = useCallback(() => {
+    const blob = new Blob([JSON.stringify(mockPractice, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ds-exam-studio-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [mockPractice]);
+
+  // Cross-view jumps
   const handleOpenContext = useCallback((corpusId: string, highlight?: string) => {
     setDrawerTarget({ kind: 'textbook', corpusId, highlight });
   }, []);
@@ -782,10 +940,26 @@ export default function App() {
     [],
   );
 
+  const handleJumpToCard = useCallback((cardId: string) => {
+    setSelectedChapter('all');
+    setSelectedCardId(cardId);
+    setActiveView('knowledge');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const handleJumpToProblem = useCallback((problemId: string) => {
     setSelectedChapter('all');
     setSelectedProblemId(problemId);
     setActiveView('problems');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToReaderQuery = useCallback((q: string) => {
+    setReaderSeedQuery(q);
+    setReaderSeedSubTab('search');
+    setReaderSeedDoc('all');
+    setActiveView('reader');
+    setReaderFocusNonce((n) => n + 1);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
@@ -815,15 +989,29 @@ export default function App() {
 
   const handleJumpToChapterQuiz = useCallback((chapterId: string) => {
     setMockSeedPaperId(undefined);
+    setMockSeedQuestionIdx(undefined);
+    setMockSeedTab(undefined);
     setMockSeedChapter(chapterId);
     setMockJumpNonce((n) => n + 1);
     setActiveView('mockbank');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const handleJumpToPaper = useCallback((paperId: number) => {
+  const handleJumpToPaper = useCallback((paperId: number, questionIdx?: number) => {
     setMockSeedChapter(undefined);
+    setMockSeedTab('paper');
     setMockSeedPaperId(paperId);
+    setMockSeedQuestionIdx(questionIdx);
+    setMockJumpNonce((n) => n + 1);
+    setActiveView('mockbank');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToSrsReview = useCallback(() => {
+    setMockSeedChapter(undefined);
+    setMockSeedPaperId(undefined);
+    setMockSeedQuestionIdx(undefined);
+    setMockSeedTab('srs');
     setMockJumpNonce((n) => n + 1);
     setActiveView('mockbank');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -834,19 +1022,31 @@ export default function App() {
     [userState.solvedProblems],
   );
 
+  const dueSrsCount = useMemo(() => {
+    const now = Date.now();
+    return Object.values(srsState).filter((item) => isSrsDue(item, now)).length;
+  }, [srsState]);
+
   const latestRoundAcc =
     mockPractice.paperSubmissions.length > 0
       ? `${mockPractice.paperSubmissions[0].accuracyPct}%`
       : '待刷';
 
   const isMac =
-    typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+    typeof navigator !== 'undefined' &&
+    /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
 
   return (
-    <div className="app-shell">
+    <div className={mobileQuizFocus ? 'app-shell app-shell--quiz-focus' : 'app-shell'}>
       <a className="skip-link" href="#main-workspace">
         跳至数据结构复习工作区
       </a>
+
+      <WeChatNoticeBanner
+        visible={inWeChat && !wechatDismissed}
+        onDismiss={() => setWechatDismissed(true)}
+        onExportBackup={handleExportProgressQuick}
+      />
 
       <header className={scrolled ? 'topbar topbar--scrolled' : 'topbar'}>
         <div className="topbar__inner">
@@ -859,15 +1059,14 @@ export default function App() {
             }}
           >
             <span className="brand__mark" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="3" width="7" height="7" rx="2" fill="currentColor" />
-                <rect x="14" y="3" width="7" height="7" rx="2" fill="currentColor" opacity="0.45" />
-                <rect x="3" y="14" width="7" height="7" rx="2" fill="currentColor" opacity="0.45" />
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="3" width="7" height="7" fill="currentColor" />
+                <rect x="14" y="3" width="7" height="7" stroke="currentColor" strokeWidth="2" />
+                <rect x="3" y="14" width="7" height="7" stroke="currentColor" strokeWidth="2" />
                 <path
-                  d="M10 6.5h4M6.5 10v4M17.5 10v4.5a3 3 0 0 1-3 3H10"
+                  d="M10 6.5h4M6.5 10v4M17.5 10v7.5H10"
                   stroke="currentColor"
                   strokeWidth="2"
-                  strokeLinecap="round"
                 />
               </svg>
             </span>
@@ -890,7 +1089,7 @@ export default function App() {
                   title={item.title}
                   onClick={() => setActiveView(item.id)}
                 >
-                  <Icon size={17} aria-hidden="true" />
+                  <Icon size={16} aria-hidden="true" />
                   <span className="primary-tab__full">{item.label}</span>
                   <span className="primary-tab__short">{item.shortLabel}</span>
                 </button>
@@ -902,14 +1101,25 @@ export default function App() {
             <button
               type="button"
               className="topbar-search-btn"
-              onClick={handleOpenQuickSearch}
-              aria-label="打开全文检索（快捷键 Ctrl+K）"
-              title="打开全文检索（Ctrl/⌘ K）"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="打开全局快搜与直达（快捷键 Ctrl+K）"
+              title="打开全局快搜与直达（Ctrl/⌘ K）"
             >
               <Search size={15} aria-hidden="true" />
               <span className="topbar-search-btn__label">搜索</span>
               <kbd className="kbd-hint">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
             </button>
+
+            {dueSrsCount > 0 && (
+              <button
+                type="button"
+                className="srs-due-pill num"
+                onClick={handleJumpToSrsReview}
+                title="点击前往今日待复习错题"
+              >
+                今日待复习 {dueSrsCount} 题
+              </button>
+            )}
 
             <button
               type="button"
@@ -932,21 +1142,32 @@ export default function App() {
 
             <button
               type="button"
+              className="icon-btn topbar-help-btn"
+              onClick={() => setShortcutsOpen(true)}
+              aria-label="键盘快捷键速查（按 ?）"
+              title="键盘快捷键速查（?）"
+            >
+              <Keyboard size={16} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
               className="icon-btn"
               onClick={handleToggleTheme}
               aria-label={theme === 'dark' ? '切换至浅色模式' : '切换至深色模式'}
               title={theme === 'dark' ? '切换至浅色模式' : '切换至深色模式'}
             >
-              {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+              {theme === 'dark' ? (
+                <Sun size={17} aria-hidden="true" />
+              ) : (
+                <Moon size={17} aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
       </header>
 
-      <main
-        id="main-workspace"
-        className="workspace"
-      >
+      <main id="main-workspace" className="workspace">
         <div
           id={`panel-${activeView}`}
           role="tabpanel"
@@ -962,12 +1183,19 @@ export default function App() {
                 </p>
               </div>
               <div className="page-header__meta">
+                {resumeState.knowledgeCardId && resumeState.knowledgeCardId !== selectedCardId && (
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => handleJumpToCard(resumeState.knowledgeCardId!)}
+                  >
+                    继续上次卡片
+                  </button>
+                )}
                 <span className="badge badge--accent num">
                   {studyData.meta.verifiedQuotesCount} 处教材定位
                 </span>
-                <UsageTipPopover
-                  summary="左侧按章切换考点卡；上方为 PPT 提炼要点与避坑提醒，下方左栏为教材逐字原文（可复制段首或打开上下文），右栏可勾选掌握并自动保存个人笔记。"
-                />
+                <UsageTipPopover summary="左侧按章切换考点卡；上方为 PPT 提炼要点与避坑提醒，下方左栏为教材逐字原文（可复制段首或打开上下文），右栏可勾选掌握并自动保存个人笔记。" />
               </div>
             </header>
           )}
@@ -981,12 +1209,19 @@ export default function App() {
                 </p>
               </div>
               <div className="page-header__meta">
+                {resumeState.problemId && resumeState.problemId !== selectedProblemId && (
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--sm"
+                    onClick={() => handleJumpToProblem(resumeState.problemId!)}
+                  >
+                    继续上次真题
+                  </button>
+                )}
                 <span className="badge badge--accent num">
                   已掌握 {solvedCount} / {studyData.problems.length}
                 </span>
-                <UsageTipPopover
-                  summary="白色强边框卡片为试卷原题；下方提供 PPT/教材直达定位、审题触发信号、逐项排除、分步演练播放器及翠绿标准答案卡。右上角可随时切换三种学习模式。"
-                />
+                <UsageTipPopover summary="白底强边框卡片为试卷原题；下方提供 PPT/教材直达定位、审题触发信号、逐项排除、分步演练播放器及翠绿标准答案卡。右上角可切换三种学习模式。" />
               </div>
             </header>
           )}
@@ -996,7 +1231,7 @@ export default function App() {
               <div className="page-header__main">
                 <h1>全文检索</h1>
                 <p className="page-header__sub">
-                  跨 9 册教材 Word、980 页原版 PPT 与 375 页真题 / 作业 / MOOC 讲义秒级定位。
+                  跨 9 册教材 Word、980 页原版 PPT 与 375 页真题 / 作业 / MOOC 讲义智能检索。
                 </p>
               </div>
               <div className="page-header__meta">
@@ -1009,132 +1244,148 @@ export default function App() {
                   检索单元
                 </span>
                 <UsageTipPopover
-                  summary="任意界面按 Ctrl/⌘ K 即可呼出本页；输入术语或点击高频词，可在教材段落、原版幻灯片与高清 PDF 之间一键切换定位。"
+                  summary="支持同义词与缩写（快排→快速排序、BST→二叉排序树、MST→最小生成树）、拼音首字母（hfm / gjlj）与拼写容错；任意界面按 Ctrl/⌘ K 可全局直达。"
                   showRoleLegend={false}
                 />
               </div>
             </header>
           )}
 
-          {activeView === 'framework' && (
-            <KnowledgeFramework
-              chapters={studyData.chapters}
-              cards={studyData.knowledgeCards}
-              problems={studyData.problems}
-              manifest={manifest}
-              manifestLoading={manifestLoading}
-              manifestError={manifestError}
-              onRetryManifest={fetchManifest}
-              onSwitchView={setActiveView}
-              onJumpToChapterCards={handleJumpToChapterCards}
-              onJumpToChapterProblems={handleJumpToChapterProblems}
-              onJumpToChapterQuiz={handleJumpToChapterQuiz}
-              onJumpToPaper={handleJumpToPaper}
-              onJumpToReaderDoc={handleJumpToReaderDoc}
-              onOpenPptRef={handleOpenPptRef}
-              onOpenPdf={handleOpenPdf}
-            />
-          )}
+          <Suspense fallback={<SkeletonCards count={4} label="正在加载视图模块…" />}>
+            {activeView === 'framework' && (
+              <KnowledgeFramework
+                chapters={studyData.chapters}
+                cards={studyData.knowledgeCards}
+                problems={studyData.problems}
+                userState={userState}
+                mockPractice={mockPractice}
+                resumeState={resumeState}
+                dueSrsCount={dueSrsCount}
+                inWeChat={inWeChat}
+                manifest={manifest}
+                manifestLoading={manifestLoading}
+                manifestError={manifestError}
+                onRetryManifest={fetchManifest}
+                onSwitchView={setActiveView}
+                onJumpToCard={handleJumpToCard}
+                onJumpToProblem={handleJumpToProblem}
+                onJumpToChapterCards={handleJumpToChapterCards}
+                onJumpToChapterProblems={handleJumpToChapterProblems}
+                onJumpToChapterQuiz={handleJumpToChapterQuiz}
+                onJumpToPaper={handleJumpToPaper}
+                onJumpToSrsReview={handleJumpToSrsReview}
+                onJumpToReaderDoc={handleJumpToReaderDoc}
+                onOpenPptRef={handleOpenPptRef}
+                onOpenPdf={handleOpenPdf}
+              />
+            )}
 
-          {activeView === 'knowledge' && (
-            <KnowledgeStudio
-              chapters={studyData.chapters}
-              cards={studyData.knowledgeCards}
-              problems={studyData.problems}
-              selectedChapter={selectedChapter}
-              selectedCardId={selectedCardId}
-              userState={userState}
-              onSelectChapter={setSelectedChapter}
-              onSelectCard={setSelectedCardId}
-              onToggleChecked={handleToggleChecked}
-              onUpdateCustomNote={handleUpdateCustomNote}
-              onOpenContext={handleOpenContext}
-              onOpenPptRef={handleOpenPptRef}
-              onJumpToProblem={handleJumpToProblem}
-            />
-          )}
+            {activeView === 'knowledge' && (
+              <KnowledgeStudio
+                chapters={studyData.chapters}
+                cards={studyData.knowledgeCards}
+                problems={studyData.problems}
+                selectedChapter={selectedChapter}
+                selectedCardId={selectedCardId}
+                userState={userState}
+                onSelectChapter={setSelectedChapter}
+                onSelectCard={setSelectedCardId}
+                onToggleChecked={handleToggleChecked}
+                onUpdateCustomNote={handleUpdateCustomNote}
+                onOpenContext={handleOpenContext}
+                onOpenPptRef={handleOpenPptRef}
+                onJumpToProblem={handleJumpToProblem}
+              />
+            )}
 
-          {activeView === 'problems' && (
-            <ProblemWalkthrough
-              chapters={studyData.chapters}
-              problems={studyData.problems}
-              selectedChapter={selectedChapter}
-              selectedProblemId={selectedProblemId}
-              studyMode={studyMode}
-              userState={userState}
-              onSelectChapter={setSelectedChapter}
-              onSelectProblem={setSelectedProblemId}
-              onChangeStudyMode={setStudyMode}
-              onToggleChecked={handleToggleChecked}
-              onToggleSolved={handleToggleSolved}
-              onPracticeMcqPick={handlePracticeMcqPick}
-              onPracticeDraftChange={handlePracticeDraftChange}
-              onPracticeRate={handlePracticeRate}
-              onPracticeReset={handlePracticeReset}
-              onOpenContext={handleOpenContext}
-              onOpenPptRef={handleOpenPptRef}
-            />
-          )}
+            {activeView === 'problems' && (
+              <ProblemWalkthrough
+                chapters={studyData.chapters}
+                problems={studyData.problems}
+                selectedChapter={selectedChapter}
+                selectedProblemId={selectedProblemId}
+                studyMode={studyMode}
+                userState={userState}
+                onSelectChapter={setSelectedChapter}
+                onSelectProblem={setSelectedProblemId}
+                onChangeStudyMode={setStudyMode}
+                onToggleChecked={handleToggleChecked}
+                onToggleSolved={handleToggleSolved}
+                onPracticeMcqPick={handlePracticeMcqPick}
+                onPracticeDraftChange={handlePracticeDraftChange}
+                onPracticeRate={handlePracticeRate}
+                onPracticeReset={handlePracticeReset}
+                onOpenContext={handleOpenContext}
+                onOpenPptRef={handleOpenPptRef}
+              />
+            )}
 
-          {activeView === 'mockbank' && (
-            <MockExamBank
-              dataset={mockDataset}
-              loading={mockLoading}
-              error={mockError}
-              onRetryLoad={fetchMockExams}
-              chapters={studyData.chapters}
-              initialChapterFilter={mockSeedChapter}
-              initialPaperId={mockSeedPaperId}
-              initialJumpNonce={mockJumpNonce}
-              practiceState={mockPractice}
-              onToggleDone={handleToggleMockDone}
-              onToggleBookmark={handleToggleMockBookmark}
-              onRecordOptionSelect={handleRecordOptionSelect}
-              onSubmitMultiOption={handleSubmitMultiOption}
-              onRecordSubjective={handleRecordSubjective}
-              onResetQuestionRound={handleResetQuestionRound}
-              onSubmitExamRound={handleSubmitExamRound}
-              onStartNewRound={handleStartNewRound}
-              onUpdateSelfNote={handleUpdateMockSelfNote}
-              onImportPracticeState={setMockPractice}
-              onOpenContext={handleOpenContext}
-              onOpenPptRef={handleOpenPptRef}
-              onOpenPdf={handleOpenPdf}
-              onJumpToDeepProblem={handleJumpToProblem}
-            />
-          )}
+            {activeView === 'mockbank' && (
+              <MockExamBank
+                dataset={mockDataset}
+                loading={mockLoading}
+                error={mockError}
+                onRetryLoad={fetchMockExams}
+                chapters={studyData.chapters}
+                initialChapterFilter={mockSeedChapter}
+                initialPaperId={mockSeedPaperId}
+                initialQuestionIdx={mockSeedQuestionIdx}
+                initialTab={mockSeedTab}
+                initialJumpNonce={mockJumpNonce}
+                practiceState={mockPractice}
+                srsState={srsState}
+                resumeState={resumeState}
+                onTrackQuizProgress={handleTrackQuizProgress}
+                onQuizFocusChange={setMobileQuizFocus}
+                onToggleDone={handleToggleMockDone}
+                onToggleBookmark={handleToggleMockBookmark}
+                onRecordOptionSelect={handleRecordOptionSelect}
+                onSubmitMultiOption={handleSubmitMultiOption}
+                onRecordSubjective={handleRecordSubjective}
+                onResetQuestionRound={handleResetQuestionRound}
+                onSubmitExamRound={handleSubmitExamRound}
+                onStartNewRound={handleStartNewRound}
+                onUpdateSelfNote={handleUpdateMockSelfNote}
+                onImportPracticeState={setMockPractice}
+                onOpenContext={handleOpenContext}
+                onOpenPptRef={handleOpenPptRef}
+                onOpenPdf={handleOpenPdf}
+                onJumpToDeepProblem={handleJumpToProblem}
+              />
+            )}
 
-          {activeView === 'reader' && (
-            <TextbookReader
-              corpus={corpus}
-              loading={corpusLoading}
-              error={corpusError}
-              pptCorpus={pptCorpus}
-              pptLoading={pptLoading}
-              pptError={pptError}
-              notesCorpus={notesCorpus}
-              notesLoading={notesLoading}
-              notesError={notesError}
-              cards={studyData.knowledgeCards}
-              problems={studyData.problems}
-              userState={userState}
-              initialQuery={readerSeedQuery}
-              initialSubTab={readerSeedSubTab}
-              initialDocFilter={readerSeedDoc}
-              focusSearchNonce={readerFocusNonce}
-              onRetryLoad={fetchCorpus}
-              onRetryPptLoad={fetchPptCorpus}
-              onRetryNotesLoad={fetchNotesCorpus}
-              onToggleChecked={handleToggleChecked}
-              onOpenContext={handleOpenContext}
-              onOpenPptRef={handleOpenPptRef}
-              onOpenPdf={handleOpenPdf}
-            />
-          )}
+            {activeView === 'reader' && (
+              <TextbookReader
+                corpus={corpus}
+                loading={corpusLoading}
+                error={corpusError}
+                pptCorpus={pptCorpus}
+                pptLoading={pptLoading}
+                pptError={pptError}
+                notesCorpus={notesCorpus}
+                notesLoading={notesLoading}
+                notesError={notesError}
+                cards={studyData.knowledgeCards}
+                problems={studyData.problems}
+                userState={userState}
+                initialQuery={readerSeedQuery}
+                initialSubTab={readerSeedSubTab}
+                initialDocFilter={readerSeedDoc}
+                focusSearchNonce={readerFocusNonce}
+                onRetryLoad={fetchCorpus}
+                onRetryPptLoad={fetchPptCorpus}
+                onRetryNotesLoad={fetchNotesCorpus}
+                onToggleChecked={handleToggleChecked}
+                onOpenContext={handleOpenContext}
+                onOpenPptRef={handleOpenPptRef}
+                onOpenPdf={handleOpenPdf}
+              />
+            )}
+          </Suspense>
         </div>
       </main>
 
-      {/* Mobile bottom tab bar (< 768px) */}
+      {/* Mobile bottom tab bar (< 768px; automatically hidden during phone quiz focus mode) */}
       <nav className="mobile-bottom-nav" role="tablist" aria-label="移动端主导航">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -1156,19 +1407,45 @@ export default function App() {
         })}
       </nav>
 
-      <ContextDrawer
-        target={drawerTarget}
-        corpus={corpus}
-        corpusLoading={corpusLoading}
-        corpusError={corpusError}
-        onRetryCorpus={fetchCorpus}
-        pptCorpus={pptCorpus}
-        pptLoading={pptLoading}
-        pptError={pptError}
-        onRetryPpt={fetchPptCorpus}
-        notesCorpus={notesCorpus}
-        onClose={() => setDrawerTarget(null)}
-      />
+      {drawerTarget && (
+        <Suspense fallback={null}>
+          <ContextDrawer
+            target={drawerTarget}
+            corpus={corpus}
+            corpusLoading={corpusLoading}
+            corpusError={corpusError}
+            onRetryCorpus={fetchCorpus}
+            pptCorpus={pptCorpus}
+            pptLoading={pptLoading}
+            pptError={pptError}
+            onRetryPpt={fetchPptCorpus}
+            notesCorpus={notesCorpus}
+            onClose={() => setDrawerTarget(null)}
+          />
+        </Suspense>
+      )}
+
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPaletteModal
+            open={paletteOpen}
+            cards={studyData.knowledgeCards}
+            problems={studyData.problems}
+            papers={mockDataset?.papers}
+            onClose={() => setPaletteOpen(false)}
+            onSelectCard={handleJumpToCard}
+            onSelectProblem={handleJumpToProblem}
+            onSelectPaper={(pid) => handleJumpToPaper(pid)}
+            onSearchReader={handleJumpToReaderQuery}
+          />
+        </Suspense>
+      )}
+
+      {shortcutsOpen && (
+        <Suspense fallback={null}>
+          <ShortcutsHelpModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

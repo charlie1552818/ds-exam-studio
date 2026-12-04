@@ -23,6 +23,7 @@ import { HighlightedText } from './VerbatimLocatorBar';
 import { RichInline } from './RichExamContent';
 import { PPT_PDF_MAP } from './ContextDrawer';
 import { EmptyState, ScrollStrip, SkeletonCards } from './UiPrimitives';
+import { expandSearchQuery, matchesSmartText, pickHighlightTerm } from '../utils/smartSearch';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 
@@ -141,53 +142,37 @@ export function TextbookReader({
     return Array.from(seen);
   }, [pptCorpus]);
 
+  const expandedQuery = useMemo(() => expandSearchQuery(query), [query]);
+
   const tbResultsAll = useMemo(() => {
     if (!corpus) return [];
-    const q = query.trim().toLowerCase();
     return corpus.filter((r) => {
       if (docFilter !== 'all' && r.docFile !== docFilter) return false;
-      if (!q) return true;
-      return (
-        r.text.toLowerCase().includes(q) ||
-        r.chapter.toLowerCase().includes(q) ||
-        r.section.toLowerCase().includes(q)
-      );
+      return matchesSmartText(`${r.text} ${r.chapter} ${r.section}`, expandedQuery);
     });
-  }, [corpus, docFilter, query]);
+  }, [corpus, docFilter, expandedQuery]);
   const tbResults = useMemo(() => tbResultsAll.slice(0, 80), [tbResultsAll]);
 
   const pptResultsAll = useMemo(() => {
     if (!pptCorpus) return [];
-    const q = query.trim().toLowerCase();
     return pptCorpus.filter((r) => {
       if (pptDocFilter !== 'all' && r.docFile !== pptDocFilter) return false;
-      if (!q) return true;
-      return (
-        r.text.toLowerCase().includes(q) ||
-        r.title.toLowerCase().includes(q) ||
-        r.chapter.toLowerCase().includes(q)
-      );
+      return matchesSmartText(`${r.text} ${r.title} ${r.chapter}`, expandedQuery);
     });
-  }, [pptCorpus, pptDocFilter, query]);
+  }, [pptCorpus, pptDocFilter, expandedQuery]);
   const pptResults = useMemo(() => pptResultsAll.slice(0, 80), [pptResultsAll]);
 
   const pdfResultsAll = useMemo(() => {
     if (!notesCorpus) return [];
-    const q = query.trim().toLowerCase();
     return notesCorpus.filter((r) => {
       if (pdfDocFilter === 'mooc_all') {
         if (!r.docKey.startsWith('mooc-')) return false;
       } else if (pdfDocFilter !== 'all' && r.docKey !== pdfDocFilter) {
         return false;
       }
-      if (!q) return true;
-      return (
-        r.text.toLowerCase().includes(q) ||
-        r.title.toLowerCase().includes(q) ||
-        r.chapter.toLowerCase().includes(q)
-      );
+      return matchesSmartText(`${r.text} ${r.title} ${r.chapter}`, expandedQuery);
     });
-  }, [notesCorpus, pdfDocFilter, query]);
+  }, [notesCorpus, pdfDocFilter, expandedQuery]);
   const pdfResults = useMemo(() => pdfResultsAll.slice(0, 80), [pdfResultsAll]);
 
   const allChecklist = useMemo(() => {
@@ -285,6 +270,17 @@ export function TextbookReader({
               <kbd className="kbd-hint">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
             )}
           </div>
+
+          {expandedQuery.expandedAliases.length > 0 && (
+            <div className="smart-alias-hint">
+              <span>智能联想同步匹配：</span>
+              {expandedQuery.expandedAliases.slice(0, 5).map((al) => (
+                <span key={al} className="badge badge--accent badge--xs">
+                  {al}
+                </span>
+              ))}
+            </div>
+          )}
 
           <ScrollStrip role="group" ariaLabel="高频快搜关键词" className="hot-kw-strip">
             <span className="hot-kw-strip__label">高频词：</span>
@@ -423,7 +419,8 @@ export function TextbookReader({
                       <p className="result-card__snippet">
                         <HighlightedText
                           text={r.text.slice(0, 380)}
-                          highlight={query.trim() || undefined}
+                          highlight={pickHighlightTerm(r.text, expandedQuery)}
+                          cleanBoxDrawing
                         />
                       </p>
                       <div className="result-card__actions">
@@ -533,7 +530,8 @@ export function TextbookReader({
                       <p className="result-card__snippet">
                         <HighlightedText
                           text={r.text.slice(0, 320)}
-                          highlight={query.trim() || undefined}
+                          highlight={pickHighlightTerm(r.text, expandedQuery)}
+                          cleanBoxDrawing
                         />
                       </p>
                       <div className="result-card__actions">
@@ -640,7 +638,8 @@ export function TextbookReader({
                       <p className="result-card__snippet">
                         <HighlightedText
                           text={r.text.slice(0, 320)}
-                          highlight={query.trim() || undefined}
+                          highlight={pickHighlightTerm(r.text, expandedQuery)}
+                          cleanBoxDrawing
                         />
                       </p>
                       <div className="result-card__actions">

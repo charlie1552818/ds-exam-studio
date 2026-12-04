@@ -22,7 +22,7 @@ import {
 import type { Chapter, Problem, UserAnnotationState } from '../types';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
-import { RichExamContent, RichInline } from './RichExamContent';
+import { RichExamContent, RichInline, stripMarkdownPlain } from './RichExamContent';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import { EmptyState, MobileSheet, ScrollStrip } from './UiPrimitives';
 
@@ -395,7 +395,7 @@ export function ProblemWalkthrough({
               ))}
           </select>
 
-          <div className="segmented" role="group" aria-label="真题复习模式">
+          <div className="segmented segmented--mode-row" role="group" aria-label="真题复习模式">
             <button
               type="button"
               className="segmented__btn"
@@ -770,7 +770,8 @@ export function ProblemWalkthrough({
                                     type="button"
                                     role="tab"
                                     aria-selected={stepPlayerFocused && activeStepIdx === idx}
-                                    aria-label={`跳至第 ${idx + 1} 步：${s.title}`}
+                                    aria-label={`跳至第 ${idx + 1} 步：${stripMarkdownPlain(s.title)}`}
+                                    title={`第 ${idx + 1} 步：${stripMarkdownPlain(s.title)}`}
                                     className={
                                       stepPlayerFocused
                                         ? idx === activeStepIdx

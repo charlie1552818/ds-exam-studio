@@ -6,6 +6,7 @@ import {
   BookOpen,
   ChevronDown,
   ClipboardCheck,
+  Clock,
   Download,
   ExternalLink,
   FileArchive,
@@ -14,7 +15,9 @@ import {
   Layers,
   Lock,
   Network,
+  Play,
   Presentation,
+  Printer,
   Search,
   X,
 } from 'lucide-react';
@@ -23,9 +26,12 @@ import type {
   ContextDrawerTarget,
   KnowledgeCard,
   MaterialsManifest,
+  MockPracticeState,
   Problem,
+  UserAnnotationState,
 } from '../types';
-import { RichInline } from './RichExamContent';
+import type { ResumeState } from '../utils/resumeStore';
+import { RichInline, stripMarkdownPlain } from './RichExamContent';
 import { InteractiveMindMapStage } from './InteractiveMindMapStage';
 import { EmptyState, ScrollStrip, SkeletonCards, UsageTipPopover } from './UiPrimitives';
 
@@ -310,15 +316,23 @@ interface KnowledgeFrameworkProps {
   chapters: Chapter[];
   cards: KnowledgeCard[];
   problems: Problem[];
+  userState: UserAnnotationState;
+  mockPractice: MockPracticeState;
+  resumeState: ResumeState;
+  dueSrsCount: number;
+  inWeChat: boolean;
   manifest: MaterialsManifest | null;
   manifestLoading: boolean;
   manifestError: string | null;
   onRetryManifest: () => void;
   onSwitchView: (view: 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader') => void;
+  onJumpToCard: (cardId: string) => void;
+  onJumpToProblem: (problemId: string) => void;
   onJumpToChapterCards: (chapterId: string) => void;
   onJumpToChapterProblems: (chapterId: string) => void;
   onJumpToChapterQuiz: (chapterId: string) => void;
-  onJumpToPaper: (paperId: number) => void;
+  onJumpToPaper: (paperId: number, questionIdx?: number) => void;
+  onJumpToSrsReview: () => void;
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
   onOpenPptRef: (docFile: string, slideNum: number) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
@@ -328,15 +342,23 @@ export function KnowledgeFramework({
   chapters,
   cards,
   problems,
+  userState,
+  mockPractice,
+  resumeState,
+  dueSrsCount,
+  inWeChat,
   manifest,
   manifestLoading,
   manifestError,
   onRetryManifest,
   onSwitchView,
+  onJumpToCard,
+  onJumpToProblem,
   onJumpToChapterCards,
   onJumpToChapterProblems,
   onJumpToChapterQuiz,
   onJumpToPaper,
+  onJumpToSrsReview,
   onJumpToReaderDoc,
   onOpenPptRef,
   onOpenPdf,
@@ -384,18 +406,104 @@ export function KnowledgeFramework({
     return map;
   }, [chapters, cards, problems]);
 
+  const chapterMasteryRows = useMemo(() => {
+    const subs = mockPractice.paperSubmissions;
+    const latestQuizAcc = subs.length > 0 ? subs[0].accuracyPct : null;
+    return chapters.map((ch) => {
+      const chCards = cards.filter((c) => c.chapterId === ch.id);
+      let anchorsTotal = 0;
+      let anchorsDone = 0;
+      for (const c of chCards) {
+        anchorsTotal += c.anchors.length;
+        anchorsDone += c.anchors.filter((_, idx) => Boolean(userState.checkedIds[`${c.id}-a-${idx}`])).length;
+      }
+      const cardPct = anchorsTotal > 0 ? Math.round((anchorsDone / anchorsTotal) * 100) : 0;
+
+      const chProbs = problems.filter((p) => p.chapterId === ch.id);
+      const probsDone = chProbs.filter((p) => Boolean(userState.solvedProblems[p.id])).length;
+      const probPct = chProbs.length > 0 ? Math.round((probsDone / chProbs.length) * 100) : null;
+
+      // Chapter quiz accuracy from paper submissions matching chapter keywords if available
+      const chTitleShort = ch.title.slice(0, 2);
+      const chSubs = subs.filter(
+        (s) =>
+          s.paperTitle?.includes(`第${ch.num}章`) ||
+          s.paperTitle?.includes(chTitleShort) ||
+          s.paperTitle?.toLowerCase().includes(ch.id),
+      );
+      const quizPct =
+        chSubs.length > 0
+          ? Math.round(chSubs.reduce((sum, s) => sum + s.accuracyPct, 0) / chSubs.length)
+          : null;
+
+      const parts = [cardPct];
+      if (probPct !== null) parts.push(probPct);
+      if (quizPct !== null) parts.push(quizPct);
+      const overallPct = Math.round(parts.reduce((a, b) => a + b, 0) / parts.length);
+
+      let weakestKind: 'cards' | 'problems' | 'quiz' = 'cards';
+      let weakestLabel = '补强考点卡';
+      if (probPct !== null && probPct <= cardPct) {
+        weakestKind = 'problems';
+        weakestLabel = '练本章真题';
+      } else if (quizPct !== null && quizPct < 80) {
+        weakestKind = 'quiz';
+        weakestLabel = '刷本章客观题';
+      } else if (cardPct === 100 && (probPct === null || probPct === 100)) {
+        weakestKind = 'quiz';
+        weakestLabel = '冲刺章节刷题';
+      }
+
+      return {
+        ch,
+        anchorsDone,
+        anchorsTotal,
+        cardPct,
+        probsDone,
+        probsTotal: chProbs.length,
+        probPct,
+        quizPct: quizPct ?? latestQuizAcc,
+        hasDirectQuiz: quizPct !== null,
+        overallPct,
+        weakestKind,
+        weakestLabel,
+      };
+    });
+  }, [chapters, cards, problems, userState, mockPractice.paperSubmissions]);
+
+  const hasResume = Boolean(
+    resumeState.knowledgeCardId || resumeState.problemId || resumeState.paperId || dueSrsCount > 0,
+  );
+
   return (
     <div className="framework-page">
+      {/* Print-only A4 Header for Open-Book A卷592 */}
+      <header className="print-only-header">
+        <h1>广工《算法与数据结构》开卷速查纸（A4 双栏打印版）</h1>
+        <p>覆盖第 1–9 章高频公式、真题避坑、数据结构选型与八大内部排序复杂度 · 数据结构工作台</p>
+      </header>
+
       {/* Hero Panel */}
-      <section className="hero-panel" aria-label="数据结构复习总览">
+      <section className="hero-panel no-print" aria-label="数据结构复习总览">
         <div className="hero-panel__top">
           <div className="hero-panel__copy">
             <div className="hero-panel__eyebrow">
               <span className="badge badge--accent">广工《算法与数据结构》期末备考工作台</span>
-              <UsageTipPopover
-                label="使用说明"
-                summary="本页集成 9 张无损矢量思维导图、8 章考点蓝图、核心速查表与 41 份原始资料；顶部导航可直达考点精读、真题精讲、849 题在线刷题与全文检索（Ctrl/⌘ K）。"
-              />
+              <div className="btn-group">
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--xs"
+                  onClick={() => window.print()}
+                  title="将 8 章高频公式、真题避坑与两张速查表排成 A4 双栏黑白打印版（适合 A卷592 开卷考场）"
+                >
+                  <Printer size={13} aria-hidden="true" />
+                  <span>打印 A4 速查纸</span>
+                </button>
+                <UsageTipPopover
+                  label="使用说明"
+                  summary="本页集成 9 张无损矢量思维导图、8 章考点蓝图、核心速查表与 41 份原始资料；顶部导航或 Ctrl/⌘ K 可直达考点精读、真题精讲、849 题在线刷题与全文检索，按 ? 查看快捷键。"
+                />
+              </div>
             </div>
             <h1 className="hero-panel__title">导图与资料总览</h1>
             <p className="hero-panel__lead">
@@ -465,29 +573,63 @@ export function KnowledgeFramework({
         </div>
       </section>
 
-      {/* 5 Module Entry Cards */}
-      <section className="module-grid" aria-label="五大核心模块入口">
-        <a
-          href="#mindmap-section"
-          className="module-card module-card--current"
-          onClick={(e) => {
-            e.preventDefault();
-            document.getElementById('mindmap-section')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-        >
-          <div className="module-card__top">
-            <span className="module-card__icon">
-              <Network size={18} aria-hidden="true" />
-            </span>
-            <span className="badge badge--accent num">9 图 · 41 份</span>
+      {/* Continue Learning (继续学习) Strip */}
+      {hasResume && (
+        <section className="resume-strip no-print" aria-label="继续上次学习">
+          <div className="resume-strip__head">
+            <Clock size={15} aria-hidden="true" />
+            <strong>继续学习</strong>
           </div>
-          <h2 className="module-card__title">导图与资料</h2>
-          <p className="module-card__desc">无损矢量导图缩放、分章蓝图与全套原件预览下载</p>
-          <span className="module-card__go">
-            直达导图 <ArrowRight size={14} aria-hidden="true" />
-          </span>
-        </a>
+          <div className="resume-strip__actions">
+            {dueSrsCount > 0 && (
+              <button type="button" className="btn btn--primary btn--sm" onClick={onJumpToSrsReview}>
+                <Play size={13} aria-hidden="true" />
+                <span>今日错题待复习（{dueSrsCount} 题）</span>
+              </button>
+            )}
+            {resumeState.paperId && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => onJumpToPaper(resumeState.paperId!, resumeState.questionIdx)}
+              >
+                <Layers size={13} aria-hidden="true" />
+                <span>
+                  续刷：{resumeState.paperTitle?.slice(0, 16) ?? `套卷 ${resumeState.paperId}`} 第{' '}
+                  {(resumeState.questionIdx ?? 0) + 1} 题
+                </span>
+              </button>
+            )}
+            {resumeState.problemId && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => onJumpToProblem(resumeState.problemId!)}
+              >
+                <ClipboardCheck size={13} aria-hidden="true" />
+                <span>
+                  续看真题：{stripMarkdownPlain(resumeState.problemTitle ?? '').slice(0, 16)}
+                </span>
+              </button>
+            )}
+            {resumeState.knowledgeCardId && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => onJumpToCard(resumeState.knowledgeCardId!)}
+              >
+                <BookOpen size={13} aria-hidden="true" />
+                <span>
+                  续读考点：{stripMarkdownPlain(resumeState.knowledgeCardTitle ?? '').slice(0, 16)}
+                </span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
 
+      {/* 4 Balanced Module Entry Cards (h3 titles, no redundant self-link card) */}
+      <section className="module-grid no-print" aria-label="四大工作区模块入口">
         <a
           href="?view=knowledge"
           className="module-card"
@@ -502,7 +644,7 @@ export function KnowledgeFramework({
             </span>
             <span className="badge num">24 卡 · 82 原文</span>
           </div>
-          <h2 className="module-card__title">考点精读</h2>
+          <h3 className="module-card__title">考点精读</h3>
           <p className="module-card__desc">PPT 考纲提炼与教材逐字原文双栏对照打卡</p>
           <span className="module-card__go">
             进入精读 <ArrowRight size={14} aria-hidden="true" />
@@ -523,7 +665,7 @@ export function KnowledgeFramework({
             </span>
             <span className="badge num">26 道 A 卷</span>
           </div>
-          <h2 className="module-card__title">真题精讲</h2>
+          <h3 className="module-card__title">真题精讲</h3>
           <p className="module-card__desc">分步解题演练、交互图解、逐项排除与满分答案</p>
           <span className="module-card__go">
             看真题精讲 <ArrowRight size={14} aria-hidden="true" />
@@ -544,8 +686,8 @@ export function KnowledgeFramework({
             </span>
             <span className="badge num">22 卷 · 849 题</span>
           </div>
-          <h2 className="module-card__title">在线刷题</h2>
-          <p className="module-card__desc">即时判分与整卷模考，自动记录错题与正确率曲线</p>
+          <h3 className="module-card__title">在线刷题</h3>
+          <p className="module-card__desc">即时判分、模考计时、错题间隔复习与走势图</p>
           <span className="module-card__go">
             开始刷题 <ArrowRight size={14} aria-hidden="true" />
           </span>
@@ -565,7 +707,7 @@ export function KnowledgeFramework({
             </span>
             <span className="badge num">18,179 单元</span>
           </div>
-          <h2 className="module-card__title">全文检索</h2>
+          <h3 className="module-card__title">全文检索</h3>
           <p className="module-card__desc">秒搜 9 册教材 Word、980 页 PPT 与 375 页 PDF</p>
           <span className="module-card__go">
             打开检索 <ArrowRight size={14} aria-hidden="true" />
@@ -574,7 +716,7 @@ export function KnowledgeFramework({
       </section>
 
       {/* Quick Start Shortcuts + Resource Links */}
-      <section className="quick-start-panel" aria-label="快速开始">
+      <section className="quick-start-panel no-print" aria-label="快速开始">
         <div className="quick-start-panel__head">
           <h2 className="section-label">快速开始</h2>
           <span className="section-hint">一键进入高频真题与官方标答测验</span>
@@ -675,7 +817,7 @@ export function KnowledgeFramework({
       </section>
 
       {/* Section 1: 9 R Vector SVG Mind Maps with Native ViewBox Zoom */}
-      <section id="mindmap-section" className="fw-section" aria-label="全书与分章矢量思维导图">
+      <section id="mindmap-section" className="fw-section no-print" aria-label="全书与分章矢量思维导图">
         <div className="fw-section__head">
           <div>
             <h2 className="fw-section__title">全书与分章矢量思维导图</h2>
@@ -742,8 +884,66 @@ export function KnowledgeFramework({
         </div>
       </section>
 
-      {/* Section 2: Chapter Blueprint Cards (2-column grid) */}
-      <section className="fw-section" aria-label="分章知识框架蓝图">
+      {/* Chapter Mastery Map (各章掌握热力图) */}
+      <section className="fw-section no-print" aria-label="各章掌握度分布">
+        <div className="fw-section__head">
+          <div>
+            <h2 className="fw-section__title">各章掌握热力图</h2>
+            <p className="fw-section__sub">
+              综合每章的考点打卡、真题掌握与刷题表现，一键直达当前最薄弱环节。
+            </p>
+          </div>
+        </div>
+
+        <div className="mastery-map">
+          {chapterMasteryRows.map((row) => {
+            const tone =
+              row.overallPct >= 80
+                ? 'mastery-row__pct--ok'
+                : row.overallPct >= 40
+                  ? 'mastery-row__pct--mid'
+                  : 'mastery-row__pct--low';
+            return (
+              <div key={row.ch.id} className="mastery-row">
+                <div className="mastery-row__name">
+                  <strong>
+                    {row.ch.num === 8 ? '第8–9章' : `第${row.ch.num}章`} {row.ch.title}
+                  </strong>
+                  <span className="mastery-row__stats num">
+                    考点 {row.anchorsDone}/{row.anchorsTotal}
+                    {row.probsTotal > 0 ? ` · 真题 ${row.probsDone}/${row.probsTotal}` : ''}
+                    {row.hasDirectQuiz && row.quizPct !== null ? ` · 刷题 ${row.quizPct}%` : ''}
+                  </span>
+                </div>
+                <div className="mastery-row__bar-wrap">
+                  <div className="mini-progress mini-progress--md">
+                    <span
+                      className={`mini-progress__fill ${tone}`}
+                      style={{ width: `${Math.max(4, row.overallPct)}%` }}
+                    />
+                  </div>
+                  <span className={`mastery-row__pct num ${tone}`}>{row.overallPct}%</span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--xs"
+                  onClick={() => {
+                    if (row.weakestKind === 'cards') onJumpToChapterCards(row.ch.id);
+                    else if (row.weakestKind === 'problems') onJumpToChapterProblems(row.ch.id);
+                    else onJumpToChapterQuiz(row.ch.id);
+                  }}
+                >
+                  <span>{row.weakestLabel}</span>
+                  <ArrowRight size={12} aria-hidden="true" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Section 2: Chapter Blueprint Cards (2-column grid, printable A4) */}
+      <section className="fw-section print-section" aria-label="分章知识框架蓝图">
         <div className="fw-section__head">
           <div>
             <h2 className="fw-section__title">分章考点蓝图与高频公式</h2>
@@ -847,13 +1047,21 @@ export function KnowledgeFramework({
         </div>
       </section>
 
-      {/* Section 3: Reference Cheat-Sheet Tables */}
-      <section className="fw-section" aria-label="核心结构与排序复杂度速查表">
+      {/* Section 3: Reference Cheat-Sheet Tables (printable A4) */}
+      <section className="fw-section print-section" aria-label="核心结构与排序复杂度速查表">
         <div className="fw-section__head">
           <div>
             <h2 className="fw-section__title">数据结构选型与排序速查表</h2>
             <p className="fw-section__sub">考前 3 分钟速览：存储特性对比与八大内部排序复杂度。</p>
           </div>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm no-print"
+            onClick={() => window.print()}
+          >
+            <Printer size={14} aria-hidden="true" />
+            <span>打印 A4 速查纸</span>
+          </button>
         </div>
 
         <div className="table-card">
@@ -948,7 +1156,7 @@ export function KnowledgeFramework({
       </section>
 
       {/* Section 4: Full Course Materials Center */}
-      <section className="fw-section" aria-label="全套课程资料档案库">
+      <section className="fw-section no-print" aria-label="全套课程资料档案库">
         <div className="fw-section__head">
           <div>
             <h2 className="fw-section__title">资料中心</h2>
@@ -1169,6 +1377,9 @@ export function KnowledgeFramework({
                           <Download size={14} aria-hidden="true" />
                           <span>下载原件</span>
                         </a>
+                        {inWeChat && (
+                          <span className="wechat-dl-tip">微信内无法下载，请点右上角 ··· 在浏览器打开</span>
+                        )}
 
                         {(isPdf || isImg) && (
                           <a

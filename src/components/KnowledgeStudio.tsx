@@ -258,10 +258,6 @@ export function KnowledgeStudio({
             </button>
           ))}
         </ScrollStrip>
-
-        {activeChapterObj?.recommendedExercises && (
-          <span className="badge toolbar-row__hint">{activeChapterObj.recommendedExercises}</span>
-        )}
       </div>
 
       <div className="two-pane">
@@ -311,6 +307,9 @@ export function KnowledgeStudio({
                 <h2 className="detail-card-head__title">
                   <RichInline text={activeCard.title} />
                 </h2>
+                {activeChapterObj?.recommendedExercises && (
+                  <p className="detail-card-head__ref">{activeChapterObj.recommendedExercises}</p>
+                )}
               </header>
 
               {/* Section 1: Tutor / Syllabus Key Points */}

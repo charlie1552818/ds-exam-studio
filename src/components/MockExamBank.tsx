@@ -10,6 +10,7 @@ import {
   Check,
   CheckCircle2,
   ClipboardCheck,
+  Clock,
   Download,
   Eye,
   FileText,
@@ -17,6 +18,7 @@ import {
   History,
   Layers,
   List,
+  Pause,
   Play,
   Presentation,
   RotateCcw,
@@ -24,6 +26,7 @@ import {
   Send,
   Shuffle,
   Star,
+  Timer,
   TrendingUp,
   Upload,
   X,
@@ -39,6 +42,10 @@ import type {
   MockQuestion,
   MockQuestionType,
 } from '../types';
+import type { SrsStateMap } from '../utils/srsStore';
+import { formatSrsStatus, isSrsDue } from '../utils/srsStore';
+import type { ResumeState } from '../utils/resumeStore';
+import { expandSearchQuery, matchesSmartText } from '../utils/smartSearch';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import {
@@ -53,9 +60,16 @@ import {
 } from './UiPrimitives';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
-type BankTab = 'paper' | 'custom' | 'wrong' | 'bookmark' | 'browse';
+type BankTab = 'paper' | 'custom' | 'srs' | 'wrong' | 'bookmark' | 'browse';
 type QuizRuleMode = 'instant' | 'exam';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
+
+function formatCountdown(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
 
 const RATING_LABELS: Record<SelfRating, string> = {
   mastered: '已掌握',
@@ -273,8 +287,14 @@ interface MockExamBankProps {
   chapters: Chapter[];
   initialChapterFilter?: string;
   initialPaperId?: number;
+  initialQuestionIdx?: number;
+  initialTab?: BankTab;
   initialJumpNonce?: number;
   practiceState: MockPracticeState;
+  srsState: SrsStateMap;
+  resumeState: ResumeState;
+  onTrackQuizProgress: (paperId: number, paperTitle: string, questionIdx: number) => void;
+  onQuizFocusChange: (focused: boolean) => void;
   onToggleDone: (dedupeKey: string) => void;
   onToggleBookmark: (dedupeKey: string) => void;
   onRecordOptionSelect: (
@@ -320,8 +340,14 @@ export function MockExamBank({
   chapters,
   initialChapterFilter,
   initialPaperId,
+  initialQuestionIdx,
+  initialTab,
   initialJumpNonce,
   practiceState,
+  srsState,
+  resumeState,
+  onTrackQuizProgress,
+  onQuizFocusChange,
   onToggleBookmark,
   onRecordOptionSelect,
   onSubmitMultiOption,
@@ -336,17 +362,26 @@ export function MockExamBank({
   onOpenPdf,
   onJumpToDeepProblem,
 }: MockExamBankProps) {
-  const [bankTab, setBankTab] = useState<BankTab>('paper');
-  const [selectedPaperId, setSelectedPaperId] = useState<number>(1);
+  const [bankTab, setBankTab] = useState<BankTab>(initialTab ?? 'paper');
+  const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? 1);
   const [quizRuleMode, setQuizRuleMode] = useState<QuizRuleMode>('instant');
   const [onlyObjective, setOnlyObjective] = useState<boolean>(false);
-  const [curIndex, setCurIndex] = useState<number>(0);
+  const [curIndex, setCurIndex] = useState<number>(initialQuestionIdx ?? 0);
   const [showAnswerMap, setShowAnswerMap] = useState<Record<string, boolean>>({});
-  const [showDashboard, setShowDashboard] = useState<boolean>(true);
+  const [showDashboard, setShowDashboard] = useState<boolean>(
+    () => practiceState.paperSubmissions.length > 0,
+  );
   const [lastSubmission, setLastSubmission] = useState<MockPaperSubmission | null>(null);
+  const [lastSubmissionElapsedSec, setLastSubmissionElapsedSec] = useState<number | null>(null);
   const [expandedSubId, setExpandedSubId] = useState<string | null>(null);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  // Exam mode countdown timer (default 120 min)
+  const [timerDurationMin, setTimerDurationMin] = useState<number>(120);
+  const [timerRemainingSec, setTimerRemainingSec] = useState<number>(120 * 60);
+  const [timerRunning, setTimerRunning] = useState<boolean>(false);
+  const autoSubmitRef = useRef<() => void>(() => undefined);
 
   // Custom quiz generator state
   const [customChapters, setCustomChapters] = useState<string[]>([
@@ -380,13 +415,19 @@ export function MockExamBank({
     window.setTimeout(() => setToastMsg(null), 2200);
   };
 
-  // React to deep jumps from KnowledgeFramework
+  // React to deep jumps from KnowledgeFramework / Topbar SRS badge / Resume
   useEffect(() => {
     if (!initialJumpNonce) return;
+    if (initialTab === 'srs') {
+      setBankTab('srs');
+      setCurIndex(0);
+      setLastSubmission(null);
+      return;
+    }
     if (initialPaperId !== undefined) {
       setSelectedPaperId(initialPaperId);
       setBankTab('paper');
-      setCurIndex(0);
+      setCurIndex(initialQuestionIdx ?? 0);
       setLastSubmission(null);
     } else if (initialChapterFilter && initialChapterFilter !== 'all') {
       setCustomChapters([initialChapterFilter]);
@@ -406,7 +447,7 @@ export function MockExamBank({
         setLastSubmission(null);
       }
     }
-  }, [initialJumpNonce, initialPaperId, initialChapterFilter, dataset, chapters]);
+  }, [initialJumpNonce, initialTab, initialPaperId, initialQuestionIdx, initialChapterFilter, dataset, chapters]);
 
   const qById = useMemo(() => {
     const m = new Map<string, MockQuestion>();
@@ -418,6 +459,20 @@ export function MockExamBank({
     if (!dataset) return [];
     return dataset.questions.filter((q) => isCurrentlyWrong(q, practiceState));
   }, [dataset, practiceState]);
+
+  const srsDueQuestions = useMemo(() => {
+    if (!dataset) return [];
+    const now = Date.now();
+    return dataset.questions.filter((q) => isSrsDue(srsState[q.dedupeKey], now));
+  }, [dataset, srsState]);
+
+  const srsScheduledCount = useMemo(() => {
+    if (!dataset) return 0;
+    return dataset.questions.filter((q) => {
+      const it = srsState[q.dedupeKey];
+      return it && it.stage !== 3;
+    }).length;
+  }, [dataset, srsState]);
 
   const bookmarkedQuestions = useMemo(() => {
     if (!dataset) return [];
@@ -448,6 +503,13 @@ export function MockExamBank({
         .filter((x): x is MockQuestion => Boolean(x));
       return { deckId: customSessionId, title: customSessionTitle, questions: qs };
     }
+    if (bankTab === 'srs') {
+      return {
+        deckId: -902,
+        title: `今日错题间隔复习（${srsDueQuestions.length} 题到期）`,
+        questions: srsDueQuestions,
+      };
+    }
     if (bankTab === 'wrong') {
       return { deckId: -900, title: `错题本专练（${wrongQuestions.length} 题）`, questions: wrongQuestions };
     }
@@ -468,6 +530,7 @@ export function MockExamBank({
     customSessionIds,
     customSessionId,
     customSessionTitle,
+    srsDueQuestions,
     wrongQuestions,
     bookmarkedQuestions,
   ]);
@@ -476,6 +539,35 @@ export function MockExamBank({
   const safeIndex = Math.max(0, Math.min(activeQuestions.length - 1, curIndex));
   const currentQ = activeQuestions[safeIndex] ?? null;
   const currentRound = practiceState.paperRounds[activeDeckInfo.deckId] ?? 1;
+
+  // Report phone quiz focus mode so bottom tab bar hides while actively answering
+  useEffect(() => {
+    onQuizFocusChange(bankTab !== 'browse' && activeQuestions.length > 0);
+  }, [bankTab, activeQuestions.length, onQuizFocusChange]);
+
+  // Track resume progress on paper mode
+  useEffect(() => {
+    if (bankTab === 'paper' && activeDeckInfo.deckId > 0 && activeDeckInfo.title) {
+      onTrackQuizProgress(activeDeckInfo.deckId, activeDeckInfo.title, safeIndex);
+    }
+  }, [bankTab, activeDeckInfo.deckId, activeDeckInfo.title, safeIndex, onTrackQuizProgress]);
+
+  // Countdown tick for 整卷模考 mode
+  useEffect(() => {
+    if (quizRuleMode !== 'exam' || !timerRunning) return;
+    const id = window.setInterval(() => {
+      setTimerRemainingSec((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(id);
+          setTimerRunning(false);
+          autoSubmitRef.current();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [quizRuleMode, timerRunning]);
 
   // Keyboard shortcuts: A-D / 1-4 to pick option, Left/Right to navigate questions
   useEffect(() => {
@@ -560,20 +652,19 @@ export function MockExamBank({
     return { totalRounds, avgAcc, bestAcc, latestAcc, deckObjTotal, deckObjDone, deckObjCorrect };
   }, [practiceState, activeQuestions]);
 
+  const browseExpanded = useMemo(() => expandSearchQuery(browseQuery), [browseQuery]);
+
   const browseList = useMemo(() => {
     if (!dataset) return [];
-    const q = browseQuery.trim().toLowerCase();
     return dataset.questions.filter((item) => {
       if (browseChapter !== 'all' && item.chapterId !== browseChapter) return false;
       if (browseType !== 'all' && item.type !== browseType) return false;
-      if (!q) return true;
-      return (
-        item.stemMarkdown.toLowerCase().includes(q) ||
-        item.answerMarkdown.toLowerCase().includes(q) ||
-        item.options.some((o) => o.text.toLowerCase().includes(q))
+      return matchesSmartText(
+        `${item.stemMarkdown} ${item.answerMarkdown} ${item.options.map((o) => o.text).join(' ')}`,
+        browseExpanded,
       );
     });
-  }, [dataset, browseChapter, browseType, browseQuery]);
+  }, [dataset, browseChapter, browseType, browseExpanded]);
 
   const handleGenerateCustomQuiz = () => {
     if (!dataset) return;
@@ -618,6 +709,9 @@ export function MockExamBank({
 
   const handleSubmitRoundNow = () => {
     if (activeQuestions.length === 0) return;
+    const elapsed =
+      quizRuleMode === 'exam' ? Math.max(1, timerDurationMin * 60 - timerRemainingSec) : null;
+    setTimerRunning(false);
     const sub = onSubmitExamRound(
       activeDeckInfo.deckId,
       activeDeckInfo.title,
@@ -625,6 +719,7 @@ export function MockExamBank({
       activeQuestions,
     );
     setLastSubmission(sub);
+    setLastSubmissionElapsedSec(elapsed);
     setShowDashboard(true);
     const rev: Record<string, boolean> = {};
     activeQuestions.forEach((q) => {
@@ -633,6 +728,7 @@ export function MockExamBank({
     setShowAnswerMap((prev) => ({ ...prev, ...rev }));
     showToast(`已结算第 ${sub.round} 轮 · 正确率 ${sub.accuracyPct}%`);
   };
+  autoSubmitRef.current = handleSubmitRoundNow;
 
   const handleExportBackup = () => {
     const blob = new Blob([JSON.stringify(practiceState, null, 2)], {
@@ -872,8 +968,43 @@ export function MockExamBank({
         </div>
       </header>
 
-      {/* 4 KPI Tiles + Collapsible Accuracy Chart */}
-      <section className="dashboard-panel" aria-label="刷题统计与正确率走势">
+      {/* First-visit Slim Bar OR Full 4-KPI + Chart Dashboard */}
+      {dashboardStats.totalRounds === 0 && !showDashboard ? (
+        <div className="slim-stats-bar" aria-label="刷题进度摘要">
+          <div className="slim-stats-bar__info num">
+            <TrendingUp size={15} aria-hidden="true" />
+            <span>
+              尚无交卷记录 · 题库共 <strong>{dataset.summary.totalQuestions}</strong> 题 · 错题本{' '}
+              <strong>{wrongQuestions.length}</strong> 题
+              {srsDueQuestions.length > 0 ? ` · 今日待复习 ${srsDueQuestions.length} 题` : ''}
+            </span>
+          </div>
+          <div className="btn-group">
+            {resumeState.paperId &&
+              (resumeState.paperId !== selectedPaperId || bankTab !== 'paper') && (
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--xs"
+                  onClick={() => {
+                    setBankTab('paper');
+                    setSelectedPaperId(resumeState.paperId!);
+                    setCurIndex(resumeState.questionIdx ?? 0);
+                  }}
+                >
+                  继续上次（套卷 {resumeState.paperId}）
+                </button>
+              )}
+            <button
+              type="button"
+              className="btn btn--ghost btn--xs"
+              onClick={() => setShowDashboard(true)}
+            >
+              展开统计与走势图
+            </button>
+          </div>
+        </div>
+      ) : (
+        <section className="dashboard-panel" aria-label="刷题统计与正确率走势">
         <div className="kpi-grid">
           <div className="kpi-tile">
             <span className="kpi-tile__icon kpi-tile__icon--accent" aria-hidden="true">
@@ -1020,7 +1151,8 @@ export function MockExamBank({
             )}
           </div>
         )}
-      </section>
+        </section>
+      )}
 
       {/* Underline Sub-tabs + Mode Segmented Control */}
       <div className="subtabs-bar" ref={quizAreaRef}>
@@ -1029,6 +1161,7 @@ export function MockExamBank({
             [
               ['paper', '按套卷刷题', dataset.papers.length],
               ['custom', '自由组卷冲刺', null],
+              ['srs', '今日复习', srsDueQuestions.length],
               ['wrong', '错题本', wrongQuestions.length],
               ['bookmark', '收藏夹', bookmarkedQuestions.length],
               ['browse', '全库检索', dataset.summary.totalQuestions],
@@ -1175,6 +1308,63 @@ export function MockExamBank({
         </section>
       )}
 
+      {/* Exam Mode Countdown Timer Bar */}
+      {bankTab !== 'browse' && quizRuleMode === 'exam' && (
+        <div className="exam-timer-bar" role="region" aria-label="整卷模考计时器">
+          <div className="exam-timer-bar__left">
+            <Timer size={16} aria-hidden="true" />
+            <strong>整卷模考倒计时</strong>
+            <span
+              className={
+                timerRemainingSec <= 300
+                  ? 'exam-timer-readout exam-timer-readout--warn num'
+                  : 'exam-timer-readout num'
+              }
+            >
+              {formatCountdown(timerRemainingSec)}
+            </span>
+          </div>
+          <div className="btn-group">
+            <select
+              className="select-input"
+              aria-label="选择模考时长"
+              value={timerDurationMin}
+              disabled={timerRunning}
+              onChange={(e) => {
+                const mins = Number(e.target.value);
+                setTimerDurationMin(mins);
+                setTimerRemainingSec(mins * 60);
+              }}
+            >
+              {[30, 60, 90, 120].map((m) => (
+                <option key={m} value={m}>
+                  {m} 分钟
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className={timerRunning ? 'btn btn--secondary btn--sm' : 'btn btn--primary btn--sm'}
+              onClick={() => setTimerRunning((r) => !r)}
+            >
+              {timerRunning ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+              <span>{timerRunning ? '暂停' : '开始计时'}</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() => {
+                setTimerRunning(false);
+                setTimerRemainingSec(timerDurationMin * 60);
+              }}
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>重置</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Submission Result Banner */}
       {lastSubmission && bankTab !== 'browse' && (
         <section className="role-card role-card--answer submission-banner" aria-label="本轮交卷成绩单">
@@ -1185,18 +1375,27 @@ export function MockExamBank({
                 {lastSubmission.paperTitle} · 第 {lastSubmission.round} 轮成绩单
               </strong>
             </div>
-            <span
-              className={
-                lastSubmission.accuracyPct >= 85
-                  ? 'badge badge--success num'
-                  : lastSubmission.accuracyPct >= 60
-                    ? 'badge badge--accent num'
-                    : 'badge badge--error num'
-              }
-            >
-              正确率 {lastSubmission.accuracyPct}%（{lastSubmission.objectiveCorrect} /{' '}
-              {lastSubmission.objectiveTotal} 客观题）
-            </span>
+            <div className="badge-row">
+              <span
+                className={
+                  lastSubmission.accuracyPct >= 85
+                    ? 'badge badge--success num'
+                    : lastSubmission.accuracyPct >= 60
+                      ? 'badge badge--accent num'
+                      : 'badge badge--error num'
+                }
+              >
+                正确率 {lastSubmission.accuracyPct}%（{lastSubmission.objectiveCorrect} /{' '}
+                {lastSubmission.objectiveTotal} 客观题）
+              </span>
+              {lastSubmissionElapsedSec !== null && (
+                <span className="badge num">
+                  <Clock size={12} aria-hidden="true" />
+                  用时 {formatCountdown(lastSubmissionElapsedSec)}（均题{' '}
+                  {Math.max(1, Math.round(lastSubmissionElapsedSec / Math.max(1, lastSubmission.totalQuestions)))}s）
+                </span>
+              )}
+            </div>
           </div>
           <div className="btn-group">
             <button
@@ -1242,18 +1441,24 @@ export function MockExamBank({
               title={
                 bankTab === 'custom'
                   ? '还未生成本轮冲刺卷'
-                  : bankTab === 'wrong'
-                    ? '太棒了，错题本目前为空'
-                    : bankTab === 'bookmark'
-                      ? '收藏夹暂无题目'
-                      : '当前筛选下暂无题目'
+                  : bankTab === 'srs'
+                    ? '今日待复习错题已全部清空'
+                    : bankTab === 'wrong'
+                      ? '太棒了，错题本目前为空'
+                      : bankTab === 'bookmark'
+                        ? '收藏夹暂无题目'
+                        : '当前筛选下暂无题目'
               }
               description={
                 bankTab === 'custom'
                   ? '选择章节与题量后，一键抽取一套可自动计分的随机冲刺卷。'
-                  : bankTab === 'wrong'
-                    ? '去套卷或自由组卷中挑战一轮，答错的题目会自动归集到这里。'
-                    : '可关闭「仅看可自动判分客观题」或切换其他套卷。'
+                  : bankTab === 'srs'
+                    ? srsScheduledCount > 0
+                      ? `当前有 ${srsScheduledCount} 道错题已按 1 / 3 / 7 天遗忘曲线排期，到期后会自动提醒。`
+                      : '刷题答错的题目会自动进入 1 / 3 / 7 天间隔复习队列。'
+                    : bankTab === 'wrong'
+                      ? '去套卷或自由组卷中挑战一轮，答错的题目会自动归集到这里。'
+                      : '可关闭「仅看可自动判分客观题」或切换其他套卷。'
               }
               action={
                 bankTab === 'custom' ? (
@@ -1291,6 +1496,12 @@ export function MockExamBank({
                       <span className="badge">{currentQ.type}</span>
                       <span className="badge num">{currentQ.score}</span>
                       {currentQ.sourceLabel && <span className="badge">{currentQ.sourceLabel}</span>}
+                      {formatSrsStatus(srsState[currentQ.dedupeKey]) && (
+                        <span className="badge badge--warning num">
+                          <Clock size={11} aria-hidden="true" />
+                          {formatSrsStatus(srsState[currentQ.dedupeKey])}
+                        </span>
+                      )}
                     </div>
                     <div className="btn-group">
                       <button
