@@ -515,7 +515,7 @@ export function MockExamBank({
   if (loading) {
     return (
       <div className="state-panel">
-        <p>正在加载 759 道数据结构完整刷题题库（两套 A 卷 + 两次作业 + 西北大学 MOOC 期末考试/单元测试/随堂测验 235 题）…</p>
+        <p>正在加载 839 道数据结构完整刷题题库（两套 A 卷 + 两次作业 + 西北大学 MOOC 期末/7套单元测验/随堂测验 315 题）…</p>
       </div>
     );
   }
