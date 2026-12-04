@@ -1313,7 +1313,6 @@
   margin-top: 6px;
   font-size: var(--text-15);
   color: var(--color-text-2);
-  max-width: 68ch;
 }
 .hero-expander-btn {
   margin-top: var(--space-2);

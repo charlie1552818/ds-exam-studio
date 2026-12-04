@@ -159,7 +159,7 @@
   --z-toast: 600;
 }
 
-[data-theme="dark"] {
+:root[data-theme="dark"] {
   color-scheme: dark;
 
   --color-canvas: #0B0E14;
