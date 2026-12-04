@@ -1,11 +1,11 @@
 {
   "name": "ds-exam-studio",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port 5179",
-    "build": "tsc -b && vite build",
+    "dev": "node scripts/prerender_static.mjs && vite --port 5179",
+    "build": "node scripts/prerender_static.mjs && tsc -b && vite build",
     "preview": "vite preview --port 5179"
   },
   "dependencies": {

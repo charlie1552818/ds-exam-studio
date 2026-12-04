@@ -1,18 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
   BookOpen,
   ClipboardCheck,
-  Download,
   Keyboard,
   Layers,
   Search,
   X,
 } from 'lucide-react';
-import type { KnowledgeCard, MockPaper, Problem } from '../types';
-import { expandSearchQuery, matchesSmartText } from '../utils/smartSearch';
-import { RichInline, stripMarkdownPlain } from './RichExamContent';
+import type { MockPaper } from '../types';
+import type { StudyCardSummary, StudyProblemSummary } from '../data/studyIndex.generated';
+import { expandSearchQuery, scoreSmartText } from '../utils/smartSearch';
+import { stripMarkdownPlain } from '../utils/markdownPlain';
 
 const STATIC_PAPER_SHORTCUTS: Array<{ id: number; title: string }> = [
   { id: 1, title: '广工 2022–2023 A 卷真题（闭卷·编号654）' },
@@ -46,8 +45,8 @@ export function CommandPaletteModal({
   onSearchReader,
 }: {
   open: boolean;
-  cards: KnowledgeCard[];
-  problems: Problem[];
+  cards: StudyCardSummary[];
+  problems: StudyProblemSummary[];
   papers?: MockPaper[];
   onClose: () => void;
   onSelectCard: (cardId: string) => void;
@@ -56,6 +55,7 @@ export function CommandPaletteModal({
   onSearchReader: (query: string) => void;
 }) {
   const [query, setQuery] = useState('');
+  const [exactOnly, setExactOnly] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -73,7 +73,7 @@ export function CommandPaletteModal({
     };
   }, [open]);
 
-  const expanded = useMemo(() => expandSearchQuery(query), [query]);
+  const expanded = useMemo(() => expandSearchQuery(query, { exactOnly }), [query, exactOnly]);
 
   const items = useMemo<PaletteItem[]>(() => {
     const out: PaletteItem[] = [];
@@ -93,32 +93,39 @@ export function CommandPaletteModal({
     const paperList = papers && papers.length > 0 ? papers : STATIC_PAPER_SHORTCUTS;
 
     cards
-      .filter((c) =>
-        matchesSmartText(`${c.title} ${c.syllabusTag} ${c.pptPriority.points.join(' ')}`, expanded),
-      )
+      .map((c) => ({ c, sc: scoreSmartText(c.searchText, expanded) }))
+      .filter((x) => x.sc > 0)
+      .sort((a, b) => b.sc - a.sc)
       .slice(0, q ? 5 : 4)
-      .forEach((c) => {
-        out.push({ kind: 'card', id: c.id, title: c.title, meta: `考点精读 · ${c.syllabusTag}` });
+      .forEach(({ c }) => {
+        out.push({
+          kind: 'card',
+          id: c.id,
+          title: stripMarkdownPlain(c.title),
+          meta: `考点精读 · ${c.syllabusTag}`,
+        });
       });
 
     problems
-      .filter((p) =>
-        matchesSmartText(`${p.title} ${p.sourceBadge} ${p.typeLabel} ${p.stem.slice(0, 120)}`, expanded),
-      )
+      .map((p) => ({ p, sc: scoreSmartText(p.searchText, expanded) }))
+      .filter((x) => x.sc > 0)
+      .sort((a, b) => b.sc - a.sc)
       .slice(0, q ? 5 : 4)
-      .forEach((p) => {
+      .forEach(({ p }) => {
         out.push({
           kind: 'problem',
           id: p.id,
-          title: p.title,
+          title: stripMarkdownPlain(p.title),
           meta: `真题精讲 · ${p.sourceBadge} · ${p.typeLabel}`,
         });
       });
 
     paperList
-      .filter((p) => matchesSmartText(`${p.id} ${p.title}`, expanded))
+      .map((p) => ({ p, sc: scoreSmartText(`${p.id} ${p.title}`, expanded) }))
+      .filter((x) => x.sc > 0)
+      .sort((a, b) => b.sc - a.sc)
       .slice(0, q ? 4 : 3)
-      .forEach((p) => {
+      .forEach(({ p }) => {
         out.push({ kind: 'paper', id: p.id, title: p.title, meta: `在线刷题 · 套卷 ${p.id}` });
       });
 
@@ -127,7 +134,7 @@ export function CommandPaletteModal({
 
   useEffect(() => {
     setActiveIdx(0);
-  }, [query]);
+  }, [query, exactOnly]);
 
   const runItem = (item: PaletteItem) => {
     if (item.kind === 'reader') onSearchReader(item.id);
@@ -196,9 +203,20 @@ export function CommandPaletteModal({
           </button>
         </div>
 
-        {expanded.expandedAliases.length > 0 && (
+        {expanded.availableAliases.length > 0 && (
           <div className="palette-modal__alias">
-            智能扩展同义词：{expanded.expandedAliases.slice(0, 5).join(' · ')}
+            <span>
+              {exactOnly
+                ? '已开启「仅搜原词」（未展开同义词）'
+                : `智能扩展同义词：${expanded.expandedAliases.slice(0, 5).join(' · ')}`}
+            </span>
+            <button
+              type="button"
+              className="btn btn--ghost btn--xs"
+              onClick={() => setExactOnly((v) => !v)}
+            >
+              {exactOnly ? '恢复同义词扩展' : '仅搜原词'}
+            </button>
           </div>
         )}
 
@@ -230,9 +248,7 @@ export function CommandPaletteModal({
                     )}
                   </span>
                   <span className="palette-item__body">
-                    <span className="palette-item__title">
-                      {item.kind === 'reader' ? item.title : <RichInline text={item.title} />}
-                    </span>
+                    <span className="palette-item__title">{item.title}</span>
                     <span className="palette-item__meta">{stripMarkdownPlain(item.meta)}</span>
                   </span>
                   <ArrowRight size={14} className="palette-item__go" aria-hidden="true" />
@@ -293,7 +309,12 @@ export function ShortcutsHelpModal({
             <Keyboard size={17} aria-hidden="true" />
             <strong>键盘快捷键速查</strong>
           </div>
-          <button type="button" className="icon-btn icon-btn--sm" aria-label="关闭快捷键弹窗" onClick={onClose}>
+          <button
+            type="button"
+            className="icon-btn icon-btn--sm"
+            aria-label="关闭快捷键弹窗"
+            onClick={onClose}
+          >
             <X size={16} aria-hidden="true" />
           </button>
         </header>
@@ -304,37 +325,6 @@ export function ShortcutsHelpModal({
               <span className="shortcut-row__desc">{desc}</span>
             </div>
           ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function WeChatNoticeBanner({
-  visible,
-  onDismiss,
-  onExportBackup,
-}: {
-  visible: boolean;
-  onDismiss: () => void;
-  onExportBackup: () => void;
-}) {
-  if (!visible) return null;
-  return (
-    <div className="wechat-banner" role="region" aria-label="微信内置浏览器提示">
-      <div className="wechat-banner__inner">
-        <AlertTriangle size={15} className="wechat-banner__icon" aria-hidden="true" />
-        <span className="wechat-banner__text">
-          当前为微信内置浏览器：原件下载可能受限，且学习进度仅存在本缓存中。请点右上角 <strong>···</strong> 选择「在浏览器打开」，或随时导出进度备份。
-        </span>
-        <div className="btn-group">
-          <button type="button" className="btn btn--secondary btn--xs" onClick={onExportBackup}>
-            <Download size={12} aria-hidden="true" />
-            <span>导出进度</span>
-          </button>
-          <button type="button" className="icon-btn icon-btn--xs" aria-label="关闭微信提示" onClick={onDismiss}>
-            <X size={14} aria-hidden="true" />
-          </button>
         </div>
       </div>
     </div>

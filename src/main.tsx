@@ -13,11 +13,46 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>,
 );
 
-// Register offline PWA Service Worker (production only)
+// Prompt-type PWA Service Worker update notification (never silently strands users on stale bundles)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
+      .then((reg) => {
+        const notifyUpdate = (waitingWorker: ServiceWorker) => {
+          window.dispatchEvent(
+            new CustomEvent('ds-sw-update', { detail: { worker: waitingWorker } }),
+          );
+        };
+
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          notifyUpdate(reg.waiting);
+        }
+
+        reg.addEventListener('updatefound', () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              notifyUpdate(installing);
+            }
+          });
+        });
+
+        // Re-check for fresh deploys whenever user returns to the tab
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            reg.update().catch(() => undefined);
+          }
+        });
+      })
       .catch(() => {
         // Silently ignore SW registration failures on restricted origins
       });

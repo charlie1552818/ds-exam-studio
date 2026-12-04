@@ -45,7 +45,7 @@ import type {
 import type { SrsStateMap } from '../utils/srsStore';
 import { formatSrsStatus, isSrsDue } from '../utils/srsStore';
 import type { ResumeState } from '../utils/resumeStore';
-import { expandSearchQuery, matchesSmartText } from '../utils/smartSearch';
+import { expandSearchQuery, scoreSmartText } from '../utils/smartSearch';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import {
@@ -325,7 +325,8 @@ interface MockExamBankProps {
   ) => MockPaperSubmission;
   onStartNewRound: (paperId: number, dedupeKeys: string[]) => void;
   onUpdateSelfNote: (dedupeKey: string, note: string) => void;
-  onImportPracticeState: (state: MockPracticeState) => void;
+  onExportUnifiedBackup: () => void;
+  onImportUnifiedBackup: (rawText: string) => { ok: boolean; message: string };
   onOpenContext: (corpusId: string, highlight?: string) => void;
   onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
@@ -356,7 +357,8 @@ export function MockExamBank({
   onSubmitExamRound,
   onStartNewRound,
   onUpdateSelfNote,
-  onImportPracticeState,
+  onExportUnifiedBackup,
+  onImportUnifiedBackup,
   onOpenContext,
   onOpenPptRef,
   onOpenPdf,
@@ -405,6 +407,7 @@ export function MockExamBank({
   const [browseChapter, setBrowseChapter] = useState<string>('all');
   const [browseType, setBrowseType] = useState<'all' | MockQuestionType>('all');
   const [browseQuery, setBrowseQuery] = useState<string>('');
+  const [browseExactOnly, setBrowseExactOnly] = useState<boolean>(false);
   const [browsePage, setBrowsePage] = useState<number>(1);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -652,18 +655,110 @@ export function MockExamBank({
     return { totalRounds, avgAcc, bestAcc, latestAcc, deckObjTotal, deckObjDone, deckObjCorrect };
   }, [practiceState, activeQuestions]);
 
-  const browseExpanded = useMemo(() => expandSearchQuery(browseQuery), [browseQuery]);
+  // Weak-spot analysis by question type & chapter (with 「专练这一类」)
+  const weakSpotStats = useMemo(() => {
+    if (!dataset) return { byType: [], byChapter: [] };
+    type Bucket = {
+      key: string;
+      label: string;
+      total: number;
+      attempted: number;
+      correct: number;
+      wrong: number;
+      accPct: number | null;
+      questionIds: string[];
+      wrongIds: string[];
+    };
+
+    const typeMap = new Map<string, Bucket>();
+    const chMap = new Map<string, Bucket>();
+
+    const getBucket = (map: Map<string, Bucket>, key: string, label: string): Bucket => {
+      let b = map.get(key);
+      if (!b) {
+        b = { key, label, total: 0, attempted: 0, correct: 0, wrong: 0, accPct: null, questionIds: [], wrongIds: [] };
+        map.set(key, b);
+      }
+      return b;
+    };
+
+    for (const q of dataset.questions) {
+      const chObj = chapters.find((c) => c.id === q.chapterId);
+      const chLabel = chObj
+        ? chObj.num === 8
+          ? `第8–9章 ${chObj.title}`
+          : `第${chObj.num}章 ${chObj.title}`
+        : q.chapterId;
+
+      const tb = getBucket(typeMap, q.type, q.type);
+      const cb = getBucket(chMap, q.chapterId, chLabel);
+
+      const grade = getGradeResult(q, practiceState);
+      const rating = practiceState.selfRatings[q.dedupeKey];
+      const isOk = grade === 'correct' || rating === 'mastered';
+      const isErr = grade === 'wrong' || rating === 'missed' || rating === 'fuzzy';
+
+      for (const b of [tb, cb]) {
+        b.total += 1;
+        b.questionIds.push(q.id);
+        if (isOk) {
+          b.attempted += 1;
+          b.correct += 1;
+        } else if (isErr) {
+          b.attempted += 1;
+          b.wrong += 1;
+          b.wrongIds.push(q.id);
+        }
+      }
+    }
+
+    const finalize = (map: Map<string, Bucket>) =>
+      Array.from(map.values())
+        .map((b) => ({
+          ...b,
+          accPct: b.attempted > 0 ? Math.round((b.correct / b.attempted) * 100) : null,
+        }))
+        .sort((a, b) => {
+          if (a.accPct !== null && b.accPct !== null) return a.accPct - b.accPct;
+          if (a.accPct !== null) return -1;
+          if (b.accPct !== null) return 1;
+          return b.total - a.total;
+        });
+
+    return {
+      byType: finalize(typeMap),
+      byChapter: finalize(chMap),
+    };
+  }, [dataset, chapters, practiceState]);
+
+  const handleDrillCategory = (label: string, wrongIds: string[], allIds: string[]) => {
+    const rest = shuffleArray(allIds.filter((id) => !wrongIds.includes(id)));
+    const pickedIds = [...wrongIds, ...rest].slice(0, 20);
+    handleDrillWrongIds(pickedIds, `专练 · ${label}（${pickedIds.length}题）`);
+  };
+
+  const browseExpanded = useMemo(
+    () => expandSearchQuery(browseQuery, { exactOnly: browseExactOnly }),
+    [browseQuery, browseExactOnly],
+  );
 
   const browseList = useMemo(() => {
     if (!dataset) return [];
-    return dataset.questions.filter((item) => {
-      if (browseChapter !== 'all' && item.chapterId !== browseChapter) return false;
-      if (browseType !== 'all' && item.type !== browseType) return false;
-      return matchesSmartText(
+    const t3: MockQuestion[] = [];
+    const t2: MockQuestion[] = [];
+    const t1: MockQuestion[] = [];
+    for (const item of dataset.questions) {
+      if (browseChapter !== 'all' && item.chapterId !== browseChapter) continue;
+      if (browseType !== 'all' && item.type !== browseType) continue;
+      const sc = scoreSmartText(
         `${item.stemMarkdown} ${item.answerMarkdown} ${item.options.map((o) => o.text).join(' ')}`,
         browseExpanded,
       );
-    });
+      if (sc === 3) t3.push(item);
+      else if (sc === 2) t2.push(item);
+      else if (sc === 1) t1.push(item);
+    }
+    return [...t3, ...t2, ...t1];
   }, [dataset, browseChapter, browseType, browseExpanded]);
 
   const handleGenerateCustomQuiz = () => {
@@ -731,30 +826,18 @@ export function MockExamBank({
   autoSubmitRef.current = handleSubmitRoundNow;
 
   const handleExportBackup = () => {
-    const blob = new Blob([JSON.stringify(practiceState, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ds-exam-studio-progress-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('已导出本机刷题进度 JSON');
+    onExportUnifiedBackup();
+    showToast('已导出全站学习进度与笔记备份（JSON v2）');
   };
 
   const handleImportFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result)) as MockPracticeState;
-        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.paperSubmissions)) {
-          onImportPracticeState(parsed);
-          showToast('已成功导入进度备份');
-        }
-      } catch {
-        showToast('备份文件格式无效');
-      }
+      const res = onImportUnifiedBackup(String(reader.result ?? ''));
+      showToast(res.message);
+    };
+    reader.onerror = () => {
+      showToast('读取备份文件失败，请重试');
     };
     reader.readAsText(file);
   };
@@ -1059,6 +1142,65 @@ export function MockExamBank({
                 quizAreaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
             />
+
+            {/* Weak-Spot Analysis by Question Type & Chapter */}
+            <div className="weak-analysis-grid" aria-label="题型与章节弱项分析">
+              <div className="weak-panel">
+                <div className="weak-panel__head">
+                  <strong>按题型正确率分析</strong>
+                  <span className="weak-panel__hint">优先专练薄弱题型</span>
+                </div>
+                <div className="weak-panel__list">
+                  {weakSpotStats.byType.map((row) => (
+                    <div key={row.key} className="weak-row">
+                      <div className="weak-row__main">
+                        <span className="weak-row__label">{row.label}</span>
+                        <span className="weak-row__meta num">
+                          {row.attempted > 0
+                            ? `对 ${row.correct}/${row.attempted}（${row.accPct}%）· 共 ${row.total} 题`
+                            : `未作答 · 共 ${row.total} 题`}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--xs"
+                        onClick={() => handleDrillCategory(row.label, row.wrongIds, row.questionIds)}
+                      >
+                        专练这一类
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="weak-panel">
+                <div className="weak-panel__head">
+                  <strong>按章节正确率分析</strong>
+                  <span className="weak-panel__hint">按正确率从低到高排序</span>
+                </div>
+                <div className="weak-panel__list">
+                  {weakSpotStats.byChapter.map((row) => (
+                    <div key={row.key} className="weak-row">
+                      <div className="weak-row__main">
+                        <span className="weak-row__label">{row.label}</span>
+                        <span className="weak-row__meta num">
+                          {row.attempted > 0
+                            ? `对 ${row.correct}/${row.attempted}（${row.accPct}%）· 共 ${row.total} 题`
+                            : `未作答 · 共 ${row.total} 题`}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--xs"
+                        onClick={() => handleDrillCategory(row.label, row.wrongIds, row.questionIds)}
+                      >
+                        专练这一类
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
 
             {practiceState.paperSubmissions.length > 0 && (
               <div className="table-scroll" style={{ marginTop: 'var(--space-4)' }}>
@@ -1978,6 +2120,34 @@ export function MockExamBank({
               </div>
             </div>
           </div>
+
+          {browseExpanded.availableAliases.length > 0 && (
+            <div className="smart-alias-hint" style={{ marginBottom: 'var(--space-3)' }}>
+              {browseExactOnly ? (
+                <span>已开启「仅搜原词」（未展开同义词）</span>
+              ) : (
+                <>
+                  <span>已启用同义词扩展（优先匹配全称）：</span>
+                  {browseExpanded.expandedAliases.slice(0, 4).map((al) => (
+                    <span key={al} className="badge badge--accent badge--xs">
+                      {al}
+                    </span>
+                  ))}
+                </>
+              )}
+              <button
+                type="button"
+                className={browseExactOnly ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                aria-pressed={browseExactOnly}
+                onClick={() => {
+                  setBrowseExactOnly((v) => !v);
+                  setBrowsePage(1);
+                }}
+              >
+                {browseExactOnly ? '恢复同义词扩展' : '仅搜原词'}
+              </button>
+            </div>
+          )}
 
           <div className="results-summary-bar">
             <span className="badge num">

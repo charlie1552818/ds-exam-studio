@@ -164,7 +164,7 @@
   background: var(--color-surface-2);
   color: var(--color-text-3);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-13);
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -277,14 +277,14 @@
   padding: 0 14px;
 }
 .btn--sm {
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 12px;
-  font-size: var(--text-13);
+  font-size: var(--text-14);
 }
 .btn--xs {
-  min-height: 30px;
+  min-height: 32px;
   padding: 0 10px;
-  font-size: var(--text-12);
+  font-size: var(--text-13);
 }
 .btn--lg {
   min-height: 44px;
@@ -416,8 +416,8 @@
   white-space: nowrap;
 }
 .badge--xs {
-  padding: 1px 7px;
-  font-size: 11px;
+  padding: 1px 8px;
+  font-size: var(--text-13);
 }
 .badge--accent,
 .tag--accent {
@@ -467,7 +467,7 @@
   padding: 2px 8px;
   border-radius: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-13);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -575,8 +575,8 @@
   font-size: var(--text-12);
 }
 .chip__count {
-  font-size: 11px;
-  opacity: 0.8;
+  font-size: var(--text-13);
+  opacity: 0.85;
 }
 
 /* Segmented Controls */
@@ -670,7 +670,7 @@
   border-radius: 0;
   background: var(--color-surface-2);
   color: var(--color-text-2);
-  font-size: 11px;
+  font-size: var(--text-13);
   font-weight: 600;
 }
 .underline-tab[aria-selected='true'] .underline-tab__count {
@@ -885,7 +885,7 @@
   border-top: 1px solid var(--color-border);
 }
 .role-legend__title {
-  font-size: 11px;
+  font-size: var(--text-13);
   font-weight: 600;
   color: var(--color-text-3);
   margin-bottom: var(--space-2);
@@ -1018,7 +1018,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 6px 10px 4px;
-  font-size: 11px;
+  font-size: var(--text-13);
   font-weight: 600;
   color: var(--color-text-3);
 }
@@ -1059,11 +1059,11 @@
 .combobox__opt-id {
   margin-right: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-13);
   color: var(--color-text-3);
 }
 .combobox__opt-sub {
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-text-2);
 }
 .combobox__opt-check {
@@ -1798,11 +1798,10 @@
   gap: 6px;
 }
 .blueprint-formulas__label {
-  font-size: 11px;
+  font-size: var(--text-13);
   font-weight: 600;
   color: var(--color-text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 .blueprint-formula-line {
   font-size: var(--text-13);
@@ -1934,7 +1933,7 @@
 }
 .material-card__file {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-text-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2106,7 +2105,7 @@
   font-weight: 600;
 }
 .rail-item__sub {
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-text-3);
 }
 .rail-item__check {
@@ -2277,12 +2276,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-success);
   font-weight: 500;
 }
 .autosave-hint {
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-text-3);
 }
 
@@ -2311,7 +2310,7 @@
 }
 .locator-file {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--text-13);
 }
 .locator-actions {
   display: flex;
@@ -2587,7 +2586,7 @@
   line-height: 1.6;
 }
 .recap-item__label {
-  font-size: 11px;
+  font-size: var(--text-13);
   font-weight: 700;
   color: var(--color-accent);
 }
@@ -2701,7 +2700,7 @@
   gap: var(--space-3);
 }
 .kbd-tip {
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-text-3);
   font-family: var(--font-mono);
 }
@@ -2928,7 +2927,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-text-2);
 }
 .sheet-legend__item {
@@ -3239,7 +3238,7 @@
 }
 .viewer-modal__side-meta {
   display: block;
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-text-3);
 }
 .viewer-modal__side-text {
@@ -3464,7 +3463,7 @@
 }
 .code-card__lang {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-13);
   font-weight: 600;
   color: var(--color-text-3);
 }
@@ -3576,7 +3575,7 @@
 }
 .kmp-cell__idx {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-13);
   color: var(--color-text-3);
 }
 .kmp-cell__ch {
@@ -3587,7 +3586,7 @@
 }
 .kmp-cell__nxt {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-13);
   font-weight: 600;
   color: var(--color-accent);
 }
@@ -3662,7 +3661,7 @@
 .wechat-dl-tip {
   display: block;
   width: 100%;
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-warning);
   margin-top: 4px;
 }
@@ -3877,11 +3876,16 @@
   color: var(--color-text-3);
 }
 .palette-modal__alias {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   padding: 6px 14px;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-accent-soft);
   color: var(--color-accent);
-  font-size: var(--text-12);
+  font-size: var(--text-13);
   font-weight: 500;
 }
 .palette-modal__list {
@@ -3952,7 +3956,7 @@
   padding: 8px 14px;
   border-top: 1px solid var(--color-border);
   background: var(--color-surface-2);
-  font-size: 11.5px;
+  font-size: var(--text-13);
   color: var(--color-text-3);
 }
 
@@ -4006,6 +4010,225 @@
 
 .print-only-header {
   display: none;
+}
+
+/* Version metadata in UsageTipPopover */
+.tip-popover__meta {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-13);
+  color: var(--color-text-3);
+}
+
+/* Resume strip relative time & heatmap idle/priority labels */
+.resume-strip__time {
+  font-size: var(--text-13);
+  color: var(--color-text-3);
+  font-weight: 400;
+}
+.mastery-row__title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mastery-row__pct--idle {
+  color: var(--color-text-3);
+  font-weight: 500;
+}
+
+/* Header Exam Countdown & Daily Plan Popover */
+.progress-popover-wrap {
+  position: relative;
+}
+.exam-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--z-dropdown);
+  width: min(380px, 92vw);
+  padding: var(--space-4);
+  border-radius: 0;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.exam-popover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-14);
+}
+.exam-popover__date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.exam-popover__label {
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--color-text-2);
+}
+.exam-popover__date-input {
+  min-height: 32px;
+  padding: 0 8px;
+  font-size: var(--text-13);
+}
+.exam-popover__plan {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.exam-popover__countdown {
+  font-size: var(--text-15);
+  color: var(--color-text);
+}
+.exam-popover__countdown strong {
+  font-size: var(--text-20);
+}
+.exam-popover__plan-text {
+  font-size: var(--text-13);
+  line-height: 1.55;
+  color: var(--color-text-2);
+}
+.exam-popover__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: var(--text-13);
+  color: var(--color-text-3);
+}
+.exam-popover__hint {
+  font-size: var(--text-13);
+  line-height: 1.55;
+  color: var(--color-text-2);
+}
+.exam-popover__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.exam-popover__sub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Backup Reminder Banner (every 50 answers or 7 days) */
+.backup-reminder-bar {
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font-size: var(--text-13);
+}
+.backup-reminder-bar__inner {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: 8px var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.backup-reminder-bar__text {
+  flex: 1;
+  min-width: 240px;
+  color: var(--color-text-2);
+}
+
+/* Offline SW Prompt-Type Update Toast */
+.sw-update-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: var(--z-toast);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 0;
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-14);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+/* Quiz Weak-Spot Analysis by Type & Chapter */
+.weak-analysis-grid {
+  margin-top: var(--space-4);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.weak-panel {
+  padding: var(--space-4);
+  border-radius: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.weak-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+.weak-panel__head strong {
+  font-size: var(--text-15);
+  color: var(--color-text);
+}
+.weak-panel__hint {
+  font-size: var(--text-13);
+  color: var(--color-text-3);
+}
+.weak-panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.weak-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.weak-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.weak-row__label {
+  font-size: var(--text-14);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.weak-row__meta {
+  font-size: var(--text-13);
+  color: var(--color-text-3);
 }
 
 /* =====================================================================
@@ -4150,8 +4373,15 @@
   .folio-pair,
   .trigger-grid,
   .recap-grid,
-  .mastery-map {
+  .mastery-map,
+  .weak-analysis-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .sw-update-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 72px;
+    justify-content: space-between;
   }
   .module-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

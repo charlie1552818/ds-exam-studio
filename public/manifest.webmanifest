@@ -5,8 +5,8 @@
   "start_url": "/ds-exam-studio/",
   "scope": "/ds-exam-studio/",
   "display": "standalone",
-  "background_color": "#F2EDE2",
-  "theme_color": "#F2EDE2",
+  "background_color": "#ECE4D2",
+  "theme_color": "#1B1A17",
   "lang": "zh-CN",
   "icons": [
     {

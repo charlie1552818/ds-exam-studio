@@ -40,6 +40,28 @@ const SYNONYM_MAP: Record<string, string[]> = {
   空间复杂度: ['辅助空间'],
 };
 
+/** Short 2-char Chinese shorthand queries where expanded terms should rank first and raw substring must be standalone */
+const SHORT_SHORTHAND_KEYS = new Set([
+  '快排',
+  '插排',
+  '堆排',
+  '选排',
+  '归并',
+  '冒泡',
+  '希尔',
+  '基数',
+  '二分',
+]);
+
+/** Patterns where a short Chinese alias appears inside an unrelated compound word (e.g., 加快排序 ≠ 快排) */
+const FALSE_COMPOUND_GUARD: Record<string, RegExp> = {
+  快排: /(?:加|更|最|极|飞|轻|较)快排|快排序/,
+  插排: /(?:电源|插座|多孔)插排/,
+  堆排: /(?:土|沙|石)堆排/,
+  选排: /(?:挑|筛|任)选排/,
+  二分: /一分为二|十二分|二十分|二分之一/,
+};
+
 const PINYIN_INITIALS: Record<string, string[]> = {
   kp: ['快速排序'],
   kspy: ['快速排序'],
@@ -130,53 +152,122 @@ export interface ExpandedQuery {
   raw: string;
   terms: string[];
   expandedAliases: string[];
+  /** True when raw is a short shorthand (e.g. 快排) whose expanded terms should outrank raw */
+  isShortAlias: boolean;
+  /** True when user opted into 「仅搜原词」 */
+  exactOnly: boolean;
+  /** Potential aliases that would apply if exactOnly were off */
+  availableAliases: string[];
 }
 
-export function expandSearchQuery(rawQuery: string): ExpandedQuery {
+export function expandSearchQuery(
+  rawQuery: string,
+  options?: { exactOnly?: boolean },
+): ExpandedQuery {
   const raw = rawQuery.trim().toLowerCase();
-  if (!raw) return { raw: '', terms: [], expandedAliases: [] };
+  const exactOnly = Boolean(options?.exactOnly);
+  if (!raw) {
+    return {
+      raw: '',
+      terms: [],
+      expandedAliases: [],
+      isShortAlias: false,
+      exactOnly,
+      availableAliases: [],
+    };
+  }
 
-  const terms = new Set<string>([raw]);
-  const aliases = new Set<string>();
-
-  const addAlias = (val: string) => {
+  const available = new Set<string>();
+  const addAvailable = (val: string) => {
     const low = val.toLowerCase();
-    terms.add(low);
-    if (low !== raw) aliases.add(val);
+    if (low !== raw) available.add(val);
   };
 
-  if (SYNONYM_MAP[raw]) {
-    SYNONYM_MAP[raw].forEach(addAlias);
-  }
-  if (PINYIN_INITIALS[raw]) {
-    PINYIN_INITIALS[raw].forEach(addAlias);
-  }
-
-  // Fuzzy ASCII typo tolerance (e.g. dijksta -> dijkstra, kruskl -> kruskal, hufman -> huffman)
+  if (SYNONYM_MAP[raw]) SYNONYM_MAP[raw].forEach(addAvailable);
+  if (PINYIN_INITIALS[raw]) PINYIN_INITIALS[raw].forEach(addAvailable);
   if (/^[a-z]{4,}$/.test(raw)) {
     for (const candidate of FUZZY_ASCII_TERMS) {
       if (candidate !== raw && editDistanceAtMostOne(raw, candidate)) {
-        addAlias(candidate);
-        if (SYNONYM_MAP[candidate]) {
-          SYNONYM_MAP[candidate].forEach(addAlias);
-        }
+        addAvailable(candidate);
+        if (SYNONYM_MAP[candidate]) SYNONYM_MAP[candidate].forEach(addAvailable);
       }
     }
   }
 
+  const availableAliases = Array.from(available);
+  const isShortAlias = !exactOnly && SHORT_SHORTHAND_KEYS.has(raw) && availableAliases.length > 0;
+
+  if (exactOnly) {
+    return {
+      raw,
+      terms: [raw],
+      expandedAliases: [],
+      isShortAlias: false,
+      exactOnly: true,
+      availableAliases,
+    };
+  }
+
+  const terms: string[] = [];
+  if (isShortAlias) {
+    // For short aliases (e.g. 快排), prioritize full expanded terms first
+    availableAliases.forEach((a) => terms.push(a.toLowerCase()));
+    terms.push(raw);
+  } else {
+    terms.push(raw);
+    availableAliases.forEach((a) => terms.push(a.toLowerCase()));
+  }
+
   return {
     raw,
-    terms: Array.from(terms),
-    expandedAliases: Array.from(aliases),
+    terms: Array.from(new Set(terms)),
+    expandedAliases: availableAliases,
+    isShortAlias,
+    exactOnly: false,
+    availableAliases,
   };
 }
 
+function matchesStandaloneShort(lowHaystack: string, shortTerm: string): boolean {
+  if (!lowHaystack.includes(shortTerm)) return false;
+  const guard = FALSE_COMPOUND_GUARD[shortTerm];
+  if (!guard) return true;
+  // Remove false compound occurrences (like 加快排序) and check if any real occurrence remains
+  const cleaned = lowHaystack.replace(new RegExp(guard.source, 'g'), ' ');
+  return cleaned.includes(shortTerm);
+}
+
+/**
+ * Returns relevance tier:
+ * 3 = highest priority match (expanded canonical terms for short aliases, or exact raw for standard queries)
+ * 2 = standalone short alias match
+ * 1 = secondary synonym match
+ * 0 = no match
+ */
 export function scoreSmartText(haystack: string, expanded: ExpandedQuery): number {
-  if (expanded.terms.length === 0) return 2;
+  if (expanded.terms.length === 0) return 3;
   const low = haystack.toLowerCase();
-  if (expanded.raw && low.includes(expanded.raw)) return 2;
-  for (const t of expanded.terms) {
-    if (low.includes(t)) return 1;
+
+  if (expanded.exactOnly) {
+    return low.includes(expanded.raw) ? 3 : 0;
+  }
+
+  if (expanded.isShortAlias) {
+    // Check primary expanded term(s) first (e.g. 快速排序, quicksort)
+    const primary = expanded.expandedAliases[0]?.toLowerCase();
+    if (primary && low.includes(primary)) return 3;
+    for (let i = 1; i < expanded.expandedAliases.length; i += 1) {
+      if (low.includes(expanded.expandedAliases[i].toLowerCase())) return 2;
+    }
+    // Only match the raw 2-char shorthand as a standalone term (never 加快排序)
+    if (matchesStandaloneShort(low, expanded.raw)) return 2;
+    return 0;
+  }
+
+  // Standard query (e.g. KMP, BST, 哈夫曼): exact raw hit ranks #1
+  if (expanded.raw && low.includes(expanded.raw)) return 3;
+  for (const a of expanded.expandedAliases) {
+    if (low.includes(a.toLowerCase())) return 1;
   }
   return 0;
 }
@@ -188,8 +279,20 @@ export function matchesSmartText(haystack: string, expanded: ExpandedQuery): boo
 export function pickHighlightTerm(haystack: string, expanded: ExpandedQuery): string | undefined {
   if (expanded.terms.length === 0) return undefined;
   const low = haystack.toLowerCase();
-  for (const t of expanded.terms) {
-    if (low.includes(t)) return t;
+  if (expanded.exactOnly) return low.includes(expanded.raw) ? expanded.raw : undefined;
+
+  if (expanded.isShortAlias) {
+    for (const a of expanded.expandedAliases) {
+      const al = a.toLowerCase();
+      if (low.includes(al)) return a;
+    }
+    if (matchesStandaloneShort(low, expanded.raw)) return expanded.raw;
+    return undefined;
   }
-  return expanded.raw || undefined;
+
+  if (expanded.raw && low.includes(expanded.raw)) return expanded.raw;
+  for (const a of expanded.expandedAliases) {
+    if (low.includes(a.toLowerCase())) return a;
+  }
+  return undefined;
 }

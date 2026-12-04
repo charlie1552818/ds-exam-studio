@@ -2,14 +2,18 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react
 import {
   BookOpen,
   ClipboardCheck,
+  Download,
+  FileText,
   Keyboard,
   Layers,
   Moon,
   Network,
+  RefreshCw,
   Search,
   Sun,
+  X,
 } from 'lucide-react';
-import rawStudyData from './data/studyData.json';
+import { STUDY_INDEX } from './data/studyIndex.generated';
 import type {
   ContextDrawerTarget,
   CorpusRecord,
@@ -25,13 +29,23 @@ import type {
   StudyData,
   UserAnnotationState,
 } from './types';
-import { ProgressRing, SkeletonCards, UsageTipPopover } from './components/UiPrimitives';
+import { SkeletonCards, ToastNotice, UsageTipPopover } from './components/UiPrimitives';
 import { WeChatNoticeBanner } from './components/WeChatNoticeBanner';
+import { ExamCountdownPopover } from './components/ExamCountdownWidget';
 import { fetchJsonCached } from './utils/corpusCache';
 import { applySrsOutcome, isSrsDue, loadSrsState, saveSrsState } from './utils/srsStore';
 import type { SrsStateMap } from './utils/srsStore';
-import { loadResumeState, saveResumeState } from './utils/resumeStore';
+import { clearResumeState, loadResumeState, saveResumeState } from './utils/resumeStore';
 import type { ResumeState } from './utils/resumeStore';
+import {
+  BACKUP_SCHEMA_VERSION,
+  loadBackupMeta,
+  saveBackupMeta,
+  shouldRemindBackup,
+  validateBackupJson,
+} from './utils/backupMeta';
+import type { BackupMetaState } from './utils/backupMeta';
+import { loadExamDate, saveExamDate } from './utils/examPlanStore';
 import { isWeChatBrowser } from './utils/wechat';
 
 // Route-level & overlay code splitting for faster first load on mobile & mainland networks
@@ -60,7 +74,6 @@ const ShortcutsHelpModal = lazy(() =>
   import('./components/StudyOverlays').then((m) => ({ default: m.ShortcutsHelpModal })),
 );
 
-const studyData = rawStudyData as StudyData;
 const STORAGE_KEY = 'ds-exam-studio-annotations-v1';
 const MOCK_STORAGE_KEY = 'ds-exam-studio-quiz-v1';
 const THEME_STORAGE_KEY = 'ds-exam-studio-theme-v1';
@@ -137,8 +150,8 @@ function readUrlParams() {
       ? rawView
       : 'framework';
   const chapter = params.get('chapter') || 'all';
-  const card = params.get('card') || studyData.knowledgeCards[0]?.id || '';
-  const problem = params.get('problem') || studyData.problems[0]?.id || '';
+  const card = params.get('card') || STUDY_INDEX.cardIndex[0]?.id || '';
+  const problem = params.get('problem') || STUDY_INDEX.problemIndex[0]?.id || '';
   const rawMode = params.get('mode');
   const mode: 'practice' | 'guided' | 'blind' =
     rawMode === 'practice' || rawMode === 'blind' ? rawMode : 'guided';
@@ -218,6 +231,61 @@ export default function App() {
   );
   const [srsState, setSrsState] = useState<SrsStateMap>(() => loadSrsState());
   const [resumeState, setResumeState] = useState<ResumeState>(() => loadResumeState());
+  const [backupMeta, setBackupMeta] = useState<BackupMetaState>(() => loadBackupMeta());
+  const [examDate, setExamDate] = useState<string>(() => loadExamDate());
+  const [fullStudyData, setFullStudyData] = useState<StudyData | null>(null);
+  const [swWaitingWorker, setSwWaitingWorker] = useState<ServiceWorker | null>(null);
+  const [globalToast, setGlobalToast] = useState<string | null>(null);
+
+  const flashToast = useCallback((msg: string) => {
+    setGlobalToast(msg);
+    window.setTimeout(() => setGlobalToast(null), 2600);
+  }, []);
+
+  const ensureFullStudyData = useCallback(async (): Promise<StudyData> => {
+    if (fullStudyData) return fullStudyData;
+    const mod = await import('./data/studyData.json');
+    const loaded = mod.default as StudyData;
+    setFullStudyData(loaded);
+    return loaded;
+  }, [fullStudyData]);
+
+  // Lazy-load full 226KB studyData.json only for views that render full cards/problems
+  useEffect(() => {
+    if (
+      (activeView === 'knowledge' || activeView === 'problems' || activeView === 'reader') &&
+      !fullStudyData
+    ) {
+      void ensureFullStudyData();
+    }
+  }, [activeView, fullStudyData, ensureFullStudyData]);
+
+  // Listen for prompt-type SW update events
+  useEffect(() => {
+    const onSwUpdate = (e: Event) => {
+      const worker = (e as CustomEvent<{ worker?: ServiceWorker }>).detail?.worker ?? null;
+      if (worker) setSwWaitingWorker(worker);
+    };
+    window.addEventListener('ds-sw-update', onSwUpdate);
+    return () => window.removeEventListener('ds-sw-update', onSwUpdate);
+  }, []);
+
+  useEffect(() => {
+    saveBackupMeta(backupMeta);
+  }, [backupMeta]);
+
+  const handleChangeExamDate = useCallback((nextDate: string) => {
+    setExamDate(nextDate);
+    saveExamDate(nextDate);
+  }, []);
+
+  const bumpBackupCounter = useCallback(() => {
+    setBackupMeta((prev) => ({
+      ...prev,
+      firstActivityAt: prev.firstActivityAt ?? Date.now(),
+      answersSinceBackup: prev.answersSinceBackup + 1,
+    }));
+  }, []);
 
   // Cross-view deep links
   const [readerSeedQuery, setReaderSeedQuery] = useState<string>('');
@@ -270,14 +338,22 @@ export default function App() {
   }, [theme]);
 
   const handleToggleTheme = useCallback(() => {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
     setTheme((prev) => {
       const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {
         // Ignore storage write errors
       }
       return next;
+    });
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
     });
   }, []);
 
@@ -357,28 +433,32 @@ export default function App() {
     saveResumeState(resumeState);
   }, [resumeState]);
 
-  // Track resume progress for knowledge & problems automatically
+  // Track resume progress for knowledge & problems automatically (with per-item timestamps)
   useEffect(() => {
     if (activeView === 'knowledge' && selectedCardId) {
-      const card = studyData.knowledgeCards.find((c) => c.id === selectedCardId);
+      const card = STUDY_INDEX.cardIndex.find((c) => c.id === selectedCardId);
       if (card) {
+        const now = Date.now();
         setResumeState((prev) => ({
           ...prev,
           lastView: 'knowledge',
           knowledgeCardId: card.id,
           knowledgeCardTitle: card.title,
-          updatedAt: Date.now(),
+          knowledgeCardUpdatedAt: now,
+          updatedAt: now,
         }));
       }
     } else if (activeView === 'problems' && selectedProblemId) {
-      const prob = studyData.problems.find((p) => p.id === selectedProblemId);
+      const prob = STUDY_INDEX.problemIndex.find((p) => p.id === selectedProblemId);
       if (prob) {
+        const now = Date.now();
         setResumeState((prev) => ({
           ...prev,
           lastView: 'problems',
           problemId: prob.id,
           problemTitle: prob.title,
-          updatedAt: Date.now(),
+          problemUpdatedAt: now,
+          updatedAt: now,
         }));
       }
     }
@@ -387,17 +467,25 @@ export default function App() {
   const handleTrackQuizProgress = useCallback(
     (paperId: number, paperTitle: string, questionIdx: number) => {
       if (paperId <= 0) return;
+      const now = Date.now();
       setResumeState((prev) => ({
         ...prev,
         lastView: 'mockbank',
         paperId,
         paperTitle,
         questionIdx,
-        updatedAt: Date.now(),
+        paperUpdatedAt: now,
+        updatedAt: now,
       }));
     },
     [],
   );
+
+  const handleClearResume = useCallback(() => {
+    clearResumeState();
+    setResumeState({});
+    flashToast('已清除继续学习记录');
+  }, [flashToast]);
 
   // Reset mobile focus mode when leaving mockbank
   useEffect(() => {
@@ -533,12 +621,16 @@ export default function App() {
   }, [activeView, mockDataset, mockLoading, mockError, fetchMockExams]);
 
   // Handlers for annotations & problems
-  const handleToggleChecked = useCallback((key: string) => {
-    setUserState((prev) => ({
-      ...prev,
-      checkedIds: { ...prev.checkedIds, [key]: !prev.checkedIds[key] },
-    }));
-  }, []);
+  const handleToggleChecked = useCallback(
+    (key: string) => {
+      setUserState((prev) => ({
+        ...prev,
+        checkedIds: { ...prev.checkedIds, [key]: !prev.checkedIds[key] },
+      }));
+      bumpBackupCounter();
+    },
+    [bumpBackupCounter],
+  );
 
   const handleUpdateCustomNote = useCallback((key: string, note: string) => {
     setUserState((prev) => ({
@@ -678,8 +770,9 @@ export default function App() {
       if (srsGrade !== undefined) {
         setSrsState((prev) => applySrsOutcome(prev, dedupeKey, srsGrade!));
       }
+      bumpBackupCounter();
     },
-    [],
+    [bumpBackupCounter],
   );
 
   const handleSubmitMultiOption = useCallback(
@@ -713,8 +806,9 @@ export default function App() {
       if (srsGrade !== undefined) {
         setSrsState((prev) => applySrsOutcome(prev, dedupeKey, srsGrade!));
       }
+      bumpBackupCounter();
     },
-    [],
+    [bumpBackupCounter],
   );
 
   const handleRecordSubjective = useCallback(
@@ -911,15 +1005,125 @@ export default function App() {
     }));
   }, []);
 
-  const handleExportProgressQuick = useCallback(() => {
-    const blob = new Blob([JSON.stringify(mockPractice, null, 2)], { type: 'application/json' });
+  const handleExportUnifiedBackup = useCallback(() => {
+    const payload = {
+      app: 'ds-exam-studio',
+      schemaVersion: BACKUP_SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      practiceState: mockPractice,
+      userState,
+      srsState,
+      examDate: examDate || null,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ds-exam-studio-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `ds-exam-studio-backup-v${BACKUP_SCHEMA_VERSION}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-  }, [mockPractice]);
+    setBackupMeta((prev) => ({
+      ...prev,
+      lastBackupAt: Date.now(),
+      answersSinceBackup: 0,
+      dismissedUntil: null,
+    }));
+    flashToast('已导出全站进度与笔记备份（v2 JSON）');
+  }, [mockPractice, userState, srsState, examDate, flashToast]);
+
+  const handleImportUnifiedBackup = useCallback(
+    (rawText: string): { ok: boolean; message: string } => {
+      const res = validateBackupJson(rawText);
+      if (!res.ok) {
+        return { ok: false, message: res.error };
+      }
+      const { practiceState: nextPractice, userState: nextUser, srsState: nextSrs, examDate: nextExam } =
+        res.data;
+      if (nextPractice) {
+        setMockPractice((prev) => ({
+          ...prev,
+          ...nextPractice,
+          paperSubmissions: Array.isArray(nextPractice.paperSubmissions)
+            ? nextPractice.paperSubmissions
+            : prev.paperSubmissions,
+        }));
+      }
+      if (nextUser) {
+        setUserState((prev) => ({
+          ...prev,
+          ...nextUser,
+          checkedIds: { ...prev.checkedIds, ...(nextUser.checkedIds ?? {}) },
+          customNotes: { ...prev.customNotes, ...(nextUser.customNotes ?? {}) },
+          solvedProblems: { ...prev.solvedProblems, ...(nextUser.solvedProblems ?? {}) },
+        }));
+      }
+      if (nextSrs) setSrsState(nextSrs);
+      if (typeof nextExam === 'string') handleChangeExamDate(nextExam);
+      setBackupMeta((prev) => ({
+        ...prev,
+        lastBackupAt: Date.now(),
+        answersSinceBackup: 0,
+      }));
+      return {
+        ok: true,
+        message: `已成功导入备份（v${res.data.schemaVersion}），刷题进度与笔记已同步恢复`,
+      };
+    },
+    [handleChangeExamDate],
+  );
+
+  const buildNotesAndExport = useCallback(
+    async (mode: 'download' | 'print') => {
+      const [sd, notesMod] = await Promise.all([
+        ensureFullStudyData(),
+        import('./utils/notesExport'),
+      ]);
+      let ds = mockDataset;
+      if (!ds) {
+        try {
+          ds = await fetchJsonCached<MockExamDataset>(
+            'mock-exams',
+            `${import.meta.env.BASE_URL}mock-exams.json`,
+          );
+          setMockDataset(ds);
+        } catch {
+          ds = null;
+        }
+      }
+      const wrongQs: MockQuestion[] = ds
+        ? ds.questions.filter((q) => {
+            if (mockPractice.selfRatings[q.dedupeKey] === 'missed') return true;
+            if (!q.answerKeys?.length || !mockPractice.submittedKeys[q.dedupeKey]) return false;
+            const picked = mockPractice.selectedOptions[q.dedupeKey] ?? [];
+            if (picked.length === 0) return false;
+            return [...picked].sort().join('') !== [...q.answerKeys].sort().join('');
+          })
+        : [];
+      const { markdown, stats } = notesMod.buildPersonalNotesMarkdown({
+        chapters: sd.chapters,
+        cards: sd.knowledgeCards,
+        problems: sd.problems,
+        userState,
+        wrongQuestions: wrongQs,
+      });
+      if (mode === 'download') {
+        const fname = `数据结构工作台_我的复习笔记_${new Date().toISOString().slice(0, 10)}.md`;
+        notesMod.downloadMarkdownFile(fname, markdown);
+        flashToast(`已导出个人笔记（${stats.notes} 条笔记 · ${stats.mastered} 项掌握 · ${stats.wrongs} 道错题）`);
+      } else {
+        notesMod.openPrintableNotesWindow(markdown);
+      }
+    },
+    [ensureFullStudyData, mockDataset, mockPractice, userState, flashToast],
+  );
+
+  const handleExportNotesMd = useCallback(() => {
+    void buildNotesAndExport('download');
+  }, [buildNotesAndExport]);
+
+  const handlePrintNotes = useCallback(() => {
+    void buildNotesAndExport('print');
+  }, [buildNotesAndExport]);
 
   // Cross-view jumps
   const handleOpenContext = useCallback((corpusId: string, highlight?: string) => {
@@ -973,7 +1177,7 @@ export default function App() {
 
   const handleJumpToChapterCards = useCallback((chapterId: string) => {
     setSelectedChapter(chapterId);
-    const first = studyData.knowledgeCards.find((c) => c.chapterId === chapterId);
+    const first = STUDY_INDEX.cardIndex.find((c) => c.chapterId === chapterId);
     if (first) setSelectedCardId(first.id);
     setActiveView('knowledge');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -981,7 +1185,7 @@ export default function App() {
 
   const handleJumpToChapterProblems = useCallback((chapterId: string) => {
     setSelectedChapter(chapterId);
-    const first = studyData.problems.find((p) => p.chapterId === chapterId);
+    const first = STUDY_INDEX.problemIndex.find((p) => p.chapterId === chapterId);
     if (first) setSelectedProblemId(first.id);
     setActiveView('problems');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1032,12 +1236,68 @@ export default function App() {
       ? `${mockPractice.paperSubmissions[0].accuracyPct}%`
       : '待刷';
 
+  const planMetrics = useMemo(() => {
+    let weakCount = 0;
+    let weakestId = STUDY_INDEX.chapters[0]?.id ?? 'ch1';
+    let weakestLabel = '第1章 绪论';
+    let minScore = 999;
+
+    for (const ch of STUDY_INDEX.chapters) {
+      const chCards = STUDY_INDEX.cardIndex.filter((c) => c.chapterId === ch.id);
+      let aTot = 0;
+      let aDone = 0;
+      for (const c of chCards) {
+        aTot += c.anchorCount;
+        for (let i = 0; i < c.anchorCount; i += 1) {
+          if (userState.checkedIds[`${c.id}-a-${i}`]) aDone += 1;
+        }
+      }
+      const chProbs = STUDY_INDEX.problemIndex.filter((p) => p.chapterId === ch.id);
+      const pDone = chProbs.filter((p) => Boolean(userState.solvedProblems[p.id])).length;
+      const pct =
+        chProbs.length > 0
+          ? Math.round(((aTot > 0 ? (aDone / aTot) * 100 : 0) + (pDone / chProbs.length) * 100) / 2)
+          : aTot > 0
+            ? Math.round((aDone / aTot) * 100)
+            : 0;
+      if (pct < 80) weakCount += 1;
+      if (pct < minScore) {
+        minScore = pct;
+        weakestId = ch.id;
+        weakestLabel = ch.num === 8 ? `第8–9章 ${ch.title}` : `第${ch.num}章 ${ch.title}`;
+      }
+    }
+
+    const donePapers = new Set(
+      mockPractice.paperSubmissions.filter((s) => s.paperId > 0 && s.paperId <= 22).map((s) => s.paperId),
+    ).size;
+    const remainingSets = Math.max(0, 22 - donePapers);
+
+    return { weakCount, weakestId, weakestLabel, remainingSets };
+  }, [userState.checkedIds, userState.solvedProblems, mockPractice.paperSubmissions]);
+
+  const hasAnyProgress = useMemo(
+    () =>
+      Object.keys(mockPractice.selectedOptions).length > 0 ||
+      mockPractice.paperSubmissions.length > 0 ||
+      Object.values(userState.checkedIds).some(Boolean) ||
+      Object.values(userState.customNotes).some((n) => n.trim().length > 0),
+    [mockPractice, userState],
+  );
+
+  const backupReminder = useMemo(
+    () => shouldRemindBackup(backupMeta, hasAnyProgress),
+    [backupMeta, hasAnyProgress],
+  );
+
   const isMac =
     typeof navigator !== 'undefined' &&
     /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
 
   return (
     <div className={mobileQuizFocus ? 'app-shell app-shell--quiz-focus' : 'app-shell'}>
+      <ToastNotice message={globalToast} />
+
       <a className="skip-link" href="#main-workspace">
         跳至数据结构复习工作区
       </a>
@@ -1045,8 +1305,38 @@ export default function App() {
       <WeChatNoticeBanner
         visible={inWeChat && !wechatDismissed}
         onDismiss={() => setWechatDismissed(true)}
-        onExportBackup={handleExportProgressQuick}
+        onExportBackup={handleExportUnifiedBackup}
       />
+
+      {backupReminder.due && (
+        <div className="backup-reminder-bar no-print" role="region" aria-label="学习进度备份提醒">
+          <div className="backup-reminder-bar__inner">
+            <span className="backup-reminder-bar__text">{backupReminder.reason}</span>
+            <div className="btn-group">
+              <button
+                type="button"
+                className="btn btn--primary btn--xs"
+                onClick={handleExportUnifiedBackup}
+              >
+                <Download size={13} aria-hidden="true" />
+                <span>备份进度</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost btn--xs"
+                onClick={() =>
+                  setBackupMeta((prev) => ({
+                    ...prev,
+                    dismissedUntil: Date.now() + 3 * 24 * 60 * 60 * 1000,
+                  }))
+                }
+              >
+                3 天后提醒
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <header className={scrolled ? 'topbar topbar--scrolled' : 'topbar'}>
         <div className="topbar__inner">
@@ -1121,24 +1411,22 @@ export default function App() {
               </button>
             )}
 
-            <button
-              type="button"
-              className="progress-widget"
-              onClick={() => setActiveView('problems')}
-              title={`已掌握真题 ${solvedCount}/${studyData.problems.length} · 最近刷题正确率 ${latestRoundAcc}`}
-              aria-label={`已掌握真题 ${solvedCount}/${studyData.problems.length}，最近正确率 ${latestRoundAcc}`}
-            >
-              <ProgressRing value={solvedCount} max={studyData.problems.length} size={22} />
-              <span className="progress-widget__pair num">
-                <strong>
-                  {solvedCount}/{studyData.problems.length}
-                </strong>
-                <span className="progress-widget__sep" aria-hidden="true">
-                  ·
-                </span>
-                <span className="progress-widget__acc">{latestRoundAcc}</span>
-              </span>
-            </button>
+            <ExamCountdownPopover
+              solvedCount={solvedCount}
+              totalProblems={STUDY_INDEX.problemIndex.length}
+              latestRoundAcc={latestRoundAcc}
+              examDate={examDate}
+              onChangeExamDate={handleChangeExamDate}
+              weakChaptersCount={planMetrics.weakCount}
+              weakestChapterLabel={planMetrics.weakestLabel}
+              remainingSetsCount={planMetrics.remainingSets}
+              dueSrsCount={dueSrsCount}
+              onJumpToWeakest={() => handleJumpToChapterCards(planMetrics.weakestId)}
+              onJumpToProblems={() => setActiveView('problems')}
+              onExportNotesMd={handleExportNotesMd}
+              onPrintNotes={handlePrintNotes}
+              onExportBackup={handleExportUnifiedBackup}
+            />
 
             <button
               type="button"
@@ -1192,8 +1480,16 @@ export default function App() {
                     继续上次卡片
                   </button>
                 )}
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={handleExportNotesMd}
+                >
+                  <FileText size={14} aria-hidden="true" />
+                  <span>导出我的笔记</span>
+                </button>
                 <span className="badge badge--accent num">
-                  {studyData.meta.verifiedQuotesCount} 处教材定位
+                  {STUDY_INDEX.meta.verifiedQuotesCount} 处教材定位
                 </span>
                 <UsageTipPopover summary="左侧按章切换考点卡；上方为 PPT 提炼要点与避坑提醒，下方左栏为教材逐字原文（可复制段首或打开上下文），右栏可勾选掌握并自动保存个人笔记。" />
               </div>
@@ -1219,7 +1515,7 @@ export default function App() {
                   </button>
                 )}
                 <span className="badge badge--accent num">
-                  已掌握 {solvedCount} / {studyData.problems.length}
+                  已掌握 {solvedCount} / {STUDY_INDEX.problemIndex.length}
                 </span>
                 <UsageTipPopover summary="暖白强边框卡片为试卷原题；下方提供 PPT/教材直达定位、审题触发信号、逐项排除、分步演练播放器及松绿标准答案卡。右上角可切换三种学习模式。" />
               </div>
@@ -1237,8 +1533,8 @@ export default function App() {
               <div className="page-header__meta">
                 <span className="badge badge--accent num">
                   {(
-                    studyData.meta.wordParagraphsIndexed +
-                    studyData.meta.pptSlidesIndexed +
+                    STUDY_INDEX.meta.wordParagraphsIndexed +
+                    STUDY_INDEX.meta.pptSlidesIndexed +
                     375
                   ).toLocaleString()}{' '}
                   检索单元
@@ -1254,9 +1550,9 @@ export default function App() {
           <Suspense fallback={<SkeletonCards count={4} label="正在加载视图模块…" />}>
             {activeView === 'framework' && (
               <KnowledgeFramework
-                chapters={studyData.chapters}
-                cards={studyData.knowledgeCards}
-                problems={studyData.problems}
+                chapters={STUDY_INDEX.chapters}
+                cardIndex={STUDY_INDEX.cardIndex}
+                problemIndex={STUDY_INDEX.problemIndex}
                 userState={userState}
                 mockPractice={mockPractice}
                 resumeState={resumeState}
@@ -1266,6 +1562,8 @@ export default function App() {
                 manifestLoading={manifestLoading}
                 manifestError={manifestError}
                 onRetryManifest={fetchManifest}
+                onClearResume={handleClearResume}
+                onExportNotesMd={handleExportNotesMd}
                 onSwitchView={setActiveView}
                 onJumpToCard={handleJumpToCard}
                 onJumpToProblem={handleJumpToProblem}
@@ -1280,45 +1578,51 @@ export default function App() {
               />
             )}
 
-            {activeView === 'knowledge' && (
-              <KnowledgeStudio
-                chapters={studyData.chapters}
-                cards={studyData.knowledgeCards}
-                problems={studyData.problems}
-                selectedChapter={selectedChapter}
-                selectedCardId={selectedCardId}
-                userState={userState}
-                onSelectChapter={setSelectedChapter}
-                onSelectCard={setSelectedCardId}
-                onToggleChecked={handleToggleChecked}
-                onUpdateCustomNote={handleUpdateCustomNote}
-                onOpenContext={handleOpenContext}
-                onOpenPptRef={handleOpenPptRef}
-                onJumpToProblem={handleJumpToProblem}
-              />
-            )}
+            {activeView === 'knowledge' &&
+              (fullStudyData ? (
+                <KnowledgeStudio
+                  chapters={fullStudyData.chapters}
+                  cards={fullStudyData.knowledgeCards}
+                  problems={fullStudyData.problems}
+                  selectedChapter={selectedChapter}
+                  selectedCardId={selectedCardId}
+                  userState={userState}
+                  onSelectChapter={setSelectedChapter}
+                  onSelectCard={setSelectedCardId}
+                  onToggleChecked={handleToggleChecked}
+                  onUpdateCustomNote={handleUpdateCustomNote}
+                  onOpenContext={handleOpenContext}
+                  onOpenPptRef={handleOpenPptRef}
+                  onJumpToProblem={handleJumpToProblem}
+                />
+              ) : (
+                <SkeletonCards count={4} label="正在载入 24 张考纲精读卡片…" />
+              ))}
 
-            {activeView === 'problems' && (
-              <ProblemWalkthrough
-                chapters={studyData.chapters}
-                problems={studyData.problems}
-                selectedChapter={selectedChapter}
-                selectedProblemId={selectedProblemId}
-                studyMode={studyMode}
-                userState={userState}
-                onSelectChapter={setSelectedChapter}
-                onSelectProblem={setSelectedProblemId}
-                onChangeStudyMode={setStudyMode}
-                onToggleChecked={handleToggleChecked}
-                onToggleSolved={handleToggleSolved}
-                onPracticeMcqPick={handlePracticeMcqPick}
-                onPracticeDraftChange={handlePracticeDraftChange}
-                onPracticeRate={handlePracticeRate}
-                onPracticeReset={handlePracticeReset}
-                onOpenContext={handleOpenContext}
-                onOpenPptRef={handleOpenPptRef}
-              />
-            )}
+            {activeView === 'problems' &&
+              (fullStudyData ? (
+                <ProblemWalkthrough
+                  chapters={fullStudyData.chapters}
+                  problems={fullStudyData.problems}
+                  selectedChapter={selectedChapter}
+                  selectedProblemId={selectedProblemId}
+                  studyMode={studyMode}
+                  userState={userState}
+                  onSelectChapter={setSelectedChapter}
+                  onSelectProblem={setSelectedProblemId}
+                  onChangeStudyMode={setStudyMode}
+                  onToggleChecked={handleToggleChecked}
+                  onToggleSolved={handleToggleSolved}
+                  onPracticeMcqPick={handlePracticeMcqPick}
+                  onPracticeDraftChange={handlePracticeDraftChange}
+                  onPracticeRate={handlePracticeRate}
+                  onPracticeReset={handlePracticeReset}
+                  onOpenContext={handleOpenContext}
+                  onOpenPptRef={handleOpenPptRef}
+                />
+              ) : (
+                <SkeletonCards count={4} label="正在载入 26 道广工 A 卷真题精讲…" />
+              ))}
 
             {activeView === 'mockbank' && (
               <MockExamBank
@@ -1326,7 +1630,7 @@ export default function App() {
                 loading={mockLoading}
                 error={mockError}
                 onRetryLoad={fetchMockExams}
-                chapters={studyData.chapters}
+                chapters={STUDY_INDEX.chapters}
                 initialChapterFilter={mockSeedChapter}
                 initialPaperId={mockSeedPaperId}
                 initialQuestionIdx={mockSeedQuestionIdx}
@@ -1346,7 +1650,8 @@ export default function App() {
                 onSubmitExamRound={handleSubmitExamRound}
                 onStartNewRound={handleStartNewRound}
                 onUpdateSelfNote={handleUpdateMockSelfNote}
-                onImportPracticeState={setMockPractice}
+                onExportUnifiedBackup={handleExportUnifiedBackup}
+                onImportUnifiedBackup={handleImportUnifiedBackup}
                 onOpenContext={handleOpenContext}
                 onOpenPptRef={handleOpenPptRef}
                 onOpenPdf={handleOpenPdf}
@@ -1365,8 +1670,8 @@ export default function App() {
                 notesCorpus={notesCorpus}
                 notesLoading={notesLoading}
                 notesError={notesError}
-                cards={studyData.knowledgeCards}
-                problems={studyData.problems}
+                cards={fullStudyData?.knowledgeCards ?? []}
+                problems={fullStudyData?.problems ?? []}
                 userState={userState}
                 initialQuery={readerSeedQuery}
                 initialSubTab={readerSeedSubTab}
@@ -1379,6 +1684,8 @@ export default function App() {
                 onOpenContext={handleOpenContext}
                 onOpenPptRef={handleOpenPptRef}
                 onOpenPdf={handleOpenPdf}
+                onExportNotesMd={handleExportNotesMd}
+                onPrintNotes={handlePrintNotes}
               />
             )}
           </Suspense>
@@ -1429,8 +1736,8 @@ export default function App() {
         <Suspense fallback={null}>
           <CommandPaletteModal
             open={paletteOpen}
-            cards={studyData.knowledgeCards}
-            problems={studyData.problems}
+            cards={STUDY_INDEX.cardIndex}
+            problems={STUDY_INDEX.problemIndex}
             papers={mockDataset?.papers}
             onClose={() => setPaletteOpen(false)}
             onSelectCard={handleJumpToCard}
@@ -1439,6 +1746,28 @@ export default function App() {
             onSearchReader={handleJumpToReaderQuery}
           />
         </Suspense>
+      )}
+
+      {swWaitingWorker && (
+        <div className="sw-update-toast no-print" role="status" aria-live="polite">
+          <span>发现新版本内容已就绪</span>
+          <button
+            type="button"
+            className="btn btn--primary btn--xs"
+            onClick={() => swWaitingWorker.postMessage({ type: 'SKIP_WAITING' })}
+          >
+            <RefreshCw size={13} aria-hidden="true" />
+            <span>点击刷新</span>
+          </button>
+          <button
+            type="button"
+            className="icon-btn icon-btn--xs"
+            aria-label="稍后刷新"
+            onClick={() => setSwWaitingWorker(null)}
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
       )}
 
       {shortcutsOpen && (

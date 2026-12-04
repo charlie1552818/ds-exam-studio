@@ -7,6 +7,7 @@ import {
   Download,
   FileText,
   Presentation,
+  Printer,
   Search,
   X,
 } from 'lucide-react';
@@ -51,6 +52,8 @@ interface Props {
   onOpenContext: (corpusId: string, highlight?: string) => void;
   onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
+  onExportNotesMd: () => void;
+  onPrintNotes: () => void;
 }
 
 const HOT_KEYWORDS = [
@@ -98,11 +101,14 @@ export function TextbookReader({
   onOpenContext,
   onOpenPptRef,
   onOpenPdf,
+  onExportNotesMd,
+  onPrintNotes,
 }: Props) {
   const [subTab, setSubTab] = useState<'search' | 'ppt' | 'notesPdf' | 'notes'>(
     initialSubTab ?? 'search',
   );
   const [query, setQuery] = useState(initialQuery ?? '');
+  const [exactOnly, setExactOnly] = useState(false);
   const [docFilter, setDocFilter] = useState(initialDocFilter ?? 'all');
   const [pptDocFilter, setPptDocFilter] = useState('all');
   const [pdfDocFilter, setPdfDocFilter] = useState('all');
@@ -142,40 +148,45 @@ export function TextbookReader({
     return Array.from(seen);
   }, [pptCorpus]);
 
-  const expandedQuery = useMemo(() => expandSearchQuery(query), [query]);
+  const expandedQuery = useMemo(() => expandSearchQuery(query, { exactOnly }), [query, exactOnly]);
 
   const tbResultsAll = useMemo(() => {
     if (!corpus) return [];
-    const exact: CorpusRecord[] = [];
-    const alias: CorpusRecord[] = [];
+    const tier3: CorpusRecord[] = [];
+    const tier2: CorpusRecord[] = [];
+    const tier1: CorpusRecord[] = [];
     for (const r of corpus) {
       if (docFilter !== 'all' && r.docFile !== docFilter) continue;
       const sc = scoreSmartText(`${r.text} ${r.chapter} ${r.section}`, expandedQuery);
-      if (sc === 2) exact.push(r);
-      else if (sc === 1) alias.push(r);
+      if (sc === 3) tier3.push(r);
+      else if (sc === 2) tier2.push(r);
+      else if (sc === 1) tier1.push(r);
     }
-    return exact.length > 0 && alias.length > 0 ? [...exact, ...alias] : exact.length > 0 ? exact : alias;
+    return [...tier3, ...tier2, ...tier1];
   }, [corpus, docFilter, expandedQuery]);
   const tbResults = useMemo(() => tbResultsAll.slice(0, 80), [tbResultsAll]);
 
   const pptResultsAll = useMemo(() => {
     if (!pptCorpus) return [];
-    const exact: PptCorpusRecord[] = [];
-    const alias: PptCorpusRecord[] = [];
+    const tier3: PptCorpusRecord[] = [];
+    const tier2: PptCorpusRecord[] = [];
+    const tier1: PptCorpusRecord[] = [];
     for (const r of pptCorpus) {
       if (pptDocFilter !== 'all' && r.docFile !== pptDocFilter) continue;
       const sc = scoreSmartText(`${r.text} ${r.title} ${r.chapter}`, expandedQuery);
-      if (sc === 2) exact.push(r);
-      else if (sc === 1) alias.push(r);
+      if (sc === 3) tier3.push(r);
+      else if (sc === 2) tier2.push(r);
+      else if (sc === 1) tier1.push(r);
     }
-    return exact.length > 0 && alias.length > 0 ? [...exact, ...alias] : exact.length > 0 ? exact : alias;
+    return [...tier3, ...tier2, ...tier1];
   }, [pptCorpus, pptDocFilter, expandedQuery]);
   const pptResults = useMemo(() => pptResultsAll.slice(0, 80), [pptResultsAll]);
 
   const pdfResultsAll = useMemo(() => {
     if (!notesCorpus) return [];
-    const exact: NotesCorpusRecord[] = [];
-    const alias: NotesCorpusRecord[] = [];
+    const tier3: NotesCorpusRecord[] = [];
+    const tier2: NotesCorpusRecord[] = [];
+    const tier1: NotesCorpusRecord[] = [];
     for (const r of notesCorpus) {
       if (pdfDocFilter === 'mooc_all') {
         if (!r.docKey.startsWith('mooc-')) continue;
@@ -183,10 +194,11 @@ export function TextbookReader({
         continue;
       }
       const sc = scoreSmartText(`${r.text} ${r.title} ${r.chapter}`, expandedQuery);
-      if (sc === 2) exact.push(r);
-      else if (sc === 1) alias.push(r);
+      if (sc === 3) tier3.push(r);
+      else if (sc === 2) tier2.push(r);
+      else if (sc === 1) tier1.push(r);
     }
-    return exact.length > 0 && alias.length > 0 ? [...exact, ...alias] : exact.length > 0 ? exact : alias;
+    return [...tier3, ...tier2, ...tier1];
   }, [notesCorpus, pdfDocFilter, expandedQuery]);
   const pdfResults = useMemo(() => pdfResultsAll.slice(0, 80), [pdfResultsAll]);
 
@@ -286,14 +298,28 @@ export function TextbookReader({
             )}
           </div>
 
-          {expandedQuery.expandedAliases.length > 0 && (
+          {expandedQuery.availableAliases.length > 0 && (
             <div className="smart-alias-hint">
-              <span>智能联想同步匹配：</span>
-              {expandedQuery.expandedAliases.slice(0, 5).map((al) => (
-                <span key={al} className="badge badge--accent badge--xs">
-                  {al}
-                </span>
-              ))}
+              {exactOnly ? (
+                <span>已开启「仅搜原词」，未展开同义词（可用扩展：{expandedQuery.availableAliases.slice(0, 3).join(' / ')}）</span>
+              ) : (
+                <>
+                  <span>已启用同义词扩展（优先匹配全称）：</span>
+                  {expandedQuery.expandedAliases.slice(0, 5).map((al) => (
+                    <span key={al} className="badge badge--accent badge--xs">
+                      {al}
+                    </span>
+                  ))}
+                </>
+              )}
+              <button
+                type="button"
+                className={exactOnly ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                aria-pressed={exactOnly}
+                onClick={() => setExactOnly((v) => !v)}
+              >
+                {exactOnly ? '恢复同义词扩展' : '仅搜原词'}
+              </button>
             </div>
           )}
 
@@ -690,6 +716,21 @@ export function TextbookReader({
       {/* SubTab 4: Personal Annotation Checklist */}
       {subTab === 'notes' && (
         <div className="result-stack">
+          <div className="results-summary-bar">
+            <span className="badge badge--accent num">
+              共 {allChecklist.length} 项打卡点 · 已掌握 {allChecklist.filter((i) => i.checked).length} 项
+            </span>
+            <div className="btn-group">
+              <button type="button" className="btn btn--secondary btn--sm" onClick={onExportNotesMd}>
+                <Download size={14} aria-hidden="true" />
+                <span>导出我的笔记（MD）</span>
+              </button>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={onPrintNotes}>
+                <Printer size={14} aria-hidden="true" />
+                <span>打印笔记汇总</span>
+              </button>
+            </div>
+          </div>
           {allChecklist.map((item) => (
             <article key={item.id} className="result-card">
               <div className="badge-row" style={{ justifyContent: 'space-between' }}>

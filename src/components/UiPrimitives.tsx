@@ -125,6 +125,12 @@ export function UsageTipPopover({
               </div>
             </div>
           )}
+          <div className="tip-popover__meta num">
+            <span>
+              版本 v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.2.0'} · 构建于{' '}
+              {typeof __BUILD_DATE__ !== 'undefined' ? __BUILD_DATE__ : '2026-12-04'}
+            </span>
+          </div>
         </div>
       )}
     </div>

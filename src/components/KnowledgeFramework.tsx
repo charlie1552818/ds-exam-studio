@@ -19,19 +19,21 @@ import {
   Presentation,
   Printer,
   Search,
+  Trash2,
   X,
 } from 'lucide-react';
 import type {
   Chapter,
   ContextDrawerTarget,
-  KnowledgeCard,
   MaterialsManifest,
   MockPracticeState,
-  Problem,
   UserAnnotationState,
 } from '../types';
+import type { StudyCardSummary, StudyProblemSummary } from '../data/studyIndex.generated';
+import { RENDERED_CHAPTER_BLUEPRINTS } from '../data/blueprintHtml.generated';
+import { formatRelativeTime } from '../utils/resumeStore';
 import type { ResumeState } from '../utils/resumeStore';
-import { RichInline, stripMarkdownPlain } from './RichExamContent';
+import { stripMarkdownPlain } from '../utils/markdownPlain';
 import { InteractiveMindMapStage } from './InteractiveMindMapStage';
 import { EmptyState, ScrollStrip, SkeletonCards, UsageTipPopover } from './UiPrimitives';
 
@@ -111,154 +113,6 @@ const MIND_MAPS: MindMapItem[] = [
   },
 ];
 
-interface ChapterBlueprint {
-  chapterId: string;
-  layerTag: string;
-  sections: string[];
-  formulas: string[];
-  examTraps: string;
-  pptFile: string;
-  textbookDoc: string;
-}
-
-const CHAPTER_BLUEPRINTS: ChapterBlueprint[] = [
-  {
-    chapterId: 'ch1',
-    layerTag: '全书基础 · 概念与复杂度',
-    sections: [
-      '数据 > 数据对象 > 数据元素（基本单位）> 数据项（最小不可分割单位）；ADT = (D, S, P)',
-      '四大逻辑结构（集合 / 线性 / 树 / 图）与两大存储结构（顺序隐式连续 vs 链式显式指针）',
-      '算法 5 特性（有穷性 / 确定性 / 可行性 / 输入 / 输出）与「算法 ≠ 程序」',
-      '时间复杂度估算：对数循环、平方根循环、三角二重循环与常见阶增长率排序',
-    ],
-    formulas: [
-      '增长率：$O(1) < O(\\log_2 n) < O(n) < O(n\\log_2 n) < O(n^2) < O(n^3) < O(2^n) < O(n!)$',
-      '常见循环：`while(i<=n) i*=k` $\\Rightarrow O(\\log_k n)$；`while(s<n){i++;s+=i;}` $\\Rightarrow O(\\sqrt{n})$',
-    ],
-    examTraps: '作业一第 10 题原卷漏印 $O(\\sqrt{n})$（已订正）；高效性同时包含时间与空间两维，算法复杂度与硬件配置无关。',
-    pptFile: 'ch01-intro.ppt',
-    textbookDoc: 'Data_Structures_Textbook_Ch1-2.docx',
-  },
-  {
-    chapterId: 'ch2',
-    layerTag: '线性结构核心 · 顺序表与链表',
-    sections: [
-      '顺序表随机存取 $O(1)$、按位插入/删除元素移动次数与平均复杂度推导（A卷654 综2）',
-      '单链表头插法（逆序）vs 尾插法（顺序）、定位 Locate、集合并 Union 代码填空（A卷654 填1–3）',
-      '单链表插删防断链顺序（先接后继再改前驱）与双向链表 4 步指针修改',
-      '循环单链表判空/遍历终止与约瑟夫环代码填空（A卷592 填18–20）',
-    ],
-    formulas: [
-      '顺序表地址：$\\text{LOC}(a_i) = \\text{LOC}(a_1) + (i - 1) \\times L$',
-      '插入平均移 $n/2$（第 $i$ 位移 $n-i+1$）；删除平均移 $(n-1)/2$（第 $i$ 位移 $n-i$）',
-    ],
-    examTraps: '带头结点单链表判空为 `head->next == NULL`，不带头结点才是 `head == NULL`；约瑟夫环更新密码是 `rear->key` 而非 `rear->id`！',
-    pptFile: 'ch02-linear-list.ppt',
-    textbookDoc: 'Data_Structures_Textbook_Ch1-2.docx',
-  },
-  {
-    chapterId: 'ch3',
-    layerTag: '受限线性表 · 栈、队列与递归',
-    sections: [
-      '顺序栈/两栈共享空间（`top1+1==top2`）/链栈（链头为栈顶）与合法出栈序列判伪（A卷654 选3）',
-      '循环队列（顺序存储）判空、判满、入队/出队取模与元素个数公式（A卷654 选2/5/填4）',
-      '数制转换（2007→八进制 3727）、表达式转换求值、成对关键词语法检查（A卷592 设3）',
-      '递归系统工作栈与 4×4 迷宫机器人按东南西北顺序的栈模拟填表（A卷592 计2）',
-    ],
-    formulas: [
-      '循环队列（容量 $M$）：队空 `front==rear`；队满 `(rear+1)%M==front`；队长 `(rear-front+M)%M`',
-      '出栈总数卡特兰数：$C_n = \\frac{1}{n+1}\\binom{2n}{n}$；迷宫欲「东南西北」出栈必「北西南东」入栈',
-    ],
-    examTraps: '数组 `A[0..m]` 共 $m+1$ 个单元，取模必用 `%(m+1)`！链队列删唯一结点需同时修改头、尾指针。',
-    pptFile: 'ch03-stack-queue.ppt',
-    textbookDoc: 'Data_Structures_Textbook_Ch3.docx',
-  },
-  {
-    chapterId: 'ch4',
-    layerTag: '字符线性表 · 串与 KMP 模式匹配',
-    sections: [
-      '空串 vs 空格串、字典序比较（`"abd" > "abcd"`）、子串操作 `con/len/subs`（A卷592 填3/15）',
-      '串的三种存储结构：定长顺序、堆分配动态存储、块链存储',
-      '朴素模式匹配 BF 算法回溯（`i = i - j + 1`，最坏 $O(mn)$）',
-      'KMP 无回溯思想与模式串 `\'abaabcabc\'` 逐位手算 `next` 数组（A卷654 综4）',
-    ],
-    formulas: [
-      'KMP 匹配时间复杂度 $O(n+m)$，附加空间 $O(m)$',
-      '`abaabcabc` 1-based `next = [0,1,1,2,2,3,1,2,3]`（0-based 全体减 1）',
-    ],
-    examTraps: '`next[j]` 只统计前 $j-1$ 个字符（不含第 $j$ 位本身）的最长相等真前后缀！审题注意子串下标从 1 开始还是从 0 开始。',
-    pptFile: 'ch04-kmp.ppt',
-    textbookDoc: 'Data_Structures_Textbook_Ch4-5.docx',
-  },
-  {
-    chapterId: 'ch5',
-    layerTag: '线性表推广 · 数组、稀疏矩阵与广义表',
-    sections: [
-      '多维数组按行优先与按列优先地址公式、正整数矩阵鞍点代码（A卷592 填21–23）',
-      '对称矩阵与 0-based 下三角矩阵一维压缩映射（A卷654 综1）',
-      '稀疏矩阵三元组表与快速转置 `num[]` / `cpot[]` 箭路追踪（A卷654 综3）',
-      '广义表长度/深度与 `head()` / `tail()` 链式提取原子（A卷592 填13）',
-    ],
-    formulas: [
-      '0-based 下三角（$i\\ge j$）：$k = i(i+1)/2 + j$；上三角常量 $c \\to M[n(n+1)/2]$',
-      '快速转置：`cpot[1]=1`，`cpot[col]=cpot[col-1]+num[col-1]`，时间 $O(nu+tu)$',
-    ],
-    examTraps: '作业一数组选 2/3 原 PDF 黄色高亮有两处错（已勘误）：列优先需乘「行数」，三元组转置对换行列后还必须重新排序！',
-    pptFile: 'ch05-array-glist.ppt',
-    textbookDoc: 'Data_Structures_Textbook_Ch4-5.docx',
-  },
-  {
-    chapterId: 'ch6',
-    layerTag: '期末核心重镇 · 树、二叉树与哈夫曼',
-    sections: [
-      '一般树度数公式（A卷654 选8）与二叉树 5 大性质、二叉链表 $n+1$ 空链（A卷654 选10 / 592 填12）',
-      '先/中/后/层序遍历、由（先+中）或（中+后）唯一还原二叉树（A卷654 选9/综5）与最大宽度递归（592 填24–25）',
-      '线索二叉树（中序/先序/后序特点）与树、森林 ↔ 二叉树相互转换（孩子兄弟法）',
-      '哈夫曼树规范建树、8 字母前缀编码（A卷654 综6）与文件压缩算法设计（A卷592 设1）',
-    ],
-    formulas: [
-      '一般树叶子：$n_0 = 1 + \\sum(i-1)n_i$；二叉树：$n_0 = n_2 + 1$；完全树高 $= \\lfloor\\log_2 n\\rfloor + 1$',
-      '哈夫曼树总结点数 $= 2n_0 - 1$，$\\text{WPL} = \\sum w_i l_i =$ 所有分支结点权值之和',
-    ],
-    examTraps: '树后根遍历 = 对应二叉树**中序**遍历（不是后序！）；后序线索树求后继仍需栈或双亲；50 叶子二叉树最少 $2\\times 50-1=99$ 结点。',
-    pptFile: 'ch06-tree.ppt',
-    textbookDoc: 'Data_Structures_Textbook_Ch6_Part1.docx',
-  },
-  {
-    chapterId: 'ch7',
-    layerTag: '多对多非线性 · 图、MST、最短路与 AOE',
-    sections: [
-      '完全图边数、简单回路（2 个相同顶点）、连通分量 vs 生成树、邻接矩阵与邻接表',
-      '图的 DFS（递归/栈）与 BFS（队列，无权图最短路）遍历与复杂度',
-      '最小生成树 Prim（加点法 $O(n^2)$）vs Kruskal（加边法 $O(e\\log e)$）步骤差异（A卷592 填17）',
-      '单源最短路径 Dijkstra（公园必经 A 点设计，A卷592 设2）与 12 工序 AOE 关键路径（A卷592 计1）',
-    ],
-    formulas: [
-      '无向完全图 $e=n(n-1)/2$；有向完全图 $e=n(n-1)$；无向图 $\\sum TD(v_i)=2e$',
-      'AOE：$ES=\\max(\\text{前驱}EF)$，$LF=\\min(\\text{后继}LS)$，$TF=LS-ES=0$ 为关键活动',
-    ],
-    examTraps: '注意复习 S107 误写有向图邻接矩阵对称（实际不一定对称）；Dijkstra 严禁负权边；关键活动迟滞 $\\Delta$ 直接使总工期增加 $\\Delta$！',
-    pptFile: 'ch07-graph.ppt',
-    textbookDoc: 'Data_Structures_Textbook_Ch7_Part1.docx',
-  },
-  {
-    chapterId: 'ch8',
-    layerTag: '教材拓展 · 查找与内部排序',
-    sections: [
-      '顺序查找 ASL 与折半查找（仅限有序顺序表，判定树为平衡 BST，最多 $\\lfloor\\log_2 n\\rfloor+1$ 次）',
-      '二叉排序树 BST（中序有序）与散列表（除留余数、线性探测聚集 vs 拉链法）',
-      '简单排序（直插/冒泡/简单选择）vs 高效排序（希尔/快排/堆排/归并）复杂度与稳定性对比',
-    ],
-    formulas: [
-      '折半查找：$O(\\log_2 n)$；装填因子：$\\alpha = n / m$',
-      '不稳定排序口诀：「快些选堆」（快速、希尔、简单选择、堆排序），其余插/冒/归/基皆稳定',
-    ],
-    examTraps: '基本有序时直接插入最优 $O(n)$，而快速排序反而退化为最坏 $O(n^2)$；Top-K 问题首选堆排序。',
-    pptFile: 'final-review.pptx',
-    textbookDoc: 'Data_Structures_Textbook_Ch8.docx',
-  },
-];
-
 const STRUCTURE_COMPARE_ROWS = [
   {
     struct: '顺序表 / 数组',
@@ -314,8 +168,8 @@ const SORT_COMPARE_ROWS = [
 
 interface KnowledgeFrameworkProps {
   chapters: Chapter[];
-  cards: KnowledgeCard[];
-  problems: Problem[];
+  cardIndex: StudyCardSummary[];
+  problemIndex: StudyProblemSummary[];
   userState: UserAnnotationState;
   mockPractice: MockPracticeState;
   resumeState: ResumeState;
@@ -325,6 +179,8 @@ interface KnowledgeFrameworkProps {
   manifestLoading: boolean;
   manifestError: string | null;
   onRetryManifest: () => void;
+  onClearResume: () => void;
+  onExportNotesMd: () => void;
   onSwitchView: (view: 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader') => void;
   onJumpToCard: (cardId: string) => void;
   onJumpToProblem: (problemId: string) => void;
@@ -340,8 +196,8 @@ interface KnowledgeFrameworkProps {
 
 export function KnowledgeFramework({
   chapters,
-  cards,
-  problems,
+  cardIndex,
+  problemIndex,
   userState,
   mockPractice,
   resumeState,
@@ -351,6 +207,8 @@ export function KnowledgeFramework({
   manifestLoading,
   manifestError,
   onRetryManifest,
+  onClearResume,
+  onExportNotesMd,
   onSwitchView,
   onJumpToCard,
   onJumpToProblem,
@@ -399,31 +257,32 @@ export function KnowledgeFramework({
     const map: Record<string, { cards: number; problems: number }> = {};
     chapters.forEach((ch) => {
       map[ch.id] = {
-        cards: cards.filter((c) => c.chapterId === ch.id).length,
-        problems: problems.filter((p) => p.chapterId === ch.id).length,
+        cards: cardIndex.filter((c) => c.chapterId === ch.id).length,
+        problems: problemIndex.filter((p) => p.chapterId === ch.id).length,
       };
     });
     return map;
-  }, [chapters, cards, problems]);
+  }, [chapters, cardIndex, problemIndex]);
 
   const chapterMasteryRows = useMemo(() => {
     const subs = mockPractice.paperSubmissions;
     const latestQuizAcc = subs.length > 0 ? subs[0].accuracyPct : null;
-    return chapters.map((ch) => {
-      const chCards = cards.filter((c) => c.chapterId === ch.id);
+    const rows = chapters.map((ch) => {
+      const chCards = cardIndex.filter((c) => c.chapterId === ch.id);
       let anchorsTotal = 0;
       let anchorsDone = 0;
       for (const c of chCards) {
-        anchorsTotal += c.anchors.length;
-        anchorsDone += c.anchors.filter((_, idx) => Boolean(userState.checkedIds[`${c.id}-a-${idx}`])).length;
+        anchorsTotal += c.anchorCount;
+        for (let idx = 0; idx < c.anchorCount; idx += 1) {
+          if (userState.checkedIds[`${c.id}-a-${idx}`]) anchorsDone += 1;
+        }
       }
       const cardPct = anchorsTotal > 0 ? Math.round((anchorsDone / anchorsTotal) * 100) : 0;
 
-      const chProbs = problems.filter((p) => p.chapterId === ch.id);
+      const chProbs = problemIndex.filter((p) => p.chapterId === ch.id);
       const probsDone = chProbs.filter((p) => Boolean(userState.solvedProblems[p.id])).length;
       const probPct = chProbs.length > 0 ? Math.round((probsDone / chProbs.length) * 100) : null;
 
-      // Chapter quiz accuracy from paper submissions matching chapter keywords if available
       const chTitleShort = ch.title.slice(0, 2);
       const chSubs = subs.filter(
         (s) =>
@@ -440,6 +299,7 @@ export function KnowledgeFramework({
       if (probPct !== null) parts.push(probPct);
       if (quizPct !== null) parts.push(quizPct);
       const overallPct = Math.round(parts.reduce((a, b) => a + b, 0) / parts.length);
+      const started = anchorsDone > 0 || probsDone > 0 || quizPct !== null;
 
       let weakestKind: 'cards' | 'problems' | 'quiz' = 'cards';
       let weakestLabel = '补强考点卡';
@@ -464,16 +324,29 @@ export function KnowledgeFramework({
         probPct,
         quizPct: quizPct ?? latestQuizAcc,
         hasDirectQuiz: quizPct !== null,
+        started,
         overallPct,
         weakestKind,
         weakestLabel,
       };
     });
-  }, [chapters, cards, problems, userState, mockPractice.paperSubmissions]);
+
+    const anyStarted = rows.some((r) => r.started);
+    if (anyStarted) {
+      return [...rows].sort((a, b) => a.overallPct - b.overallPct || a.ch.num - b.ch.num);
+    }
+    return rows;
+  }, [chapters, cardIndex, problemIndex, userState, mockPractice.paperSubmissions]);
+
+  const hasAnyMasteryData = useMemo(
+    () => chapterMasteryRows.some((r) => r.started),
+    [chapterMasteryRows],
+  );
 
   const hasResume = Boolean(
     resumeState.knowledgeCardId || resumeState.problemId || resumeState.paperId || dueSrsCount > 0,
   );
+  const resumeRelTime = formatRelativeTime(resumeState.updatedAt);
 
   return (
     <div className="framework-page">
@@ -492,12 +365,21 @@ export function KnowledgeFramework({
               <div className="btn-group">
                 <button
                   type="button"
-                  className="btn btn--secondary btn--xs"
+                  className="btn btn--secondary btn--sm"
                   onClick={() => window.print()}
                   title="将 8 章高频公式、真题避坑与两张速查表排成 A4 双栏黑白打印版（适合 A卷592 开卷考场）"
                 >
-                  <Printer size={13} aria-hidden="true" />
+                  <Printer size={14} aria-hidden="true" />
                   <span>打印 A4 速查纸</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={onExportNotesMd}
+                  title="汇总导出所有考点个人笔记、已掌握打卡与错题本（Markdown）"
+                >
+                  <FileText size={14} aria-hidden="true" />
+                  <span>导出我的笔记</span>
                 </button>
                 <UsageTipPopover
                   label="使用说明"
@@ -579,6 +461,7 @@ export function KnowledgeFramework({
           <div className="resume-strip__head">
             <Clock size={15} aria-hidden="true" />
             <strong>继续学习</strong>
+            {resumeRelTime && <span className="resume-strip__time">{resumeRelTime}</span>}
           </div>
           <div className="resume-strip__actions">
             {dueSrsCount > 0 && (
@@ -595,8 +478,11 @@ export function KnowledgeFramework({
               >
                 <Layers size={13} aria-hidden="true" />
                 <span>
-                  续刷：{resumeState.paperTitle?.slice(0, 16) ?? `套卷 ${resumeState.paperId}`} 第{' '}
+                  续刷：{resumeState.paperTitle?.slice(0, 14) ?? `套卷 ${resumeState.paperId}`} 第{' '}
                   {(resumeState.questionIdx ?? 0) + 1} 题
+                  {resumeState.paperUpdatedAt
+                    ? ` · ${formatRelativeTime(resumeState.paperUpdatedAt)}`
+                    : ''}
                 </span>
               </button>
             )}
@@ -608,7 +494,10 @@ export function KnowledgeFramework({
               >
                 <ClipboardCheck size={13} aria-hidden="true" />
                 <span>
-                  续看真题：{stripMarkdownPlain(resumeState.problemTitle ?? '').slice(0, 16)}
+                  续看真题：{stripMarkdownPlain(resumeState.problemTitle ?? '').slice(0, 14)}
+                  {resumeState.problemUpdatedAt
+                    ? ` · ${formatRelativeTime(resumeState.problemUpdatedAt)}`
+                    : ''}
                 </span>
               </button>
             )}
@@ -620,8 +509,22 @@ export function KnowledgeFramework({
               >
                 <BookOpen size={13} aria-hidden="true" />
                 <span>
-                  续读考点：{stripMarkdownPlain(resumeState.knowledgeCardTitle ?? '').slice(0, 16)}
+                  续读考点：{stripMarkdownPlain(resumeState.knowledgeCardTitle ?? '').slice(0, 14)}
+                  {resumeState.knowledgeCardUpdatedAt
+                    ? ` · ${formatRelativeTime(resumeState.knowledgeCardUpdatedAt)}`
+                    : ''}
                 </span>
+              </button>
+            )}
+            {(resumeState.paperId || resumeState.problemId || resumeState.knowledgeCardId) && (
+              <button
+                type="button"
+                className="btn btn--ghost btn--xs"
+                onClick={onClearResume}
+                title="清除最近学习记录"
+              >
+                <Trash2 size={13} aria-hidden="true" />
+                <span>清除</span>
               </button>
             )}
           </div>
@@ -890,25 +793,51 @@ export function KnowledgeFramework({
           <div>
             <h2 className="fw-section__title">各章掌握热力图</h2>
             <p className="fw-section__sub">
-              综合每章的考点打卡、真题掌握与刷题表现，一键直达当前最薄弱环节。
+              {hasAnyMasteryData
+                ? '已按薄弱程度从低到高排序，优先攻克排在最前的章节。'
+                : '尚未记录复习进度，推荐先从第 1 章考点卡起步，或直接刷一套广工 A 卷摸底。'}
             </p>
           </div>
+          {!hasAnyMasteryData && (
+            <div className="btn-group">
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => onJumpToChapterCards('ch1')}
+              >
+                <span>从第 1 章考点卡开始</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => onJumpToPaper(1)}
+              >
+                <span>先刷 A卷654 摸底</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="mastery-map">
-          {chapterMasteryRows.map((row) => {
-            const tone =
-              row.overallPct >= 80
+          {chapterMasteryRows.map((row, idx) => {
+            const tone = !row.started
+              ? 'mastery-row__pct--idle'
+              : row.overallPct >= 80
                 ? 'mastery-row__pct--ok'
                 : row.overallPct >= 40
                   ? 'mastery-row__pct--mid'
                   : 'mastery-row__pct--low';
+            const isPriorityWeak = hasAnyMasteryData && idx === 0 && row.overallPct < 80;
             return (
               <div key={row.ch.id} className="mastery-row">
                 <div className="mastery-row__name">
-                  <strong>
-                    {row.ch.num === 8 ? '第8–9章' : `第${row.ch.num}章`} {row.ch.title}
-                  </strong>
+                  <div className="mastery-row__title-line">
+                    <strong>
+                      {row.ch.num === 8 ? '第8–9章' : `第${row.ch.num}章`} {row.ch.title}
+                    </strong>
+                    {isPriorityWeak && <span className="badge badge--warning">优先补强</span>}
+                  </div>
                   <span className="mastery-row__stats num">
                     考点 {row.anchorsDone}/{row.anchorsTotal}
                     {row.probsTotal > 0 ? ` · 真题 ${row.probsDone}/${row.probsTotal}` : ''}
@@ -919,22 +848,25 @@ export function KnowledgeFramework({
                   <div className="mini-progress mini-progress--md">
                     <span
                       className={`mini-progress__fill ${tone}`}
-                      style={{ width: `${Math.max(4, row.overallPct)}%` }}
+                      style={{ width: row.started ? `${Math.max(4, row.overallPct)}%` : '0%' }}
                     />
                   </div>
-                  <span className={`mastery-row__pct num ${tone}`}>{row.overallPct}%</span>
+                  <span className={`mastery-row__pct num ${tone}`}>
+                    {row.started ? `${row.overallPct}%` : '未开始'}
+                  </span>
                 </div>
                 <button
                   type="button"
                   className="btn btn--secondary btn--xs"
                   onClick={() => {
-                    if (row.weakestKind === 'cards') onJumpToChapterCards(row.ch.id);
+                    if (!row.started) onJumpToChapterCards(row.ch.id);
+                    else if (row.weakestKind === 'cards') onJumpToChapterCards(row.ch.id);
                     else if (row.weakestKind === 'problems') onJumpToChapterProblems(row.ch.id);
                     else onJumpToChapterQuiz(row.ch.id);
                   }}
                 >
-                  <span>{row.weakestLabel}</span>
-                  <ArrowRight size={12} aria-hidden="true" />
+                  <span>{row.started ? row.weakestLabel : '开始本章'}</span>
+                  <ArrowRight size={13} aria-hidden="true" />
                 </button>
               </div>
             );
@@ -942,7 +874,7 @@ export function KnowledgeFramework({
         </div>
       </section>
 
-      {/* Section 2: Chapter Blueprint Cards (2-column grid, printable A4) */}
+      {/* Section 2: Chapter Blueprint Cards (2-column grid, build-time pre-rendered KaTeX, printable A4) */}
       <section className="fw-section print-section" aria-label="分章知识框架蓝图">
         <div className="fw-section__head">
           <div>
@@ -954,7 +886,7 @@ export function KnowledgeFramework({
         </div>
 
         <div className="blueprint-grid">
-          {CHAPTER_BLUEPRINTS.map((bp) => {
+          {RENDERED_CHAPTER_BLUEPRINTS.map((bp) => {
             const ch = chapters.find((c) => c.id === bp.chapterId);
             const st = chapterStats[bp.chapterId] ?? { cards: 0, problems: 0 };
             return (
@@ -973,19 +905,19 @@ export function KnowledgeFramework({
                 </header>
 
                 <ul className="blueprint-list">
-                  {bp.sections.map((s, idx) => (
-                    <li key={idx}>
-                      <RichInline text={s} />
-                    </li>
+                  {bp.sectionsHtml.map((html, idx) => (
+                    <li key={idx} dangerouslySetInnerHTML={{ __html: html }} />
                   ))}
                 </ul>
 
                 <div className="blueprint-formulas">
                   <div className="blueprint-formulas__label">高频公式与速算结论</div>
-                  {bp.formulas.map((f, idx) => (
-                    <div key={idx} className="blueprint-formula-line">
-                      <RichInline text={f} />
-                    </div>
+                  {bp.formulasHtml.map((html, idx) => (
+                    <div
+                      key={idx}
+                      className="blueprint-formula-line"
+                      dangerouslySetInnerHTML={{ __html: html }}
+                    />
                   ))}
                 </div>
 
@@ -993,7 +925,7 @@ export function KnowledgeFramework({
                   <AlertTriangle size={15} className="callout__icon" aria-hidden="true" />
                   <div className="callout__body">
                     <strong>真题避坑：</strong>
-                    <RichInline text={bp.examTraps} />
+                    <span dangerouslySetInnerHTML={{ __html: bp.examTrapsHtml }} />
                   </div>
                 </div>
 
