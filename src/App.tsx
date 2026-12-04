@@ -753,50 +753,55 @@ export default function App() {
               role="tab"
               className="primary-tab"
               aria-selected={activeView === 'framework'}
+              title="查看 9 张高清动态缩放思维导图，下载全部 41 份原始课件、真题与 MOOC 讲义"
               onClick={() => setActiveView('framework')}
             >
               <Network size={15} aria-hidden="true" />
-              <span>思维导图</span>
+              <span>导图与资料</span>
             </button>
             <button
               type="button"
               role="tab"
               className="primary-tab"
               aria-selected={activeView === 'knowledge'}
+              title="24 张分章考纲精读卡片，对照教材逐字原文记录笔记与打卡"
               onClick={() => setActiveView('knowledge')}
             >
               <BookOpen size={15} aria-hidden="true" />
-              <span>考纲精读</span>
+              <span>考点精读</span>
             </button>
             <button
               type="button"
               role="tab"
               className="primary-tab"
               aria-selected={activeView === 'problems'}
+              title="26 道两套广工 A 卷真题深度精讲：分步思路、动态图解与满分答案"
               onClick={() => setActiveView('problems')}
             >
               <ClipboardCheck size={15} aria-hidden="true" />
-              <span>题型回顾</span>
+              <span>真题精讲</span>
             </button>
             <button
               type="button"
               role="tab"
               className="primary-tab"
               aria-selected={activeView === 'mockbank'}
+              title="22 套试卷共 849 题在线刷题、自动判分、错题本与历次正确率曲线"
               onClick={() => setActiveView('mockbank')}
             >
               <Layers size={15} aria-hidden="true" />
-              <span>刷题程序</span>
+              <span>在线刷题</span>
             </button>
             <button
               type="button"
               role="tab"
               className="primary-tab"
               aria-selected={activeView === 'reader'}
+              title="全文秒搜 16,824 段教材 Word、980 页原版 PPT 与 375 页真题/作业/MOOC PDF"
               onClick={() => setActiveView('reader')}
             >
               <Search size={15} aria-hidden="true" />
-              <span>资料定位</span>
+              <span>全文检索</span>
             </button>
           </nav>
 
@@ -816,35 +821,41 @@ export default function App() {
       </header>
 
       <main id="main-workspace" className="workspace">
-        {activeView !== 'framework' && activeView !== 'mockbank' && (
-          <section className="ledger-strip" aria-label="课程考试范围与语料统计">
+        {activeView === 'knowledge' && (
+          <section className="view-guide-bar" aria-label="考点精读功能说明">
             <div>
-              <h1 className="ledger-strip__title">算法与数据结构 · 期末精读与题型回顾工作台</h1>
-              <p className="ledger-strip__desc">
-                基于你的课程资料包（9 份 2025 课堂与总复习 PPT、2022–2023 两套广工 A 卷真题、两次官方作业与第 1–10 章教材 Word 全文）。每道题型精讲均可一键直达教材原文段落与高清原版课件。
+              <h1 className="view-guide-bar__title">考点精读 · 24 张高频考纲卡片</h1>
+              <p className="view-guide-bar__desc">
+                怎么用：左侧选考点，上方蓝色块是<strong>提炼速记要点</strong>，下方靛蓝左栏是<strong>教材逐字原文</strong>、右栏可打勾掌握并写你自己的笔记。
               </p>
             </div>
+            <span className="tag tag--accent num">共 {studyData.meta.verifiedQuotesCount} 处教材原文定位</span>
+          </section>
+        )}
 
-            <div className="exam-stats" aria-label="真实收录统计">
-              <div className="exam-stat">
-                <span className="exam-stat__val">{studyData.meta.verifiedQuotesCount}</span>
-                <span className="exam-stat__label">核对教材定位引文</span>
-              </div>
-              <div className="exam-stat">
-                <span className="exam-stat__val">{studyData.problems.length}</span>
-                <span className="exam-stat__label">真题全题型精讲</span>
-              </div>
-              <div className="exam-stat">
-                <span className="exam-stat__val">{mockDataset?.summary.totalQuestions ?? 849}</span>
-                <span className="exam-stat__label">可循环刷题总题量</span>
-              </div>
-              <div className="exam-stat">
-                <span className="exam-stat__val">
-                  {(studyData.meta.wordParagraphsIndexed + studyData.meta.pptSlidesIndexed).toLocaleString()}
-                </span>
-                <span className="exam-stat__label">可检索教材/PPT 单元</span>
-              </div>
+        {activeView === 'problems' && (
+          <section className="view-guide-bar" aria-label="真题精讲功能说明">
+            <div>
+              <h1 className="view-guide-bar__title">真题精讲 · 两套广工 A 卷全题型拆解（26 题）</h1>
+              <p className="view-guide-bar__desc">
+                怎么区分：黑边白底卡片为<strong>【真题原题题面】</strong>，下方蓝色/绿色卡片为<strong>【辅导思路与标准解答】</strong>，右上角可切换「实战自测 / 完整精讲 / 盲测遮挡」。
+              </p>
             </div>
+            <span className="tag tag--accent num">已掌握 {solvedCount}/{studyData.problems.length}</span>
+          </section>
+        )}
+
+        {activeView === 'reader' && (
+          <section className="view-guide-bar" aria-label="全文检索功能说明">
+            <div>
+              <h1 className="view-guide-bar__title">全文检索 · 教材 Word / 原版 PPT / 真题与 MOOC 讲义</h1>
+              <p className="view-guide-bar__desc">
+                怎么用：输入任意术语或公式名，一键定位到教材原文段落、980 页原版课堂 PPT，或 375 页真题/作业/西北大学 MOOC 讲义高清页码。
+              </p>
+            </div>
+            <span className="tag tag--accent num">
+              可检索 {(studyData.meta.wordParagraphsIndexed + studyData.meta.pptSlidesIndexed + 375).toLocaleString()} 个原文单元
+            </span>
           </section>
         )}
 
@@ -857,6 +868,7 @@ export default function App() {
             manifestLoading={manifestLoading}
             manifestError={manifestError}
             onRetryManifest={fetchManifest}
+            onSwitchView={setActiveView}
             onJumpToChapterCards={handleJumpToChapterCards}
             onJumpToChapterProblems={handleJumpToChapterProblems}
             onJumpToChapterQuiz={handleJumpToChapterQuiz}

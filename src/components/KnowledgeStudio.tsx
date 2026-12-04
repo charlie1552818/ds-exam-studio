@@ -196,7 +196,13 @@ export function KnowledgeStudio({
                   </div>
                 </div>
                 <div className="ppt-well">
-                  <div className="ppt-well__source">核心提炼 · {activeCard.pptPriority.source}</div>
+                  <div className="role-bar">
+                    <div className="role-bar__left">
+                      <span className="role-pill role-pill--ai">AI 提炼 · 课件考纲要点</span>
+                      <span className="role-hint">{activeCard.pptPriority.source}</span>
+                    </div>
+                    <span className="role-hint">由原版 PPT 与考纲提炼，下方可核对教材原句</span>
+                  </div>
                   <ul className="ppt-list">
                     {activeCard.pptPriority.points.map((pt, i) => (
                       <li key={i}>
@@ -225,6 +231,9 @@ export function KnowledgeStudio({
                     return (
                       <article key={noteKey} className="folio-row">
                         <div className="folio-passage">
+                          <div style={{ marginBottom: '6px' }}>
+                            <span className="role-pill role-pill--textbook">教材逐字原文</span>
+                          </div>
                           <p className="folio-text">
                             <HighlightedText text={anc.fullText} highlight={anc.highlight} />
                           </p>

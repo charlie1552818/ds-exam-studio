@@ -1083,8 +1083,15 @@ export function MockExamBank({
                     </div>
                   </header>
 
-                  {/* Question Stem */}
+                  {/* Question Stem — unmistakable pure-white card with dark slate accent */}
                   <div className="stem-box">
+                    <div className="role-bar">
+                      <div className="role-bar__left">
+                        <span className="role-pill role-pill--question">原题题干</span>
+                        <span className="tag">{currentQ.type} · {currentQ.score}</span>
+                      </div>
+                      <span className="role-hint">{currentQ.sourceLabel}</span>
+                    </div>
                     <RichExamContent markdown={currentQ.stemMarkdown} />
                   </div>
 
@@ -1096,9 +1103,11 @@ export function MockExamBank({
                           : 'errata-callout'
                       }
                     >
-                      <AlertTriangle size={15} aria-hidden="true" />
+                      <AlertTriangle size={15} aria-hidden="true" style={{ flexShrink: 0, marginTop: '3px' }} />
                       <div>
-                        <strong>[{currentQ.errata.tag}] </strong>
+                        <span className="role-pill role-pill--errata" style={{ marginRight: '8px' }}>
+                          {currentQ.errata.tag}
+                        </span>
                         {currentQ.errata.note}
                       </div>
                     </div>
@@ -1116,7 +1125,18 @@ export function MockExamBank({
                       Boolean(showAnswerMap[currentQ.dedupeKey]) ||
                       (quizRuleMode === 'instant' && !isMulti && sel.length > 0);
                     return (
-                      <div className="practice-mcq-list">
+                      <div>
+                        <div className="answer-zone-label">
+                          <span className="role-pill role-pill--act">作答区</span>
+                          <span className="role-hint">
+                            {isMulti
+                              ? '多选题：勾选全部正确项后点下方「提交多选答案」'
+                              : quizRuleMode === 'instant'
+                                ? '即时判分模式：点击任意选项立即对答案'
+                                : '整卷模考模式：选完后点上方「整卷交卷并计分」'}
+                          </span>
+                        </div>
+                        <div className="practice-mcq-list">
                         {currentQ.options.map((opt) => {
                           const picked = sel.includes(opt.key);
                           const isKey = currentQ.answerKeys?.includes(opt.key) ?? false;
@@ -1163,6 +1183,7 @@ export function MockExamBank({
                             提交多选答案（已选：{sel.join('') || '无'}）
                           </button>
                         )}
+                        </div>
                       </div>
                     );
                   })()}
@@ -1170,6 +1191,10 @@ export function MockExamBank({
                   {/* Subjective / Fill-in-the-blank scratchpad & self rating */}
                   {currentQ.options.length === 0 && (
                     <div className="practice-draft-wrap">
+                      <div className="answer-zone-label" style={{ marginTop: '4px', marginBottom: 0 }}>
+                        <span className="role-pill role-pill--act">作答区（填空/主观题）</span>
+                        <span className="role-hint">先写答案，再点「查看标准答案与解析」自评掌握度</span>
+                      </div>
                       <textarea
                         className="personal-note-input"
                         rows={3}
@@ -1213,13 +1238,27 @@ export function MockExamBank({
                     </div>
                   )}
 
-                  {/* Answer & Explanation Reveal */}
+                  {/* Answer & Explanation Reveal — clearly differentiated from exam question */}
                   {(Boolean(showAnswerMap[currentQ.dedupeKey]) ||
-                    (currentQ.options.length > 0 && Boolean(practiceState.submittedKeys[currentQ.dedupeKey]))) && (
-                    <div className="answer-panel" style={{ marginTop: 'var(--space-md)' }}>
-                      <RichExamContent markdown={currentQ.answerMarkdown} />
-                    </div>
-                  )}
+                    (currentQ.options.length > 0 && Boolean(practiceState.submittedKeys[currentQ.dedupeKey]))) && (() => {
+                    const isOfficial = currentQ.answerMarkdown.includes('MOOC 官方平台标准答案');
+                    return (
+                      <div
+                        className={isOfficial ? 'answer-panel answer-panel--official' : 'answer-panel'}
+                        style={{ marginTop: 'var(--space-md)' }}
+                      >
+                        <div className="role-bar">
+                          <div className="role-bar__left">
+                            <span className={isOfficial ? 'role-pill role-pill--official' : 'role-pill role-pill--answer'}>
+                              {isOfficial ? 'MOOC 官方标答与解析' : '参考答案与辅导解析'}
+                            </span>
+                          </div>
+                          <span className="role-hint">以下为答案与辅导说明文字，非原卷题干</span>
+                        </div>
+                        <RichExamContent markdown={currentQ.answerMarkdown} />
+                      </div>
+                    );
+                  })()}
 
                   {/* Quick show-answer toggle for exam mode / unsubmitted */}
                   {currentQ.options.length > 0 &&

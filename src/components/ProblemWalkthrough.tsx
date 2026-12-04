@@ -426,7 +426,10 @@ export function ProblemWalkthrough({
               {/* Stem */}
               <div className="study-block">
                 <div className="study-block__head">
-                  <h3 className="study-block__title">原题题面</h3>
+                  <div className="role-bar__left">
+                    <span className="role-pill role-pill--question">真题原题题面</span>
+                    <span className="role-hint">以下黑边白卡为试卷原始题目文字</span>
+                  </div>
                   <button
                     type="button"
                     className="btn btn--quiet btn--sm"
@@ -645,9 +648,15 @@ export function ProblemWalkthrough({
 
                   {/* Step-by-step walkthrough */}
                   <div className="study-block">
-                    <h3 className="study-block__title">
-                      {activeProblem.type === 'mcq' ? '三、核心推导逻辑' : '二、分步解题精讲'}
-                    </h3>
+                    <div className="role-bar">
+                      <div className="role-bar__left">
+                        <span className="role-pill role-pill--answer">辅导精讲与解题步骤</span>
+                        <h3 className="study-block__title" style={{ margin: 0 }}>
+                          {activeProblem.type === 'mcq' ? '核心推导逻辑' : '分步解题精讲'}
+                        </h3>
+                      </div>
+                      <span className="role-hint">以下为助教拆解与辅导文字，非原题文字</span>
+                    </div>
                     <div className="step-stack">
                       {activeProblem.steps.slice(0, revealedCount).map((st, idx) => (
                         <article

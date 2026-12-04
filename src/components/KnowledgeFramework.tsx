@@ -8,10 +8,9 @@ import {
   FileText,
   Image as ImageIcon,
   Layers,
+  Network,
   Presentation,
   Search,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
 import type {
   Chapter,
@@ -21,6 +20,7 @@ import type {
   Problem,
 } from '../types';
 import { RichInline } from './RichExamContent';
+import { InteractiveMindMapStage } from './InteractiveMindMapStage';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 
@@ -307,6 +307,7 @@ interface KnowledgeFrameworkProps {
   manifestLoading: boolean;
   manifestError: string | null;
   onRetryManifest: () => void;
+  onSwitchView: (view: 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader') => void;
   onJumpToChapterCards: (chapterId: string) => void;
   onJumpToChapterProblems: (chapterId: string) => void;
   onJumpToChapterQuiz: (chapterId: string) => void;
@@ -324,6 +325,7 @@ export function KnowledgeFramework({
   manifestLoading,
   manifestError,
   onRetryManifest,
+  onSwitchView,
   onJumpToChapterCards,
   onJumpToChapterProblems,
   onJumpToChapterQuiz,
@@ -333,7 +335,6 @@ export function KnowledgeFramework({
   onOpenPdf,
 }: KnowledgeFrameworkProps) {
   const [activeMapId, setActiveMapId] = useState<string>('overview');
-  const [zoom, setZoom] = useState<number>(1);
   const [matCategory, setMatCategory] = useState<string>('all');
   const [matQuery, setMatQuery] = useState<string>('');
   const [previewImgUrl, setPreviewImgUrl] = useState<{ url: string; title: string } | null>(null);
@@ -404,6 +405,69 @@ export function KnowledgeFramework({
             <span className="exam-stat__label">份可查可下资料</span>
           </div>
         </div>
+      </section>
+
+      {/* 5-Card Functional Role Guide — makes all 5 workspace tabs crystal clear at a glance */}
+      <section className="role-guide-grid" aria-label="五大核心功能速览">
+        <button
+          type="button"
+          className="role-guide-card role-guide-card--active"
+          onClick={() => document.getElementById('mindmap-section')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          <div className="role-guide-card__head">
+            <span className="role-guide-card__icon"><Network size={15} aria-hidden="true" /></span>
+            <span>1. 导图与资料库</span>
+          </div>
+          <span className="role-guide-card__desc">本页：9 张矢量思维导图滚轮动态放大 + 41 份原始课件/讲义/Word 下载</span>
+        </button>
+
+        <button
+          type="button"
+          className="role-guide-card"
+          onClick={() => onSwitchView('knowledge')}
+        >
+          <div className="role-guide-card__head">
+            <span className="role-guide-card__icon"><BookOpen size={15} aria-hidden="true" /></span>
+            <span>2. 考点精读卡</span>
+          </div>
+          <span className="role-guide-card__desc">24 张分章高频考点提炼 + 教材逐字原文左右对照，可写笔记打卡</span>
+        </button>
+
+        <button
+          type="button"
+          className="role-guide-card"
+          onClick={() => onSwitchView('problems')}
+        >
+          <div className="role-guide-card__head">
+            <span className="role-guide-card__icon"><ClipboardCheck size={15} aria-hidden="true" /></span>
+            <span>3. 真题全题型精讲</span>
+          </div>
+          <span className="role-guide-card__desc">两套广工 A 卷 26 道真题分步拆解、动态算法图解与考场满分答案</span>
+        </button>
+
+        <button
+          type="button"
+          className="role-guide-card"
+          onClick={() => onSwitchView('mockbank')}
+        >
+          <div className="role-guide-card__head">
+            <span className="role-guide-card__icon"><Layers size={15} aria-hidden="true" /></span>
+            <span>4. 在线循环刷题</span>
+          </div>
+          <span className="role-guide-card__desc">22 套卷共 849 题（含 MOOC 期末与全部 8 套单元测验），自动判分+错题本</span>
+        </button>
+
+        <button
+          type="button"
+          className="role-guide-card"
+          onClick={() => onSwitchView('reader')}
+        >
+          <div className="role-guide-card__head">
+            <span className="role-guide-card__icon"><Search size={15} aria-hidden="true" /></span>
+            <span>5. 全文资料检索</span>
+          </div>
+          <span className="role-guide-card__desc">秒搜 16,824 段教材 Word、980 页原版 PPT 与 375 页真题/MOOC 讲义</span>
+        </button>
       </section>
 
       {/* Quick Action Strip for Exams & Homework */}
@@ -478,48 +542,18 @@ export function KnowledgeFramework({
         </button>
       </section>
 
-      {/* Section 1: 9 R Vector SVG Mind Maps */}
-      <section className="fw-section" aria-label="全书与分章矢量思维导图">
+      {/* Section 1: 9 R Vector SVG Mind Maps with Dynamic Wheel Zoom, Drag Pan & Fullscreen */}
+      <section id="mindmap-section" className="fw-section" aria-label="全书与分章矢量思维导图">
         <div className="fw-section__head">
           <div>
-            <h2 className="fw-section__title">一、全书总纲与分章高清矢量思维导图（9 张）</h2>
+            <h2 className="fw-section__title">一、全书总纲与分章高清矢量思维导图（9 张 · 支持动态放大）</h2>
             <p className="fw-section__sub">
-              基于广工 2025 课堂课件、126 页总复习 PPT、两套 A 卷真题及教材 Word 用 R 4.6.1 `svglite` 绘制，无限缩放不失真，支持一键下载 SVG。
+              直接把鼠标移到图上滚轮即可无级放大（60%–450%）、按住拖拽平移、双击定点放大，或点「全屏放大看细节」沉浸浏览。
             </p>
-          </div>
-          <div className="mindmap-toolbar">
-            <button
-              type="button"
-              className="btn btn--quiet btn--sm"
-              onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
-              aria-label="缩小导图"
-            >
-              <ZoomOut size={14} aria-hidden="true" />
-            </button>
-            <span className="tag num">{Math.round(zoom * 100)}%</span>
-            <button
-              type="button"
-              className="btn btn--quiet btn--sm"
-              onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.15).toFixed(2))))}
-              aria-label="放大导图"
-            >
-              <ZoomIn size={14} aria-hidden="true" />
-            </button>
-            <button type="button" className="btn btn--quiet btn--sm" onClick={() => setZoom(1)}>
-              适宽
-            </button>
-            <a
-              className="btn btn--accent-outline btn--sm"
-              href={`${baseUrl}mindmaps/${activeMap.file}`}
-              download={activeMap.file}
-            >
-              <Download size={14} aria-hidden="true" />
-              下载 SVG
-            </a>
           </div>
         </div>
 
-        <div className="chapter-tabs" role="tablist" aria-label="切换思维导图">
+        <div className="chapter-tabs" role="tablist" aria-label="切换思维导图" style={{ marginBottom: '12px' }}>
           {MIND_MAPS.map((m) => (
             <button
               key={m.id}
@@ -528,56 +562,51 @@ export function KnowledgeFramework({
               className="chapter-chip"
               aria-selected={activeMapId === m.id}
               aria-pressed={activeMapId === m.id}
-              onClick={() => {
-                setActiveMapId(m.id);
-                setZoom(1);
-              }}
+              onClick={() => setActiveMapId(m.id)}
             >
               {m.label}
             </button>
           ))}
         </div>
 
-        <div className="mindmap-stage">
-          <div className="mindmap-viewport">
-            <img
-              src={`${baseUrl}mindmaps/${activeMap.file}`}
-              alt={activeMap.caption}
-              className="mindmap-img"
-              style={{ width: `${Math.round(zoom * 100)}%`, maxWidth: 'none' }}
-            />
-          </div>
-          <div className="mindmap-caption">
-            <span>{activeMap.caption}</span>
-            {activeMap.chapterId !== 'all' && (
-              <div className="mock-pager">
-                <button
-                  type="button"
-                  className="btn btn--quiet btn--sm"
-                  onClick={() => onJumpToChapterCards(activeMap.chapterId)}
-                >
-                  <BookOpen size={13} aria-hidden="true" />
-                  本章考纲精读
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--quiet btn--sm"
-                  onClick={() => onJumpToChapterProblems(activeMap.chapterId)}
-                >
-                  <ClipboardCheck size={13} aria-hidden="true" />
-                  本章真题精讲
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--primary btn--sm"
-                  onClick={() => onJumpToChapterQuiz(activeMap.chapterId)}
-                >
-                  <Layers size={13} aria-hidden="true" />
-                  本章刷题
-                </button>
-              </div>
-            )}
-          </div>
+        <InteractiveMindMapStage
+          src={`${baseUrl}mindmaps/${activeMap.file}`}
+          alt={activeMap.caption}
+          downloadName={activeMap.file}
+          title={activeMap.label}
+          subtitle={activeMap.caption}
+        />
+
+        <div className="mindmap-caption" style={{ marginTop: '10px', borderRadius: '8px', background: '#ffffff', border: '1px solid var(--color-rule)', padding: '10px 14px' }}>
+          <span>{activeMap.caption}</span>
+          {activeMap.chapterId !== 'all' && (
+            <div className="mock-pager">
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() => onJumpToChapterCards(activeMap.chapterId)}
+              >
+                <BookOpen size={13} aria-hidden="true" />
+                本章考点精读
+              </button>
+              <button
+                type="button"
+                className="btn btn--quiet btn--sm"
+                onClick={() => onJumpToChapterProblems(activeMap.chapterId)}
+              >
+                <ClipboardCheck size={13} aria-hidden="true" />
+                本章真题精讲
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => onJumpToChapterQuiz(activeMap.chapterId)}
+              >
+                <Layers size={13} aria-hidden="true" />
+                本章在线刷题
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
