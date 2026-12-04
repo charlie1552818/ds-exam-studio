@@ -577,7 +577,7 @@ export function KnowledgeFramework({
           subtitle={activeMap.caption}
         />
 
-        <div className="mindmap-caption" style={{ marginTop: '10px', borderRadius: '8px', background: '#ffffff', border: '1px solid var(--color-rule)', padding: '10px 14px' }}>
+        <div className="mindmap-caption">
           <span>{activeMap.caption}</span>
           {activeMap.chapterId !== 'all' && (
             <div className="mock-pager">
