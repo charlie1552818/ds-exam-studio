@@ -1,6 +1,6 @@
-const SHELL_CACHE = 'ds-studio-shell-v5';
-const RUNTIME_CACHE = 'ds-studio-runtime-v5';
-const MAX_RUNTIME_ENTRIES = 48;
+const SHELL_CACHE = 'ds-studio-shell-v7';
+const RUNTIME_CACHE = 'ds-studio-runtime-v7';
+const MAX_RUNTIME_ENTRIES = 56;
 
 const BASE = self.registration.scope;
 const PRECACHE_URLS = [
@@ -12,12 +12,18 @@ const PRECACHE_URLS = [
 ];
 
 self.addEventListener('install', (event) => {
+  // Prompt-type update: precache new shell, then wait until user clicks 「发现新版本 · 点击刷新」
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(PRECACHE_URLS).catch(() => undefined))
-      .then(() => self.skipWaiting()),
+      .then((cache) => cache.addAll(PRECACHE_URLS).catch(() => undefined)),
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -63,7 +69,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static JS/CSS/fonts/SVGs/JSON/recently opened PDFs: stale-while-revalidate
+  // Static JS/CSS/fonts/SVGs/JSON/PDFs: stale-while-revalidate
   const isCacheableAsset =
     /\.(?:js|css|woff2?|svg|png|json|pdf|webmanifest)$/i.test(url.pathname);
   if (!isCacheableAsset) return;
