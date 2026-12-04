@@ -1,6 +1,6 @@
 {
   "totalFiles": 41,
-  "totalSizeMB": 63.21,
+  "totalSizeMB": 63.25,
   "pptSlidesIndexed": 980,
   "textbookParagraphsIndexed": 16824,
   "syllabusLinesIndexed": 126,
@@ -449,15 +449,15 @@
     {
       "id": "mooc-nwu-docx",
       "category": "西北大学 MOOC 讲义",
-      "title": "西北大学 MOOC《数据结构》第15与21次开课讲义与随堂测验全集（Word汇总）",
+      "title": "西北大学 MOOC《数据结构》第15与21次开课讲义、期末考试、单元测试与随堂测验全集（Word）",
       "fileName": "西北大学MOOC_数据结构_第15与21次开课讲义与习题汇总.docx",
       "urlPath": "materials/mooc-nwu/nwu-mooc-handouts-and-quizzes.docx",
       "ext": "docx",
-      "sizeBytes": 282236,
-      "sizeLabel": "276 KB",
+      "sizeBytes": 325767,
+      "sizeLabel": "318 KB",
       "chapterId": "all",
       "indexed": false,
-      "note": "完整整合 73 份原版讲义全文（322 页）、第 2 章完整 C 程序示例、全部 63 个随堂测验 185 题及核验参考解析与两期单元测验状态清单"
+      "note": "完整整合 73 份原版讲义全文（322 页）、第 2 章完整 C 程序、期末考试 30 题（150 分+4 原图）、第一章单元测试 20 题（含官方标答解析）及 63 个随堂测验 185 题"
     },
     {
       "id": "mooc-ch01",
