@@ -1,0 +1,25 @@
+{
+  "name": "数据结构工作台 · 算法与数据结构期末备考",
+  "short_name": "数据结构工作台",
+  "description": "广工《算法与数据结构》期末复习：9 张纯矢量思维导图、24 张考纲精读卡、26 道真题精讲、849 题循环刷题与 41 份原始资料。",
+  "start_url": "/ds-exam-studio/",
+  "scope": "/ds-exam-studio/",
+  "display": "standalone",
+  "background_color": "#F2EDE2",
+  "theme_color": "#F2EDE2",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/ds-exam-studio/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/ds-exam-studio/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
