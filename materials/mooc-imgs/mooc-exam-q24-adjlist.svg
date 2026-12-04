@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 246" width="460" height="246">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#161614"/></marker></defs>
-<rect width="460" height="246" fill="#FFFFFF"/>
+<rect width="460" height="246" fill="#F8F5EE"/>
 <text x="24" y="45.0" text-anchor="middle" font-family='"Cascadia Mono", "Consolas", monospace' font-size="16" font-weight="600" fill="#161614">1</text>
 <rect x="44" y="18" width="54" height="42" fill="#FFFFFF" stroke="#161614" stroke-width="1.5"/>
 <text x="71" y="45.0" text-anchor="middle" font-family='"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif' font-size="16" font-weight="600" fill="#161614">A</text>
