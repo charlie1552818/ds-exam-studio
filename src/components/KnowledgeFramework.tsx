@@ -382,26 +382,26 @@ export function KnowledgeFramework({
         <div>
           <h1 className="ledger-strip__title">算法与数据结构 · 思维导图与全套资料工作台</h1>
           <p className="ledger-strip__desc">
-            完整收录你文件夹内全部 30 份原始资料（9 份 2025 原版课件与总复习 PPT 共 980 页高清预览、2022–2023 两套广工 A 卷真题、两次官方作业 419 题、9 份完整教材 Word 全文），配套 9 张 R 矢量思维导图、26 道真题全题型精讲与 524 题循环刷题正确率追踪程序。
+            完整收录你本地全部 30 份课程原件（9 份 2025 课堂与总复习 PPT 共 980 页、2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课全部 73 份原版讲义（322 页）与 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲与 709 题循环刷题程序。
           </p>
         </div>
 
         <div className="exam-stats" aria-label="资料统计">
           <div className="exam-stat">
             <span className="exam-stat__val">9</span>
-            <span className="exam-stat__label">张 R 矢量思维导图</span>
+            <span className="exam-stat__label">R 矢量思维导图</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">524</span>
-            <span className="exam-stat__label">题库总题（357 自动判）</span>
+            <span className="exam-stat__val">709</span>
+            <span className="exam-stat__label">题库总题（506 自动判）</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">980</span>
-            <span className="exam-stat__label">页原版 PPT 视觉预览</span>
+            <span className="exam-stat__val">1,302</span>
+            <span className="exam-stat__label">页 PPT 与 MOOC 讲义</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">{manifest?.totalFiles ?? 31}</span>
-            <span className="exam-stat__label">份可查可下原始资料</span>
+            <span className="exam-stat__val">{manifest?.totalFiles ?? 41}</span>
+            <span className="exam-stat__label">份可查可下资料</span>
           </div>
         </div>
       </section>
@@ -416,6 +416,18 @@ export function KnowledgeFramework({
           <Layers size={14} aria-hidden="true" />
           刷 2022–2023 A卷开卷（592）
         </button>
+        <button type="button" className="btn btn--primary btn--sm" onClick={() => onJumpToPaper(11)}>
+          <Layers size={14} aria-hidden="true" />
+          刷西北大学 MOOC 随堂测验（185题）
+        </button>
+        <a
+          className="btn btn--accent-outline btn--sm"
+          href={`${baseUrl}materials/mooc-nwu/nwu-mooc-handouts-and-quizzes.docx`}
+          download="西北大学MOOC_数据结构_第15与21次开课讲义与习题汇总.docx"
+        >
+          <Download size={14} aria-hidden="true" />
+          下载 MOOC 讲义与习题 Word
+        </a>
         <button
           type="button"
           className="btn btn--accent-outline btn--sm"
@@ -741,9 +753,9 @@ export function KnowledgeFramework({
       <section className="fw-section" aria-label="全套课程资料档案库">
         <div className="fw-section__head">
           <div>
-            <h2 className="fw-section__title">四、原文件夹全套资料中心（支持站内预览与原件下载）</h2>
+            <h2 className="fw-section__title">四、全套课程与 MOOC 讲义资料中心（支持站内预览与原件下载）</h2>
             <p className="fw-section__sub">
-              已把你数据结构文件夹内所有课件、真题、作业 PDF、8 张真题原图与 9 份教材 Word 全部公开托管，支持手机/电脑免下载直接翻页预览。
+              公开托管本地全部课件、真题、作业 PDF、8 张真题原图、9 份教材 Word，以及西北大学 MOOC 第 15/21 次开课全部 73 份原版讲义（9 份分章 PDF 合集 + 讲义与习题汇总 Word），手机/电脑免下载直接翻页预览。
             </p>
           </div>
           {manifest && (
@@ -810,6 +822,15 @@ export function KnowledgeFramework({
                   'exam-592-pdf': 'exam592',
                   'hw1-pdf': 'hw1',
                   'hw2-pdf': 'hw2',
+                  'mooc-ch01': 'mooc-ch01',
+                  'mooc-ch02': 'mooc-ch02',
+                  'mooc-ch03': 'mooc-ch03',
+                  'mooc-ch04': 'mooc-ch04',
+                  'mooc-ch05': 'mooc-ch05',
+                  'mooc-ch06': 'mooc-ch06',
+                  'mooc-ch07': 'mooc-ch07',
+                  'mooc-ch08': 'mooc-ch08',
+                  'mooc-ch09': 'mooc-ch09',
                 };
                 return (
                   <article key={f.id} className="material-card">
@@ -858,7 +879,7 @@ export function KnowledgeFramework({
                           站内翻页（{f.pages}页）
                         </button>
                       )}
-                      {isDocx && (
+                      {isDocx && f.indexed && (
                         <button
                           type="button"
                           className="btn btn--accent-outline btn--sm"

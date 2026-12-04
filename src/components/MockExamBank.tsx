@@ -515,7 +515,7 @@ export function MockExamBank({
   if (loading) {
     return (
       <div className="state-panel">
-        <p>正在加载 524 道数据结构完整刷题题库（两套 A 卷 + 两次作业 + 图/查排专项）…</p>
+        <p>正在加载 709 道数据结构完整刷题题库（两套 A 卷 + 两次作业 + 西北大学 MOOC 185 题）…</p>
       </div>
     );
   }
@@ -539,9 +539,9 @@ export function MockExamBank({
           <div>
             <h1 className="ledger-strip__title">循环刷题程序 · 历次正确率追踪中心</h1>
             <p className="ledger-strip__desc">
-              收录 10 套完整试卷共 <strong>{dataset.summary.totalQuestions}</strong> 题（其中{' '}
+              收录 {dataset.papers.length} 套完整试卷共 <strong>{dataset.summary.totalQuestions}</strong> 题（其中{' '}
               <strong>{dataset.summary.gradableCount}</strong> 道单选/多选/判断支持自动判分，{' '}
-              <strong>{dataset.summary.errataCount}</strong> 处原作业 PDF 笔误已标注勘误）。支持反复多轮重刷、自由随机抽题，并永久留存每一次交卷的正确率曲线与错题记录。
+              <strong>{dataset.summary.errataCount}</strong> 处原作业/MOOC 笔误已标注勘误）。支持反复多轮重刷、自由随机抽题，并永久留存每一次交卷的正确率曲线与错题记录。
             </p>
           </div>
           <div className="mock-pager">
@@ -716,7 +716,7 @@ export function MockExamBank({
               setLastSubmission(null);
             }}
           >
-            按套卷刷题（10 套）
+            按套卷刷题（{dataset.papers.length} 套）
           </button>
           <button
             type="button"
@@ -768,7 +768,7 @@ export function MockExamBank({
             aria-pressed={bankTab === 'browse'}
             onClick={() => setBankTab('browse')}
           >
-            全库检索（524）
+            全库检索（{dataset.summary.totalQuestions}）
           </button>
         </div>
 

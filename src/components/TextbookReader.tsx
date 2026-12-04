@@ -147,11 +147,15 @@ export function TextbookReader({
     return list.slice(0, 80);
   }, [pptCorpus, pptDocFilter, query]);
 
-  const pdfResults = useMemo(() => {
+  const pdfResultsAll = useMemo(() => {
     if (!notesCorpus) return [];
     const q = query.trim().toLowerCase();
     return notesCorpus.filter((r) => {
-      if (pdfDocFilter !== 'all' && r.docKey !== pdfDocFilter) return false;
+      if (pdfDocFilter === 'mooc_all') {
+        if (!r.docKey.startsWith('mooc-')) return false;
+      } else if (pdfDocFilter !== 'all' && r.docKey !== pdfDocFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         r.text.toLowerCase().includes(q) ||
@@ -160,6 +164,8 @@ export function TextbookReader({
       );
     });
   }, [notesCorpus, pdfDocFilter, query]);
+
+  const pdfResults = useMemo(() => pdfResultsAll.slice(0, 80), [pdfResultsAll]);
 
   const allChecklist = useMemo(() => {
     const items: Array<{ id: string; source: string; text: string; checked: boolean; custom: string }> = [];
@@ -236,7 +242,7 @@ export function TextbookReader({
             aria-pressed={subTab === 'notesPdf'}
             onClick={() => setSubTab('notesPdf')}
           >
-            真题与作业 PDF（{notesCorpus?.length ?? 53} 页）
+            真题、作业与 MOOC 讲义 PDF（{notesCorpus?.length ?? 375} 页）
           </button>
           <button
             type="button"
@@ -445,16 +451,26 @@ export function TextbookReader({
         </div>
       )}
 
-      {/* SubTab 3: Exam & Homework PDF Search */}
+      {/* SubTab 3: Exam, Homework & NWU MOOC Handouts PDF Search */}
       {subTab === 'notesPdf' && (
         <div>
           <div className="chapter-tabs" style={{ marginBottom: 'var(--space-md)' }}>
             {[
-              ['all', '全部真题与作业 PDF（53 页）'],
+              ['all', `全部 PDF（${notesCorpus?.length ?? 375} 页）`],
               ['exam654', 'A卷闭卷 654（7页）'],
               ['exam592', 'A卷开卷 592（8页）'],
               ['hw1', '第一次作业（15页）'],
               ['hw2', '第二次作业（23页）'],
+              ['mooc_all', '全部西北大学 MOOC 讲义（322页）'],
+              ['mooc-ch01', 'MOOC 第1章 绪论'],
+              ['mooc-ch02', 'MOOC 第2章 线性表'],
+              ['mooc-ch03', 'MOOC 第3章 栈队列'],
+              ['mooc-ch04', 'MOOC 第4章 串'],
+              ['mooc-ch05', 'MOOC 第5章 数组广义表'],
+              ['mooc-ch06', 'MOOC 第6章 树二叉树'],
+              ['mooc-ch07', 'MOOC 第7章 图'],
+              ['mooc-ch08', 'MOOC 第8章 查找'],
+              ['mooc-ch09', 'MOOC 第9章 内部排序'],
             ].map(([k, lb]) => (
               <button
                 key={k}
@@ -467,6 +483,12 @@ export function TextbookReader({
               </button>
             ))}
           </div>
+
+          {notesCorpus && pdfResultsAll.length > 80 && (
+            <p className="fw-section__sub" style={{ marginBottom: 'var(--space-sm)' }}>
+              当前匹配 {pdfResultsAll.length} 页，仅展示前 80 页；输入关键词或选择具体章节可快速精准定位。
+            </p>
+          )}
 
           {notesLoading && <div className="state-panel">正在加载真题与作业 PDF 索引…</div>}
           {notesError && (

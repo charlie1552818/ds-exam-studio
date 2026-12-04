@@ -160,6 +160,7 @@ export function RichInline({ text }: { text: string }) {
 type Block =
   | { kind: 'heading'; text: string }
   | { kind: 'mermaid'; code: string }
+  | { kind: 'image'; alt: string; src: string }
   | { kind: 'code'; lang: string; code: string }
   | { kind: 'table'; headers: string[]; rows: string[][] }
   | { kind: 'list'; items: Array<{ indent: number; text: string }> }
@@ -206,6 +207,14 @@ function parseBlocks(markdown: string): Block[] {
       } else {
         blocks.push({ kind: 'code', lang, code });
       }
+      continue;
+    }
+
+    // Standalone markdown image ![alt](src)
+    const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (imgMatch) {
+      blocks.push({ kind: 'image', alt: imgMatch[1].trim(), src: imgMatch[2].trim() });
+      i += 1;
       continue;
     }
 
@@ -261,6 +270,7 @@ function parseBlocks(markdown: string): Block[] {
       i < lines.length &&
       lines[i].trim() !== '' &&
       !lines[i].trim().startsWith('```') &&
+      !/^!\[([^\]]*)\]\(([^)]+)\)$/.test(lines[i].trim()) &&
       !/^#{2,5}\s+/.test(lines[i].trim()) &&
       !lines[i].trim().startsWith('|') &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
@@ -290,6 +300,17 @@ export function RichExamContent({ markdown }: { markdown: string }) {
         }
         if (block.kind === 'mermaid') {
           return <MermaidDiagram key={idx} code={block.code} />;
+        }
+        if (block.kind === 'image') {
+          const resolvedSrc = /^https?:\/\//i.test(block.src)
+            ? block.src
+            : `${import.meta.env.BASE_URL}${block.src.replace(/^\//, '')}`;
+          return (
+            <figure key={idx} className="rich-exam__figure">
+              <img src={resolvedSrc} alt={block.alt} className="rich-exam__img" loading="lazy" />
+              {block.alt && <figcaption className="rich-exam__figcaption">{block.alt}</figcaption>}
+            </figure>
+          );
         }
         if (block.kind === 'code') {
           return (
