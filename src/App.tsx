@@ -835,7 +835,7 @@ export default function App() {
                 <span className="exam-stat__label">真题全题型精讲</span>
               </div>
               <div className="exam-stat">
-                <span className="exam-stat__val">{mockDataset?.summary.totalQuestions ?? 709}</span>
+                <span className="exam-stat__val">{mockDataset?.summary.totalQuestions ?? 759}</span>
                 <span className="exam-stat__label">可循环刷题总题量</span>
               </div>
               <div className="exam-stat">

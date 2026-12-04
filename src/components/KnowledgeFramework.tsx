@@ -382,7 +382,7 @@ export function KnowledgeFramework({
         <div>
           <h1 className="ledger-strip__title">算法与数据结构 · 思维导图与全套资料工作台</h1>
           <p className="ledger-strip__desc">
-            完整收录你本地全部 30 份课程原件（9 份 2025 课堂与总复习 PPT 共 980 页、2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课全部 73 份原版讲义（322 页）与 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲与 709 题循环刷题程序。
+            完整收录本地全部 30 份课程原件（9 份 2025 课堂与总复习 PPT 共 980 页、2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课全部 73 份原版讲义（322 页）、期末考试 30 题（150 分）、第一章单元测试 20 题及 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲与 759 题循环刷题程序。
           </p>
         </div>
 
@@ -392,8 +392,8 @@ export function KnowledgeFramework({
             <span className="exam-stat__label">R 矢量思维导图</span>
           </div>
           <div className="exam-stat">
-            <span className="exam-stat__val">709</span>
-            <span className="exam-stat__label">题库总题（506 自动判）</span>
+            <span className="exam-stat__val">759</span>
+            <span className="exam-stat__label">题库总题（556 自动判）</span>
           </div>
           <div className="exam-stat">
             <span className="exam-stat__val">1,302</span>
@@ -416,9 +416,13 @@ export function KnowledgeFramework({
           <Layers size={14} aria-hidden="true" />
           刷 2022–2023 A卷开卷（592）
         </button>
+        <button type="button" className="btn btn--primary btn--sm" onClick={() => onJumpToPaper(14)}>
+          <Layers size={14} aria-hidden="true" />
+          刷西北大学 MOOC 期末考试（30题·150分）
+        </button>
         <button type="button" className="btn btn--primary btn--sm" onClick={() => onJumpToPaper(11)}>
           <Layers size={14} aria-hidden="true" />
-          刷西北大学 MOOC 随堂测验（185题）
+          刷 MOOC 随堂与单元测验（205题）
         </button>
         <a
           className="btn btn--accent-outline btn--sm"
