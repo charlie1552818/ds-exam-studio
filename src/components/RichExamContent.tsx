@@ -210,8 +210,8 @@ function parseBlocks(markdown: string): Block[] {
       continue;
     }
 
-    // Standalone markdown image ![alt](src)
-    const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    // Standalone markdown image ![alt](src) — supports nested brackets in alt text
+    const imgMatch = trimmed.match(/^!\[(.+)\]\(([^()\s]+)\)$/);
     if (imgMatch) {
       blocks.push({ kind: 'image', alt: imgMatch[1].trim(), src: imgMatch[2].trim() });
       i += 1;
@@ -270,7 +270,7 @@ function parseBlocks(markdown: string): Block[] {
       i < lines.length &&
       lines[i].trim() !== '' &&
       !lines[i].trim().startsWith('```') &&
-      !/^!\[([^\]]*)\]\(([^)]+)\)$/.test(lines[i].trim()) &&
+      !/^!\[(.+)\]\(([^()\s]+)\)$/.test(lines[i].trim()) &&
       !/^#{2,5}\s+/.test(lines[i].trim()) &&
       !lines[i].trim().startsWith('|') &&
       !/^\s*[-*]\s+/.test(lines[i]) &&
