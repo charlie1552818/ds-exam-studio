@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'ds-studio-shell-v11';
-const RUNTIME_CACHE = 'ds-studio-runtime-v11';
+const SHELL_CACHE = 'ds-studio-shell-v12';
+const RUNTIME_CACHE = 'ds-studio-runtime-v12';
 const MAX_RUNTIME_ENTRIES = 56;
 
 const BASE = self.registration.scope;

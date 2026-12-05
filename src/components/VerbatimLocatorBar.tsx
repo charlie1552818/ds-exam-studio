@@ -24,7 +24,7 @@ type InlineToken =
 function tokenizeInline(segment: string): InlineToken[] {
   const out: InlineToken[] = [];
   const re =
-    /\$\$([^$]+)\$\$|\$([^$\n]+)\$|`([^`\n]+)`|\*\*([^*\n]+)\*\*|(\\(?:frac\{[^{}]+\}\{[^{}]+\}|(?:text|mathrm|operatorname|mathbf)\{[^{}]+\}|(?:times|cdot|le|leq|ge|geq|neq|ne|approx|pm|infty|dots|cdots|ldots|to|rightarrow|leftarrow|Rightarrow|in|notin|subset|cup|cap|lfloor|rfloor|lceil|rceil|log_2|log|sum|prod)\b))/g;
+    /\$\$([^$]+)\$\$|\$([^$\n]+)\$|`([^`\n]+)`|\*\*([^*\n]+)\*\*|(\\(?:sum(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|prod(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|frac\{[^{}]+\}\{[^{}]+\}|(?:text|mathrm|operatorname|mathbf)\{[^{}]+\}|(?:times|cdot|sim|le|leq|ge|geq|neq|ne|approx|pm|infty|dots|cdots|ldots|to|rightarrow|leftarrow|Rightarrow|in|notin|subset|cup|cap|lfloor|rfloor|lceil|rceil|log_2|log|quad|qquad)\b|[{},;]))/g;
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(segment)) !== null) {
@@ -123,15 +123,34 @@ function splitByHighlights(raw: string, highlight?: string): HighlightSlice[] {
     return [{ text: raw, marked: false }];
   }
 
+  // Protect $$...$$ and $...$ math spans so a highlight never splits math delimiters in half
+  const mathSpans: Array<[number, number]> = [];
+  const mathRe = /\$\$[^$]+\$\$|\$[^$\n]+\$/g;
+  let mm: RegExpExecArray | null;
+  while ((mm = mathRe.exec(raw)) !== null) {
+    mathSpans.push([mm.index, mm.index + mm[0].length]);
+  }
+  const snappedRanges: Array<[number, number]> = ranges.map(([s, e]) => {
+    let ns = s;
+    let ne = e;
+    for (const [ms, me] of mathSpans) {
+      if (ns < me && ne > ms) {
+        ns = Math.min(ns, ms);
+        ne = Math.max(ne, me);
+      }
+    }
+    return [ns, ne];
+  });
+
   // Sort and merge overlapping intervals
-  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
-  const merged: Array<[number, number]> = [ranges[0]];
-  for (let i = 1; i < ranges.length; i += 1) {
+  snappedRanges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const merged: Array<[number, number]> = [snappedRanges[0]];
+  for (let i = 1; i < snappedRanges.length; i += 1) {
     const prev = merged[merged.length - 1];
-    if (ranges[i][0] <= prev[1]) {
-      prev[1] = Math.max(prev[1], ranges[i][1]);
+    if (snappedRanges[i][0] <= prev[1]) {
+      prev[1] = Math.max(prev[1], snappedRanges[i][1]);
     } else {
-      merged.push(ranges[i]);
+      merged.push(snappedRanges[i]);
     }
   }
 

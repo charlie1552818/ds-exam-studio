@@ -97,8 +97,7 @@ export function KnowledgeStudio({
   const [studioMode, setStudioMode] = useState<StudioMode>(() => {
     try {
       const sp = new URLSearchParams(window.location.search);
-      if (sp.get('mode') === 'walkthrough') return 'walkthrough';
-      if (sp.get('card')) return 'cards';
+      if (sp.get('mode') === 'cards') return 'cards';
     } catch {
       // ignore
     }
@@ -518,7 +517,7 @@ export function KnowledgeStudio({
         </div>
 
         <div className="book-walkthrough-bar__controls">
-          <div className="segmented" role="group" aria-label="切换勾教材视图">
+          <div className="segmented segmented--book-mode" role="group" aria-label="切换勾教材视图">
             <button
               type="button"
               className="segmented__btn"
