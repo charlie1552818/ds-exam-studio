@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, X, ZoomIn } from 'lucide-react';
 import katex from 'katex';
 
 let mermaidInitialized = false;
@@ -359,6 +359,16 @@ function parseBlocks(markdown: string): Block[] {
 
 export function RichExamContent({ markdown }: { markdown: string }) {
   const blocks = useMemo(() => parseBlocks(markdown), [markdown]);
+  const [zoomImg, setZoomImg] = useState<{ src: string; alt: string } | null>(null);
+
+  useEffect(() => {
+    if (!zoomImg) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomImg(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomImg]);
 
   return (
     <div className="rich-exam">
@@ -379,8 +389,23 @@ export function RichExamContent({ markdown }: { markdown: string }) {
             : `${import.meta.env.BASE_URL}${block.src.replace(/^\//, '')}`;
           return (
             <figure key={idx} className="rich-exam__figure">
-              <img src={resolvedSrc} alt={block.alt} className="rich-exam__img" loading="lazy" />
-              {block.alt && <figcaption className="rich-exam__figcaption">{block.alt}</figcaption>}
+              <button
+                type="button"
+                className="rich-exam__img-btn"
+                onClick={() => setZoomImg({ src: resolvedSrc, alt: block.alt })}
+                title="点击放大查看高清原图"
+              >
+                <img src={resolvedSrc} alt={block.alt} className="rich-exam__img" loading="lazy" />
+              </button>
+              {block.alt && (
+                <figcaption className="rich-exam__figcaption">
+                  <span>{block.alt}</span>
+                  <span className="rich-exam__zoom-hint">
+                    <ZoomIn size={12} aria-hidden="true" />
+                    点击放大
+                  </span>
+                </figcaption>
+              )}
             </figure>
           );
         }
@@ -451,6 +476,33 @@ export function RichExamContent({ markdown }: { markdown: string }) {
           </p>
         );
       })}
+
+      {zoomImg && (
+        <div
+          className="img-lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomImg.alt || '原图放大预览'}
+          onClick={() => setZoomImg(null)}
+        >
+          <div className="img-lightbox-card" onClick={(e) => e.stopPropagation()}>
+            <div className="img-lightbox-card__head">
+              <span className="img-lightbox-card__title">{zoomImg.alt || '原图预览'}</span>
+              <button
+                type="button"
+                className="icon-btn icon-btn--sm"
+                onClick={() => setZoomImg(null)}
+                aria-label="关闭放大预览"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="img-lightbox-card__body">
+              <img src={zoomImg.src} alt={zoomImg.alt} className="img-lightbox-card__img" />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

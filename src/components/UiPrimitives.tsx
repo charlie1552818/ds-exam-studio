@@ -268,6 +268,7 @@ export function PaperCombobox({
     const q = query.trim().toLowerCase();
     const groups: Array<{ label: string; items: MockPaper[] }> = [
       { label: '广工真题', items: [] },
+      { label: '课堂与总复习 PPT 例题习题', items: [] },
       { label: '课程作业', items: [] },
       { label: '专项卷', items: [] },
       { label: '西北大学 MOOC', items: [] },
@@ -283,12 +284,14 @@ export function PaperCombobox({
       }
       if (p.id === 1 || p.id === 2 || p.title.includes('A卷')) {
         groups[0].items.push(p);
-      } else if (p.title.includes('作业')) {
+      } else if (p.id >= 23 || p.title.includes('PPT')) {
         groups[1].items.push(p);
-      } else if (p.title.includes('MOOC') || p.title.includes('西北大学')) {
-        groups[3].items.push(p);
-      } else {
+      } else if (p.title.includes('作业')) {
         groups[2].items.push(p);
+      } else if (p.title.includes('MOOC') || p.title.includes('西北大学')) {
+        groups[4].items.push(p);
+      } else {
+        groups[3].items.push(p);
       }
     }
     return groups.filter((g) => g.items.length > 0);
@@ -323,7 +326,7 @@ export function PaperCombobox({
       </button>
 
       {open && (
-        <div className="combobox__panel" role="listbox" aria-label="全部 22 套刷题套卷">
+        <div className="combobox__panel" role="listbox" aria-label={`全部 ${papers.length} 套刷题套卷`}>
           <div className="combobox__search">
             <Search size={14} aria-hidden="true" />
             <input

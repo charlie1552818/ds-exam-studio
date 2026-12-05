@@ -383,13 +383,13 @@ export function KnowledgeFramework({
                 </button>
                 <UsageTipPopover
                   label="使用说明"
-                  summary="本页集成 9 张无损矢量思维导图、8 章考点蓝图、核心速查表与 41 份原始资料；顶部导航或 Ctrl/⌘ K 可直达考点精读、真题精讲、849 题在线刷题与全文检索，按 ? 查看快捷键。"
+                  summary="本页集成 9 张无损矢量思维导图、8 章考点蓝图、核心速查表与 41 份原始资料；顶部导航或 Ctrl/⌘ K 可直达考点精读、真题精讲、1,074 题在线刷题（含 9 份 PPT 全量例题习题）与全文检索，按 ? 查看快捷键。"
                 />
               </div>
             </div>
             <h1 className="hero-panel__title">导图与资料总览</h1>
             <p className="hero-panel__lead">
-              一站汇聚课程课件、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 849 道可自动判分题库。
+              一站汇聚课程课件、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 1,074 道在线刷题库（含 9 份本地 PPT 全量例题、原题配图与解答）。
             </p>
             <button
               type="button"
@@ -409,7 +409,7 @@ export function KnowledgeFramework({
             </button>
             {showCollectionDetails && (
               <p className="hero-panel__details">
-                完整收录本地全部 30 份课程原件（9 份 2025 课堂与总复习 PPT 共 980 页、2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题（150 分）、全部 8/8 套单元测验 110 题（含官方标答）及 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲与 849 题循环刷题程序。
+                完整收录本地全部 30 份课程原件（9 份 2025 课堂与总复习 PPT 共 980 页，已逐页提取全部 225 道例题、思考题、课堂习题与 284 张高清题干/解答配图；2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题（150 分）、全部 8/8 套单元测验 110 题（含官方标答）及 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲与 30 套 1,074 题循环刷题程序。
               </p>
             )}
           </div>
@@ -430,8 +430,8 @@ export function KnowledgeFramework({
               <Layers size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">849</span>
-              <span className="kpi-tile__label">题库总题（643 自动判分）</span>
+              <span className="kpi-tile__val num">1,074</span>
+              <span className="kpi-tile__label">题库总题（675 自动判分）</span>
             </div>
           </div>
           <div className="kpi-tile">
@@ -587,7 +587,7 @@ export function KnowledgeFramework({
             <span className="module-card__icon">
               <Layers size={18} aria-hidden="true" />
             </span>
-            <span className="badge num">22 卷 · 849 题</span>
+            <span className="badge num">30 卷 · 1,074 题</span>
           </div>
           <h3 className="module-card__title">在线刷题</h3>
           <p className="module-card__desc">即时判分、模考计时、错题间隔复习与走势图</p>
@@ -664,6 +664,14 @@ export function KnowledgeFramework({
         </div>
 
         <div className="quick-resources-row" aria-label="常用原件直达">
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            onClick={() => onJumpToPaper(23)}
+          >
+            <Layers size={14} aria-hidden="true" />
+            <span>课堂 PPT 例题习题刷题（8 套 · 225 题）</span>
+          </button>
           <a
             className="btn btn--secondary btn--sm"
             href={`${baseUrl}materials/mooc-nwu/nwu-mooc-handouts-and-quizzes.docx`}
