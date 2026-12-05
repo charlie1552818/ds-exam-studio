@@ -545,12 +545,12 @@ export function KnowledgeFramework({
             <span className="module-card__icon">
               <BookOpen size={18} aria-hidden="true" />
             </span>
-            <span className="badge num">24 卡 · 82 原文</span>
+            <span className="badge num">24 卡 · 216 处勾书</span>
           </div>
-          <h3 className="module-card__title">考点精读</h3>
-          <p className="module-card__desc">PPT 考纲提炼与教材逐字原文双栏对照打卡</p>
+          <h3 className="module-card__title">考点精读 · 勾教材</h3>
+          <p className="module-card__desc">全书第 1–9 章 P1–P357 金橙高亮勾画、书旁批注与逐页带过</p>
           <span className="module-card__go">
-            进入精读 <ArrowRight size={14} aria-hidden="true" />
+            开始勾教材 <ArrowRight size={14} aria-hidden="true" />
           </span>
         </a>
 
@@ -667,6 +667,14 @@ export function KnowledgeFramework({
           <button
             type="button"
             className="btn btn--primary btn--sm"
+            onClick={() => onSwitchView('knowledge')}
+          >
+            <BookOpen size={14} aria-hidden="true" />
+            <span>金橙色带过教材（P1–P357 · 216 处）</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
             onClick={() => onJumpToPaper(23)}
           >
             <Layers size={14} aria-hidden="true" />

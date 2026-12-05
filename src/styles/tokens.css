@@ -89,7 +89,9 @@
   /* Content-role surfaces */
   --color-textbook-bg: #F3EBDA;
   --color-textbook-border: #D2C09A;
-  --color-textbook-mark: #EBD490;
+  --color-textbook-mark: #F5C056;
+  --color-textbook-mark-line: #D97706;
+  --color-textbook-mark-strong: #C25E00;
   --color-textbook-mark-ink: #1B1A17;
   --color-viewer-canvas: #E4DCC9;
   --color-dot-grid: #CBC0AA;
@@ -194,8 +196,10 @@
 
   --color-textbook-bg: #272116;
   --color-textbook-border: #55472D;
-  --color-textbook-mark: rgba(223, 184, 110, 0.34);
-  --color-textbook-mark-ink: #FAF3E3;
+  --color-textbook-mark: rgba(245, 158, 11, 0.30);
+  --color-textbook-mark-line: #F59E0B;
+  --color-textbook-mark-strong: #F59E0B;
+  --color-textbook-mark-ink: #FFF7E6;
   --color-viewer-canvas: #1A1815;
   --color-dot-grid: #CFC6B4;
   --color-scrim: rgba(8, 7, 6, 0.72);

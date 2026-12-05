@@ -44,7 +44,7 @@ export const STUDY_INDEX: StudyIndex = {
         "detail": "2 套完整真题 + 两次作业全 419 题 + 图/查找排序强化卷"
       }
     ],
-    "verifiedQuotesCount": 82,
+    "verifiedQuotesCount": 216,
     "wordParagraphsIndexed": 16824,
     "pptSlidesIndexed": 980
   },
@@ -128,7 +128,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch1",
       "title": "数据层次体系、ADT 与逻辑/存储结构区分",
       "syllabusTag": "1.1–1.2 核心概念",
-      "anchorCount": 3,
+      "anchorCount": 11,
       "searchText": "数据层次体系、ADT 与逻辑/存储结构区分 1.1–1.2 核心概念 四级粒度：数据（符号总称）⊃ 数据对象（同性质集合）⊃ 数据元素（基本单位/结点/记录）⊃ 数据项（不可分割最小单位）。 抽象数据类型 ADT = (D, S, P)，分别对应数据对象、数据关系和基本操作集合。 逻辑结构是机外表示（集合/线性/树/图），独立于计算机硬件；存储结构是机内表示（顺序隐式连续 vs 链式显式指针）。"
     },
     {
@@ -136,7 +136,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch1",
       "title": "算法五大特性与「算法 ≠ 程序」辨析",
       "syllabusTag": "1.3 算法特性",
-      "anchorCount": 2,
+      "anchorCount": 5,
       "searchText": "算法五大特性与「算法 ≠ 程序」辨析 1.3 算法特性 算法必须具备 5 个特性：有穷性、确定性、可行性（有效性）、输入（≥0 个）、输出（≥1 个）。 算法 ≠ 程序：程序可以是无限循环（如操作系统守护进程），不一定满足有穷性；程序是算法的具体描述与实现。 评价好算法的四个维度：正确性、易读性、健壮性、高效性（时间效率 + 空间效率）。"
     },
     {
@@ -144,7 +144,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch1",
       "title": "大 O 时间复杂度分析与四大经典循环模型",
       "syllabusTag": "1.4 必考计算",
-      "anchorCount": 2,
+      "anchorCount": 6,
       "searchText": "大 O 时间复杂度分析与四大经典循环模型 1.4 必考计算 大 O 渐近表示法只保留最高阶项并去常数系数：例 $n^{7/2} + 5n^{2/5} = O(n^{7/2})$。 对数型循环 `while(i<=n) i=i*k` 执行 $\\log_k n$ 次 $\\Rightarrow O(\\log_k n)$。 平方根型循环 `while(s<n){i++; s+=i;}` 或 `while(x>=(y+1)*(y+1)) y++` $\\Rightarrow O(\\sqrt{n})$。 增长率排序：$O(1) "
     },
     {
@@ -152,7 +152,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch2",
       "title": "顺序表地址映射、插入删除移动次数与复杂度推导",
       "syllabusTag": "2.2 顺序表必考",
-      "anchorCount": 2,
+      "anchorCount": 9,
       "searchText": "顺序表地址映射、插入删除移动次数与复杂度推导 2.2 顺序表必考 地址公式：$\\text{LOC}(a_i) = \\text{LOC}(a_1) + (i - 1) \\times L$，按位读取/求前驱时间复杂度均为 $O(1)$（随机存取）。 长度为 $n$ 的顺序表在第 $i$ 位（$1\\le i\\le n+1$）前插入：需后移 $n-i+1$ 个元素，等概率平均移动 $n/2$ 次。 删除第 $i$ 位（1-based）：需前移 $n-i$ 个元素（若 0-based 删除下标 `i`，移动 `size-1-"
     },
     {
@@ -160,7 +160,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch2",
       "title": "单链表头插法/尾插法与指针防断链操作",
       "syllabusTag": "2.3 单链表核心",
-      "anchorCount": 2,
+      "anchorCount": 9,
       "searchText": "单链表头插法/尾插法与指针防断链操作 2.3 单链表核心 头插法：`q->next = head->next; head->next = q;`（建表顺序与输入顺序相反，常用于单链表原地逆置）。 尾插法：维护尾指针 `r`，`r->next = p; r = p;`（建表顺序与输入一致，注意最后 `r->next = NULL`）。 在 `p` 后插入 `s`：必须先连后继 `s->next = p->next;` 再改前驱 `p->next = s;`，顺序颠倒会造成断链死循环！ 带头结点判空 `head->ne"
     },
     {
@@ -168,7 +168,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch2",
       "title": "双向链表、循环链表与约瑟夫环实战",
       "syllabusTag": "2.3 双/循环链表",
-      "anchorCount": 2,
+      "anchorCount": 6,
       "searchText": "双向链表、循环链表与约瑟夫环实战 2.3 双/循环链表 双链表在 `p` 后插 `q`：`q->prior=p; q->next=p->next; p->next->prior=q; p->next=q;`（先接 `q` 的双侧，再改 `p->next->prior`，最后改 `p->next`）。 双链表删 `p`：`p->prior->next = p->next; p->next->prior = p->prior; free(p);`。 循环链表尾结点满足 `p->next == head`，从任一结点均可"
     },
     {
@@ -176,7 +176,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch3",
       "title": "顺序栈/共享栈/链栈与合法出栈序列判定",
       "syllabusTag": "3.1 栈与出栈序列",
-      "anchorCount": 2,
+      "anchorCount": 8,
       "searchText": "顺序栈/共享栈/链栈与合法出栈序列判定 3.1 栈与出栈序列 栈遵循后进先出（LIFO），仅在栈顶增删，压栈/弹栈均为 $O(1)$；链栈以链头为栈顶（无需头结点，若带头结点则栈顶为头结点后第一个数据结点）。 两栈共享空间 `V[1..m]`：两栈底设于数组两端，栈满条件 `top[1] + 1 == top[2]`。 出栈序列判伪法则：在出栈序列中，任意元素 $x$ 之后所有编号小于 $x$ 的元素，必须严格按降序出现（不能出现「大→小→中」的 312 模式）。"
     },
     {
@@ -184,7 +184,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch3",
       "title": "循环队列取模公式、判空判满与链队列删除",
       "syllabusTag": "3.2 循环队列必考",
-      "anchorCount": 2,
+      "anchorCount": 9,
       "searchText": "循环队列取模公式、判空判满与链队列删除 3.2 循环队列必考 循环队列是队列的**顺序存储结构**，用于克服普通顺序队列的「假溢出」。 设数组容量为 $M$（下标 `0..M-1`），牺牲一个单元区分空满：队空 `front == rear`；队满 `(rear + 1) % M == front`；入队 `rear = (rear + 1) % M`；出队 `front = (front + 1) % M`；元素个数 `(rear - front + M) % M`。 链队列出队时，若出队后队列变空（删去唯一结点"
     },
     {
@@ -192,7 +192,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch3",
       "title": "数制转换、成对关键词匹配、表达式与迷宫 DFS 栈",
       "syllabusTag": "3.3 栈应用与递归",
-      "anchorCount": 2,
+      "anchorCount": 7,
       "searchText": "数制转换、成对关键词匹配、表达式与迷宫 DFS 栈 3.3 栈应用与递归 数制转换（除 $d$ 取余法）：余数依次入栈、全部除完后依次出栈即得 $d$ 进制结果（如 $(2007)_{10} = (3727)_8$）。 成对关键词匹配：左关键词（`while`/`for`/`if`）入栈，遇右关键词（`end`/`else`）判空并弹栈校验配对，扫描结束判栈空。 迷宫机器人栈模拟：若要求按「东→南→西→北」优先顺序行走，因栈后进先出，必须按逆序「北→西→南→东」将可行邻格压入栈！ 递归系统工作栈保存每层调用的「实参"
     },
     {
@@ -200,7 +200,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch4",
       "title": "串定义、空串/空格串辨析与字典序/子串运算",
       "syllabusTag": "4.1 串基本运算",
-      "anchorCount": 2,
+      "anchorCount": 4,
       "searchText": "串定义、空串/空格串辨析与字典序/子串运算 4.1 串基本运算 串是数据元素限定为字符的特殊线性表，常以串整体（子串）作为操作对象。 空串长度为 0，不含任何字符；空格串由空格组成，长度等于空格个数，二者绝不相同！ 串大小按首个不相同字符的 ASCII 比较（如 `'abd' > 'abcd'`，因第 3 位 `'d' > 'c'`）；若前缀完全相同则长串大。 存储结构：定长顺序存储、堆分配动态存储（`malloc` 连续空间）、块链存储（每结点多字符提高存储密度）。"
     },
     {
@@ -208,7 +208,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch4",
       "title": "BF 暴力回溯 vs KMP 无回溯原理与复杂度",
       "syllabusTag": "4.2 KMP 核心原理",
-      "anchorCount": 2,
+      "anchorCount": 6,
       "searchText": "BF 暴力回溯 vs KMP 无回溯原理与复杂度 4.2 KMP 核心原理 BF（Brute-Force）失配时主串指针回溯至 `i = i - j + 1`，模式串归零 `j = 0`，最坏时间复杂度 $O(n \\cdot m)$。 KMP 核心突破：失配时**主串指针 `i` 永不回溯**，仅根据模式串自身局部匹配信息将 `j` 滑动到 `next[j]` 继续比较。 KMP 匹配时间复杂度降至 $O(n + m)$，构造 `next` 数组仅依赖模式串本身，所需附加空间为 $O(m)$。"
     },
     {
@@ -216,7 +216,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch4",
       "title": "KMP `next` 数组 1-based / 0-based 双口径手算法",
       "syllabusTag": "4.2 必考手算",
-      "anchorCount": 1,
+      "anchorCount": 3,
       "searchText": "KMP `next` 数组 1-based / 0-based 双口径手算法 4.2 必考手算 1-based（严蔚敏/课程教材口径）：`next[1] = 0`，`next[2] = 1`；对 $j > 2$，`next[j]` = 子串 `t[1..j-1]` 的最长相等真前后缀长度 $+ 1$。 0-based（C 数组口径）：所有值减 1，即 `next[0] = -1`，`next[1] = 0`，对 $j > 1$ 为 `t[0..j-1]` 最长相等真前后缀长度。 真题实例 `'abaabcabc'`"
     },
     {
@@ -224,7 +224,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch5",
       "title": "多维数组行优先/列优先地址公式与鞍点代码",
       "syllabusTag": "5.1 数组地址映射",
-      "anchorCount": 2,
+      "anchorCount": 6,
       "searchText": "多维数组行优先/列优先地址公式与鞍点代码 5.1 数组地址映射 数组是定长顺序结构，支持 $O(1)$ 随机存取，基本操作仅为存取（查找）与修改。 二维数组 `A[c1..d1, c2..d2]`（行数 $m = d_1-c_1+1$，列数 $n = d_2-c_2+1$，元素占 $L$ 字节）： 行优先：$\\text{LOC}(i,j) = \\text{Base} + [(i-c_1)\\cdot n + (j-c_2)] \\cdot L$；列优先：$\\text{LOC}(i,j) = \\text{Base} + "
     },
     {
@@ -232,7 +232,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch5",
       "title": "对称矩阵/下三角矩阵映射与稀疏矩阵快速转置",
       "syllabusTag": "5.2 矩阵压缩必考",
-      "anchorCount": 2,
+      "anchorCount": 9,
       "searchText": "对称矩阵/下三角矩阵映射与稀疏矩阵快速转置 5.2 矩阵压缩必考 下三角矩阵（0-based 存 `M[0..n(n+1)/2]`，常量 $c$ 存末单元）：当 $i \\ge j$ 时 $k = i(i+1)/2 + j$；当 $i < j$ 时 $k = n(n+1)/2$。 对称矩阵（1-based 存 `B[1..n(n+1)/2]`）：$i \\ge j$ 时 $k = i(i-1)/2 + j$；$i < j$ 时互换行列得 $k = j(j-1)/2 + i$。 稀疏矩阵压缩（三元组表 / 十字链表）会失"
     },
     {
@@ -240,7 +240,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch5",
       "title": "广义表长度、深度与 `head()` / `tail()` 提取原子",
       "syllabusTag": "5.3 广义表操作",
-      "anchorCount": 1,
+      "anchorCount": 6,
       "searchText": "广义表长度、深度与 `head()` / `tail()` 提取原子 5.3 广义表操作 `head(L)` 取非空广义表的第一个元素（结果可以是原子，也可以是子表）。 `tail(L)` 取除表头以外其余元素构成的广义表（结果**一定是一个广义表**，即使只剩空表 `()`）。 实战链式剥壳：对 `L = ((x,y,z), a, (u,t,w))`，`tail(L) = (a, (u,t,w))` $\\to$ `tail(tail(L)) = ((u,t,w))` $\\to$ `head(...) = (u,t"
     },
     {
@@ -248,7 +248,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch6",
       "title": "一般树度数公式与二叉树五大性质全推导",
       "syllabusTag": "6.1–6.2 必考公式",
-      "anchorCount": 2,
+      "anchorCount": 13,
       "searchText": "一般树度数公式与二叉树五大性质全推导 6.1–6.2 必考公式 一般树万能恒等式：$n = \\sum n_i = 1 + \\sum (i \\cdot n_i) \\Rightarrow n_0 = 1 + \\sum_{i\\ge 2} (i-1) n_i$。 二叉树五大性质：①第 $i$ 层至多 $2^{i-1}$ 结点；②深 $k$ 至多 $2^k-1$ 结点；③$n_0 = n_2 + 1$；④完全二叉树深 $\\lfloor\\log_2 n\\rfloor + 1$；⑤顺序编号父 $\\lfloor i/2\\rfloo"
     },
     {
@@ -256,7 +256,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch6",
       "title": "先/中/后序遍历、唯一还原二叉树、最大宽度与线索化",
       "syllabusTag": "6.3 遍历与还原必考",
-      "anchorCount": 2,
+      "anchorCount": 9,
       "searchText": "先/中/后序遍历、唯一还原二叉树、最大宽度与线索化 6.3 遍历与还原必考 唯一确定二叉树：`先序 + 中序` ✅、`中序 + 后序` ✅、`先序 + 后序` ❌（缺中序无法区分左右子树）。 还原方法：由先序首位（或后序末位）定根 $\\to$ 在中序中切分左/右子树 $\\to$ 递归建树，再按左-右-根读出后序。 所有叶子结点在先序、中序、后序遍历中的相对次序完全相同；遍历时间均为 $O(n)$。 线索二叉树利用 $n+1$ 个空链域存前驱/后继；中序线索易查前驱与后继，但**后序线索树找后继仍需栈或双亲指针**。"
     },
     {
@@ -264,7 +264,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch6",
       "title": "树/森林与二叉树转换 & 哈夫曼树与前缀编码",
       "syllabusTag": "6.4–6.5 压轴必考",
-      "anchorCount": 2,
+      "anchorCount": 12,
       "searchText": "树/森林与二叉树转换 & 哈夫曼树与前缀编码 6.4–6.5 压轴必考 孩子兄弟法转换：树先根遍历 = 对应二叉树先序遍历；树后根遍历 = 对应二叉树中序遍历；森林首树根无左兄，其余树根依次挂为右孩子。 哈夫曼树：$n$ 个叶子、无度为 1 结点、总结点数 $2n-1$，带权路径长度 $\\text{WPL} = \\sum w_i l_i$ 最小（亦等于所有非叶分支结点权值之和）。 规范建树（复习 S90）：每步选最小两棵树合并，**权小放左、权大放右；权相等时深度小放左**；左 0 右 1 得无二义前缀编码。"
     },
     {
@@ -272,7 +272,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch7",
       "title": "图术语、完全图边数、邻接矩阵/邻接表与 DFS/BFS",
       "syllabusTag": "7.1–7.3 图术语与遍历",
-      "anchorCount": 2,
+      "anchorCount": 17,
       "searchText": "图术语、完全图边数、邻接矩阵/邻接表与 DFS/BFS 7.1–7.3 图术语与遍历 完全无向图边数 $n(n-1)/2$；完全有向图弧数 $n(n-1)$；无向图度数和 $\\sum TD(v_i) = 2e$。 简单回路除首尾顶点相同外其余顶点均不重复（故共有 2 个相同顶点）；极小连通子图（$n$ 点 $n-1$ 边）为生成树。 邻接矩阵 $O(n^2)$：无向图对称；有向图第 $i$ 行非零个数为出度 $OD(v_i)$、第 $i$ 列非零个数为入度 $ID(v_i)$。 邻接表 $O(n+e)$：无向图 $"
     },
     {
@@ -280,7 +280,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch7",
       "title": "最小生成树 Prim vs Kruskal & Dijkstra 最短路径",
       "syllabusTag": "7.4–7.6 MST 与最短路",
-      "anchorCount": 2,
+      "anchorCount": 6,
       "searchText": "最小生成树 Prim vs Kruskal & Dijkstra 最短路径 7.4–7.6 MST 与最短路 Prim（加点法）：从起点 $u$ 扩充集合 $U$，每步选连接 $U$ 与 $V-U$ 的最小权边，时间 $O(n^2)$，适合稠密图。 Kruskal（加边法）：全图边按权升序逐一选入且不形成环（并查集判环），时间 $O(e\\log e)$，适合稀疏图。 Dijkstra 单源最短路径：要求所有边权 $\\ge 0$，维护 `dist[]`、`visited[]`、`path[]`，每轮选未确定中 `di"
     },
     {
@@ -288,7 +288,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch7",
       "title": "AOV 拓扑排序与 AOE 网关键路径填表计算",
       "syllabusTag": "7.5 AOV / AOE 必考",
-      "anchorCount": 2,
+      "anchorCount": 7,
       "searchText": "AOV 拓扑排序与 AOE 网关键路径填表计算 7.5 AOV / AOE 必考 AOV 网（顶点表活动）拓扑排序：反复输出入度为 0 的顶点并删其出边，若输出顶点数 $< n$ 则图中有环。 AOE 网（边/工序表活动）含唯一入度为 0 的**源点**与唯一出度为 0 的**汇点**；关键路径是从源点到汇点的**最长路径**。 工序表计算四件套：最早开始 $ES = \\max(\\text{前驱 } EF)$，$EF = ES + d$；总工期 $T = \\max(EF)$；最晚完成 $LF = \\min(\\tex"
     },
     {
@@ -296,7 +296,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch8",
       "title": "顺序查找、折半查找（二分）与二叉排序树 BST",
       "syllabusTag": "教材 8.2–8.3 查找",
-      "anchorCount": 2,
+      "anchorCount": 17,
       "searchText": "顺序查找、折半查找（二分）与二叉排序树 BST 教材 8.2–8.3 查找 顺序查找：无序/有序均可用，等概率成功 $\\text{ASL} = (n+1)/2$，失败 $\\text{ASL} = n+1$。 折半查找：要求**有序顺序表**（链表不可折半！），时间复杂度 $O(\\log_2 n)$，最多比较 $\\lfloor\\log_2 n\\rfloor + 1$ 次。 二叉排序树（BST）：左子树关键字 < 根 < 右子树关键字，**中序遍历必得有序递增序列**；删除再插同一结点后形态可能改变（如删非叶结点）。"
     },
     {
@@ -304,7 +304,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch8",
       "title": "散列函数（除留余数）与开放定址/链地址冲突处理",
       "syllabusTag": "教材 8.4 散列表",
-      "anchorCount": 1,
+      "anchorCount": 9,
       "searchText": "散列函数（除留余数）与开放定址/链地址冲突处理 教材 8.4 散列表 除留余数法：$H(key) = key \\bmod p$，$p$ 一般取不大于表长 $m$ 的最大素数以减少冲突。 冲突解决两大类：开放定址法（线性探测再散列易产生「二次聚集」、平方探测）与链地址法（拉链法，无聚集且删改方便）。 散列表查找效率取决于散列函数、冲突处理方法与装填因子 $\\alpha = n / m$，平均可达 $O(1)$。"
     },
     {
@@ -312,7 +312,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch8",
       "title": "八大内部排序时间/空间复杂度与稳定性速查",
       "syllabusTag": "教材 9.1–9.5 内部排序",
-      "anchorCount": 2,
+      "anchorCount": 22,
       "searchText": "八大内部排序时间/空间复杂度与稳定性速查 教材 9.1–9.5 内部排序 简单排序 $O(n^2)$：直接插入（稳定，基本有序时趋近 $O(n)$）、冒泡（稳定）、简单选择（不稳定，移动次数最少 $O(n)$）。 高效排序 $O(n\\log_2 n)$：快速排序（不稳定，平均最快，有序退化为 $O(n^2)$）、堆排序（不稳定，空间 $O(1)$，适合 Top-K）、二路归并（稳定，辅助空间 $O(n)$）。 稳定性黄金口诀：「**快些选堆**」不稳定（快速、希尔、简单选择、堆排），其余（直插、折半插、冒泡、归并、"
     }
   ],
