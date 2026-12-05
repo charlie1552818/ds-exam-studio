@@ -1,6 +1,6 @@
 const DB_NAME = 'ds-exam-studio-cache-v1';
 const STORE_NAME = 'json_datasets';
-const CACHE_VERSION = '2026-12-04-v3';
+const CACHE_VERSION = '2026-12-05-v4-ppt225';
 
 interface CacheEnvelope<T> {
   key: string;
@@ -75,7 +75,13 @@ export async function fetchJsonCached<T>(cacheKey: string, url: string): Promise
   if (cached !== null) {
     return cached;
   }
-  const res = await fetch(url);
+  const bustUrl = url.includes('?') ? `${url}&v=${CACHE_VERSION}` : `${url}?v=${CACHE_VERSION}`;
+  let res: Response;
+  try {
+    res = await fetch(bustUrl, { cache: 'no-cache' });
+  } catch {
+    res = await fetch(url);
+  }
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }
