@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
@@ -8,14 +8,17 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ClipboardCheck,
   Highlighter,
   Layers,
   ListFilter,
+  Network,
   Presentation,
   Search,
   X,
 } from 'lucide-react';
 import type { CardAnchor, Chapter, KnowledgeCard, Problem, UserAnnotationState } from '../types';
+import type { MindMapHotspot } from '../data/mindMapLinks.generated';
 import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
 import { RichInline } from './RichExamContent';
 import { parsePptRefChips } from '../utils/pptRefParser';
@@ -27,9 +30,12 @@ interface Props {
   problems: Problem[];
   selectedChapter: string;
   selectedCardId: string;
+  focusedTopic: MindMapHotspot | null;
   userState: UserAnnotationState;
   onSelectChapter: (chId: string) => void;
   onSelectCard: (cardId: string) => void;
+  onClearFocusedTopic: () => void;
+  onReturnToMindMap: (mapId: string) => void;
   onToggleChecked: (key: string) => void;
   onUpdateCustomNote: (key: string, note: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
@@ -85,9 +91,12 @@ export function KnowledgeStudio({
   problems,
   selectedChapter,
   selectedCardId,
+  focusedTopic,
   userState,
   onSelectChapter,
   onSelectCard,
+  onClearFocusedTopic,
+  onReturnToMindMap,
   onToggleChecked,
   onUpdateCustomNote,
   onOpenContext,
@@ -95,6 +104,7 @@ export function KnowledgeStudio({
   onJumpToProblem,
 }: Props) {
   const [studioMode, setStudioMode] = useState<StudioMode>(() => {
+    if (focusedTopic) return 'walkthrough';
     try {
       const sp = new URLSearchParams(window.location.search);
       if (sp.get('mode') === 'cards') return 'cards';
@@ -107,6 +117,20 @@ export function KnowledgeStudio({
   const [filterText, setFilterText] = useState('');
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const [savedNoteKey, setSavedNoteKey] = useState<string | null>(null);
+
+  // Whenever user jumps in from a Mind Map node, ensure we land cleanly in full walkthrough mode showing all highlights for that node
+  useEffect(() => {
+    if (focusedTopic) {
+      setStudioMode('walkthrough');
+      setMarkFilter('all');
+      setFilterText('');
+    }
+  }, [focusedTopic?.id]);
+
+  const focusedCorpusSet = useMemo(
+    () => (focusedTopic ? new Set(focusedTopic.corpusIds) : null),
+    [focusedTopic],
+  );
 
   // Build full-book page-ordered ledger (P1 -> P357) across all cards
   const allWalkthroughItems = useMemo<WalkthroughItem[]>(() => {
@@ -143,10 +167,18 @@ export function KnowledgeStudio({
   const bookProgressPct =
     totalBookAnchors > 0 ? Math.round((totalBookChecked / totalBookAnchors) * 100) : 0;
 
+  const scopeWalkthroughItems = useMemo(() => {
+    if (focusedCorpusSet) {
+      return allWalkthroughItems.filter((it) => focusedCorpusSet.has(it.anchor.corpusId));
+    }
+    return allWalkthroughItems.filter(
+      (it) => selectedChapter === 'all' || it.card.chapterId === selectedChapter,
+    );
+  }, [allWalkthroughItems, focusedCorpusSet, selectedChapter]);
+
   const filteredWalkthroughItems = useMemo(() => {
     const q = filterText.trim().toLowerCase();
-    return allWalkthroughItems.filter((it) => {
-      if (selectedChapter !== 'all' && it.card.chapterId !== selectedChapter) return false;
+    return scopeWalkthroughItems.filter((it) => {
       const done = Boolean(userState.checkedIds[it.noteKey]);
       if (markFilter === 'todo' && done) return false;
       if (markFilter === 'done' && !done) return false;
@@ -160,7 +192,21 @@ export function KnowledgeStudio({
         it.card.title.toLowerCase().includes(q)
       );
     });
-  }, [allWalkthroughItems, selectedChapter, markFilter, filterText, userState.checkedIds]);
+  }, [scopeWalkthroughItems, markFilter, filterText, userState.checkedIds]);
+
+  const focusedTopicMeta = useMemo(() => {
+    if (!focusedTopic) return null;
+    const total = scopeWalkthroughItems.length;
+    const done = scopeWalkthroughItems.filter((it) => Boolean(userState.checkedIds[it.noteKey])).length;
+    const firstP = scopeWalkthroughItems[0]?.anchor.page;
+    const lastP = scopeWalkthroughItems[total - 1]?.anchor.page;
+    const pageSpan = firstP && lastP ? (firstP === lastP ? firstP : `${firstP}–${lastP}`) : '';
+    const chTotal =
+      focusedTopic.chapterId === 'all'
+        ? totalBookAnchors
+        : allWalkthroughItems.filter((it) => it.card.chapterId === focusedTopic.chapterId).length;
+    return { total, done, pageSpan, chTotal };
+  }, [focusedTopic, scopeWalkthroughItems, userState.checkedIds, totalBookAnchors, allWalkthroughItems]);
 
   const walkthroughGroups = useMemo(() => {
     const map = new Map<
@@ -281,6 +327,7 @@ export function KnowledgeStudio({
                 type="button"
                 className="folio-card-link"
                 onClick={() => {
+                  onClearFocusedTopic();
                   onSelectCard(opts.cardBadge!.id);
                   setStudioMode('cards');
                 }}
@@ -470,22 +517,12 @@ export function KnowledgeStudio({
   );
 
   const todoCountInScope = useMemo(
-    () =>
-      allWalkthroughItems.filter(
-        (it) =>
-          (selectedChapter === 'all' || it.card.chapterId === selectedChapter) &&
-          !userState.checkedIds[it.noteKey],
-      ).length,
-    [allWalkthroughItems, selectedChapter, userState.checkedIds],
+    () => scopeWalkthroughItems.filter((it) => !userState.checkedIds[it.noteKey]).length,
+    [scopeWalkthroughItems, userState.checkedIds],
   );
   const doneCountInScope = useMemo(
-    () =>
-      allWalkthroughItems.filter(
-        (it) =>
-          (selectedChapter === 'all' || it.card.chapterId === selectedChapter) &&
-          Boolean(userState.checkedIds[it.noteKey]),
-      ).length,
-    [allWalkthroughItems, selectedChapter, userState.checkedIds],
+    () => scopeWalkthroughItems.filter((it) => Boolean(userState.checkedIds[it.noteKey])).length,
+    [scopeWalkthroughItems, userState.checkedIds],
   );
 
   return (
@@ -531,7 +568,10 @@ export function KnowledgeStudio({
               type="button"
               className="segmented__btn"
               aria-pressed={studioMode === 'cards'}
-              onClick={() => setStudioMode('cards')}
+              onClick={() => {
+                onClearFocusedTopic();
+                setStudioMode('cards');
+              }}
             >
               <Layers size={14} aria-hidden="true" />
               <span>按考点卡片精读（{cards.length}卡）</span>
@@ -555,9 +595,12 @@ export function KnowledgeStudio({
         <ScrollStrip role="group" ariaLabel="按章节筛选教材考点" className="toolbar-row__strip">
           <button
             type="button"
-            className={selectedChapter === 'all' ? 'chip chip--active' : 'chip'}
-            aria-pressed={selectedChapter === 'all'}
-            onClick={() => onSelectChapter('all')}
+            className={!focusedTopic && selectedChapter === 'all' ? 'chip chip--active' : 'chip'}
+            aria-pressed={!focusedTopic && selectedChapter === 'all'}
+            onClick={() => {
+              onClearFocusedTopic();
+              onSelectChapter('all');
+            }}
           >
             全书 1–9 章 <span className="chip__count num">{totalBookAnchors}</span>
           </button>
@@ -565,13 +608,17 @@ export function KnowledgeStudio({
             const chTotal = cards
               .filter((c) => c.chapterId === ch.id)
               .reduce((acc, c) => acc + c.anchors.length, 0);
+            const activeChip = !focusedTopic && selectedChapter === ch.id;
             return (
               <button
                 key={ch.id}
                 type="button"
-                className={selectedChapter === ch.id ? 'chip chip--active' : 'chip'}
-                aria-pressed={selectedChapter === ch.id}
-                onClick={() => onSelectChapter(ch.id)}
+                className={activeChip ? 'chip chip--active' : 'chip'}
+                aria-pressed={activeChip}
+                onClick={() => {
+                  onClearFocusedTopic();
+                  onSelectChapter(ch.id);
+                }}
               >
                 {ch.num === 8 ? '第8–9章' : `第${ch.num}章`} {ch.title}{' '}
                 <span className="chip__count num">{chTotal}</span>
@@ -580,6 +627,90 @@ export function KnowledgeStudio({
           })}
         </ScrollStrip>
       </div>
+
+      {/* Focused Mind-Map Node Banner (when jumping directly from any of the 164 vector mind map boxes) */}
+      {focusedTopic && focusedTopicMeta && studioMode === 'walkthrough' && (
+        <section className="topic-focus-banner" aria-label="思维导图节点直达批注">
+          <div className="topic-focus-banner__top">
+            <div className="topic-focus-banner__eyebrow">
+              <span className="book-mark-pill">
+                <Network size={13} aria-hidden="true" />
+                <span>思维导图框格直达 · 无死角教材金橙批注</span>
+              </span>
+              {focusedTopic.badge && (
+                <span className="badge badge--accent">{focusedTopic.badge}</span>
+              )}
+              <span className="badge num">
+                本节点共 {focusedTopicMeta.total} 处（已抄 {focusedTopicMeta.done}/{focusedTopicMeta.total}）
+                {focusedTopicMeta.pageSpan ? ` · ${focusedTopicMeta.pageSpan}` : ''}
+              </span>
+            </div>
+
+            <div className="btn-group">
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => onReturnToMindMap(focusedTopic.mapId)}
+              >
+                <ArrowLeft size={14} aria-hidden="true" />
+                <span>返回原思维导图</span>
+              </button>
+              {focusedTopic.chapterId !== 'all' && (
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => {
+                    onClearFocusedTopic();
+                    onSelectChapter(focusedTopic.chapterId);
+                  }}
+                >
+                  <span>展开本章全部（{focusedTopicMeta.chTotal} 处）</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => {
+                  onClearFocusedTopic();
+                  onSelectChapter('all');
+                }}
+              >
+                <span>查看全书 1–9 章</span>
+              </button>
+            </div>
+          </div>
+
+          <h2 className="topic-focus-banner__title">「{focusedTopic.label}」</h2>
+
+          {(focusedTopic.linkedProblemId || focusedTopic.pptRef) && (
+            <div className="topic-focus-banner__links">
+              <span className="topic-focus-banner__links-label">关联实战资源：</span>
+              {focusedTopic.linkedProblemId && (
+                <button
+                  type="button"
+                  className="btn btn--primary btn--xs"
+                  onClick={() => onJumpToProblem(focusedTopic.linkedProblemId!)}
+                >
+                  <ClipboardCheck size={13} aria-hidden="true" />
+                  <span>直达关联广工 A 卷真题精讲</span>
+                </button>
+              )}
+              {focusedTopic.pptRef && (
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--xs"
+                  onClick={() =>
+                    onOpenPptRef(focusedTopic.pptRef!.docFile, focusedTopic.pptRef!.slideNum)
+                  }
+                >
+                  <Presentation size={13} aria-hidden="true" />
+                  <span>查看原版课件（{focusedTopic.pptRef.label}）</span>
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {studioMode === 'walkthrough' ? (
         <section className="book-walkthrough-flow" aria-label="全书逐页金橙高亮勾画清单">
@@ -658,6 +789,7 @@ export function KnowledgeStudio({
                   type="button"
                   className="btn btn--secondary btn--sm"
                   onClick={() => {
+                    onClearFocusedTopic();
                     setFilterText('');
                     setMarkFilter('all');
                     onSelectChapter('all');

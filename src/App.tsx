@@ -14,6 +14,8 @@ import {
   X,
 } from 'lucide-react';
 import { STUDY_INDEX } from './data/studyIndex.generated';
+import { MIND_MAP_HOTSPOT_BY_ID } from './data/mindMapLinks.generated';
+import type { MindMapHotspot } from './data/mindMapLinks.generated';
 import type {
   ContextDrawerTarget,
   CorpusRecord,
@@ -103,16 +105,16 @@ const NAV_ITEMS: Array<{
 }> = [
   {
     id: 'framework',
-    label: '导图与资料',
+    label: '导图总览',
     shortLabel: '导图',
-    title: '9 张矢量思维导图、分章蓝图与 41 份原始资料中心',
+    title: '9 张全框格超链接矢量思维导图、分章蓝图与考前速查表',
     icon: Network,
   },
   {
     id: 'knowledge',
     label: '考点精读',
     shortLabel: '考点',
-    title: '24 张分章高频考纲卡片与教材逐字对照',
+    title: '全书第 1–9 章金橙高亮勾教材、书旁批注与 24 张高频考纲卡片',
     icon: BookOpen,
   },
   {
@@ -126,14 +128,14 @@ const NAV_ITEMS: Array<{
     id: 'mockbank',
     label: '在线刷题',
     shortLabel: '刷题',
-    title: '22 套卷共 849 题自动判分、错题本与历次正确率曲线',
+    title: '30 套卷共 1,074 题自动判分、错题本与历次正确率曲线',
     icon: Layers,
   },
   {
     id: 'reader',
-    label: '全文检索',
+    label: '检索与资料',
     shortLabel: '检索',
-    title: '秒搜教材 Word、原版 PPT 与真题/作业/MOOC PDF',
+    title: '秒搜教材 Word、原版 PPT 与 PDF，并一站预览下载 41 份资料中心原件',
     icon: Search,
   },
 ];
@@ -155,7 +157,18 @@ function readUrlParams() {
   const rawMode = params.get('mode');
   const mode: 'practice' | 'guided' | 'blind' =
     rawMode === 'practice' || rawMode === 'blind' ? rawMode : 'guided';
-  return { view, chapter, card, problem, mode };
+  const rawTopic = params.get('topic') || '';
+  const topic = rawTopic && MIND_MAP_HOTSPOT_BY_ID[rawTopic] ? rawTopic : null;
+  const rawTab = params.get('tab');
+  const readerTab: 'search' | 'ppt' | 'notesPdf' | 'materials' | 'notes' | undefined =
+    rawTab === 'search' ||
+    rawTab === 'ppt' ||
+    rawTab === 'notesPdf' ||
+    rawTab === 'materials' ||
+    rawTab === 'notes'
+      ? rawTab
+      : undefined;
+  return { view, chapter, card, problem, mode, topic, readerTab };
 }
 
 function loadUserState(): UserAnnotationState {
@@ -288,10 +301,13 @@ export default function App() {
   }, []);
 
   // Cross-view deep links
+  const [focusedTopicId, setFocusedTopicId] = useState<string | null>(initial.topic);
+  const [mindMapReturnId, setMindMapReturnId] = useState<string | undefined>(undefined);
+  const [mindMapReturnNonce, setMindMapReturnNonce] = useState<number>(0);
   const [readerSeedQuery, setReaderSeedQuery] = useState<string>('');
   const [readerSeedSubTab, setReaderSeedSubTab] = useState<
-    'search' | 'ppt' | 'notesPdf' | 'notes' | undefined
-  >(undefined);
+    'search' | 'ppt' | 'notesPdf' | 'materials' | 'notes' | undefined
+  >(initial.readerTab);
   const [readerSeedDoc, setReaderSeedDoc] = useState<string | undefined>(undefined);
   const [mockSeedChapter, setMockSeedChapter] = useState<string | undefined>(undefined);
   const [mockSeedPaperId, setMockSeedPaperId] = useState<number | undefined>(undefined);
@@ -399,14 +415,17 @@ export default function App() {
     const params = new URLSearchParams();
     params.set('view', activeView);
     if (selectedChapter !== 'all') params.set('chapter', selectedChapter);
-    if (activeView === 'knowledge' && selectedCardId) params.set('card', selectedCardId);
+    if (activeView === 'knowledge') {
+      if (focusedTopicId) params.set('topic', focusedTopicId);
+      else if (selectedCardId) params.set('card', selectedCardId);
+    }
     if (activeView === 'problems' && selectedProblemId) {
       params.set('problem', selectedProblemId);
       params.set('mode', studyMode);
     }
     const nextUrl = `${window.location.pathname}?${params.toString()}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [activeView, selectedChapter, selectedCardId, selectedProblemId, studyMode]);
+  }, [activeView, selectedChapter, selectedCardId, focusedTopicId, selectedProblemId, studyMode]);
 
   // Persist localStorage keys (exact formats preserved)
   useEffect(() => {
@@ -609,7 +628,12 @@ export default function App() {
   }, [activeView, drawerTarget, notesCorpus, notesLoading, notesError, fetchNotesCorpus]);
 
   useEffect(() => {
-    if (activeView === 'framework' && !manifest && !manifestLoading && !manifestError) {
+    if (
+      (activeView === 'framework' || activeView === 'reader') &&
+      !manifest &&
+      !manifestLoading &&
+      !manifestError
+    ) {
       void fetchManifest();
     }
   }, [activeView, manifest, manifestLoading, manifestError, fetchManifest]);
@@ -1176,6 +1200,7 @@ export default function App() {
   );
 
   const handleJumpToCard = useCallback((cardId: string) => {
+    setFocusedTopicId(null);
     setSelectedChapter('all');
     setSelectedCardId(cardId);
     setActiveView('knowledge');
@@ -1206,7 +1231,29 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const handleJumpToMaterials = useCallback(() => {
+    setReaderSeedQuery('');
+    setReaderSeedSubTab('materials');
+    setActiveView('reader');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleSelectMindMapNode = useCallback((hotspot: MindMapHotspot) => {
+    setFocusedTopicId(hotspot.id);
+    setMindMapReturnId(hotspot.mapId);
+    setSelectedChapter(hotspot.chapterId === 'all' ? 'all' : hotspot.chapterId);
+    setActiveView('knowledge');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleReturnToMindMap = useCallback((mapId: string) => {
+    setMindMapReturnId(mapId);
+    setMindMapReturnNonce((n) => n + 1);
+    setActiveView('framework');
+  }, []);
+
   const handleJumpToChapterCards = useCallback((chapterId: string) => {
+    setFocusedTopicId(null);
     setSelectedChapter(chapterId);
     const first = STUDY_INDEX.cardIndex.find((c) => c.chapterId === chapterId);
     if (first) setSelectedCardId(first.id);
@@ -1408,7 +1455,10 @@ export default function App() {
                   aria-selected={selected}
                   aria-controls={`panel-${item.id}`}
                   title={item.title}
-                  onClick={() => setActiveView(item.id)}
+                  onClick={() => {
+                    if (item.id === 'reader') setReaderSeedSubTab(undefined);
+                    setActiveView(item.id);
+                  }}
                 >
                   <Icon size={16} aria-hidden="true" />
                   <span className="primary-tab__full">{item.label}</span>
@@ -1554,11 +1604,11 @@ export default function App() {
           )}
 
           {activeView === 'reader' && (
-            <header className="page-header" aria-label="全文检索页眉">
+            <header className="page-header" aria-label="检索与资料中心页眉">
               <div className="page-header__main">
-                <h1>全文检索</h1>
+                <h1>检索与资料中心</h1>
                 <p className="page-header__sub">
-                  跨 9 册教材 Word、980 页原版 PPT 与 375 页真题 / 作业 / MOOC 讲义智能检索。
+                  跨 9 册教材 Word、980 页原版 PPT 与 375 页 PDF 智能检索，并集中提供 41 份原始课程资料预览与下载。
                 </p>
               </div>
               <div className="page-header__meta">
@@ -1568,10 +1618,10 @@ export default function App() {
                     STUDY_INDEX.meta.pptSlidesIndexed +
                     375
                   ).toLocaleString()}{' '}
-                  检索单元
+                  检索单元 · {manifest?.totalFiles ?? 41} 份原件
                 </span>
                 <UsageTipPopover
-                  summary="支持同义词与缩写（快排→快速排序、BST→二叉排序树、MST→最小生成树）、拼音首字母（hfm / gjlj）与拼写容错；任意界面按 Ctrl/⌘ K 可全局直达。"
+                  summary="支持同义词与缩写（快排→快速排序、BST→二叉排序树、MST→最小生成树）、拼音首字母（hfm / gjlj）与拼写容错；点击「资料中心」标签可按分类筛选并预览下载全部 41 份原件。"
                   showRoleLegend={false}
                 />
               </div>
@@ -1588,11 +1638,9 @@ export default function App() {
                 mockPractice={mockPractice}
                 resumeState={resumeState}
                 dueSrsCount={dueSrsCount}
-                inWeChat={inWeChat}
                 manifest={manifest}
-                manifestLoading={manifestLoading}
-                manifestError={manifestError}
-                onRetryManifest={fetchManifest}
+                initialMindMapId={mindMapReturnId}
+                mindMapReturnNonce={mindMapReturnNonce}
                 onClearResume={handleClearResume}
                 onExportNotesMd={handleExportNotesMd}
                 onSwitchView={setActiveView}
@@ -1604,6 +1652,8 @@ export default function App() {
                 onJumpToPaper={handleJumpToPaper}
                 onJumpToSrsReview={handleJumpToSrsReview}
                 onJumpToReaderDoc={handleJumpToReaderDoc}
+                onJumpToMaterials={handleJumpToMaterials}
+                onSelectMindMapNode={handleSelectMindMapNode}
                 onOpenPptRef={handleOpenPptRef}
                 onOpenPdf={handleOpenPdf}
               />
@@ -1617,9 +1667,12 @@ export default function App() {
                   problems={fullStudyData.problems}
                   selectedChapter={selectedChapter}
                   selectedCardId={selectedCardId}
+                  focusedTopic={focusedTopicId ? (MIND_MAP_HOTSPOT_BY_ID[focusedTopicId] ?? null) : null}
                   userState={userState}
                   onSelectChapter={setSelectedChapter}
                   onSelectCard={setSelectedCardId}
+                  onClearFocusedTopic={() => setFocusedTopicId(null)}
+                  onReturnToMindMap={handleReturnToMindMap}
                   onToggleChecked={handleToggleChecked}
                   onUpdateCustomNote={handleUpdateCustomNote}
                   onOpenContext={handleOpenContext}
@@ -1701,6 +1754,10 @@ export default function App() {
                 notesCorpus={notesCorpus}
                 notesLoading={notesLoading}
                 notesError={notesError}
+                manifest={manifest}
+                manifestLoading={manifestLoading}
+                manifestError={manifestError}
+                inWeChat={inWeChat}
                 cards={fullStudyData?.knowledgeCards ?? []}
                 problems={fullStudyData?.problems ?? []}
                 userState={userState}
@@ -1711,10 +1768,12 @@ export default function App() {
                 onRetryLoad={fetchCorpus}
                 onRetryPptLoad={fetchPptCorpus}
                 onRetryNotesLoad={fetchNotesCorpus}
+                onRetryManifest={fetchManifest}
                 onToggleChecked={handleToggleChecked}
                 onOpenContext={handleOpenContext}
                 onOpenPptRef={handleOpenPptRef}
                 onOpenPdf={handleOpenPdf}
+                onJumpToPaper={handleJumpToPaper}
                 onExportNotesMd={handleExportNotesMd}
                 onPrintNotes={handlePrintNotes}
               />
@@ -1736,7 +1795,10 @@ export default function App() {
               className="mobile-bottom-nav__btn"
               aria-selected={selected}
               aria-controls={`panel-${item.id}`}
-              onClick={() => setActiveView(item.id)}
+              onClick={() => {
+                if (item.id === 'reader') setReaderSeedSubTab(undefined);
+                setActiveView(item.id);
+              }}
             >
               <Icon size={20} aria-hidden="true" />
               <span>{item.shortLabel}</span>

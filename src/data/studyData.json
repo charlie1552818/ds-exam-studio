@@ -16,7 +16,7 @@
         "detail": "2 套完整真题 + 两次作业全 419 题 + 图/查找排序强化卷"
       }
     ],
-    "verifiedQuotesCount": 216,
+    "verifiedQuotesCount": 258,
     "wordParagraphsIndexed": 16824,
     "pptSlidesIndexed": 980
   },
@@ -209,6 +209,90 @@
           "marginNote": "【广工A卷高频】数据结构三要素：逻辑结构（四类：集合、线性 $1:1$、树形 $1:n$、图 $m:n$）、存储结构、数据运算（定义依逻辑，实现依存储）。"
         },
         {
+          "corpusId": "tb-00189",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 189,
+          "chapter": "第1章 绪论",
+          "section": "1.2 数据结构的内容",
+          "subHeading": "",
+          "page": "P8",
+          "searchPrefix": "* ① 集合结构：结构中的数据元素之间除了同属于一个",
+          "fullText": "* ① 集合结构：结构中的数据元素之间除了同属于一个集合的关系之外，无任何其他关系。",
+          "highlight": "集合结构：结构中的数据元素之间除了同属于一个集合的关系之外，无任何其他关系。",
+          "marginNote": "【四大逻辑结构①·集合】元素间“松散无关系”，考试常把集合、线性、树、图混入“物理/存储结构”干扰项里考辨析。"
+        },
+        {
+          "corpusId": "tb-00190",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 190,
+          "chapter": "第1章 绪论",
+          "section": "1.2 数据结构的内容",
+          "subHeading": "",
+          "page": "P8",
+          "searchPrefix": "* ② 线性结构：结构中的数据元素之间存在着一对一的",
+          "fullText": "* ② 线性结构：结构中的数据元素之间存在着一对一的线性关系。",
+          "highlight": "线性结构：结构中的数据元素之间存在着一对一的线性关系。",
+          "marginNote": "【四大逻辑结构②·线性】一对一关系（线性表、栈、队列、串、数组、广义表），除首尾外每个元素有唯一前驱与唯一后继。"
+        },
+        {
+          "corpusId": "tb-00191",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 191,
+          "chapter": "第1章 绪论",
+          "section": "1.2 数据结构的内容",
+          "subHeading": "",
+          "page": "P8",
+          "searchPrefix": "* ③ 树形结构：结构中的数据元素之间存在着一对多的",
+          "fullText": "* ③ 树形结构：结构中的数据元素之间存在着一对多的层次关系。",
+          "highlight": "树形结构：结构中的数据元素之间存在着一对多的层次关系。",
+          "marginNote": "【四大逻辑结构③·树形】一对多层次关系（树、二叉树、哈夫曼树），除根结点外每个结点有且仅有 1 个直接前驱。"
+        },
+        {
+          "corpusId": "tb-00192",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 192,
+          "chapter": "第1章 绪论",
+          "section": "1.2 数据结构的内容",
+          "subHeading": "",
+          "page": "P8",
+          "searchPrefix": "* ④ 图结构或网状结构：结构中的数据元素之间存在着",
+          "fullText": "* ④ 图结构或网状结构：结构中的数据元素之间存在着多对多的任意关系。",
+          "highlight": "图结构或网状结构：结构中的数据元素之间存在着多对多的任意关系。",
+          "marginNote": "【四大逻辑结构④·图状】多对多任意关系，每个顶点可有任意多个前驱和后继。"
+        },
+        {
+          "corpusId": "tb-00198",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 198,
+          "chapter": "第1章 绪论",
+          "section": "1.2 数据结构的内容",
+          "subHeading": "",
+          "page": "P8",
+          "searchPrefix": "数据的存储结构（又称物理结构）是逻辑结构在计算机中的",
+          "fullText": "数据的存储结构（又称物理结构）是逻辑结构在计算机中的存储映像，包括数据元素映像和关系映像。它是逻辑结构在计算机中的实现，包括数据元素的表示和关系的表示。",
+          "highlight": "数据的存储结构（又称物理结构）是逻辑结构在计算机中的存储映像",
+          "marginNote": "【必背区分】逻辑结构=机外抽象（与硬件无关）；存储结构=物理结构=机内映像（含元素映像+关系映像）。"
+        },
+        {
+          "corpusId": "tb-00200",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 200,
+          "chapter": "第1章 绪论",
+          "section": "1.2 数据结构的内容",
+          "subHeading": "",
+          "page": "P8",
+          "searchPrefix": "逻辑结构与存储结构的关系为：存储结构是逻辑关系的映像",
+          "fullText": "逻辑结构与存储结构的关系为：存储结构是逻辑关系的映像与元素本身的映像。逻辑结构是数据结构的抽象，存储结构是数据结构的实现，两者综合起来就建立了数据元素之间的结构关系。",
+          "highlight": "逻辑结构是数据结构的抽象，存储结构是数据结构的实现",
+          "marginNote": "【高频判断】基本操作“定义于逻辑结构、实现于存储结构”；同一逻辑结构可有顺序/链式等多种存储实现。"
+        },
+        {
           "corpusId": "tb-00201",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch1-2.docx",
@@ -298,6 +382,76 @@
           "fullText": "算法（algorithm）是规则的有限集合，是为解决特定问题而规定的一系列操作。",
           "highlight": "规则的有限集合，是为解决特定问题而规定的一系列操作",
           "marginNote": "【名词/概念核心】牢记沃思公式“算法 $+$ 数据结构 $=$ 程序”；算法面向求解特定问题的有限步骤规则，是数据结构运算的灵魂。"
+        },
+        {
+          "corpusId": "tb-00227",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 227,
+          "chapter": "第1章 绪论",
+          "section": "1.3 算法",
+          "subHeading": "",
+          "page": "P10",
+          "searchPrefix": "* ① 有限性：有限步骤之内正常结束，不能形成无穷循",
+          "fullText": "* ① 有限性：有限步骤之内正常结束，不能形成无穷循环。",
+          "highlight": "有限性：有限步骤之内正常结束，不能形成无穷循环。",
+          "marginNote": "【算法5特性①·有穷性】区分「算法 ≠ 程序」的关键：操作系统/死循环程序不满足有穷性，故不是算法（A卷654 选7）。"
+        },
+        {
+          "corpusId": "tb-00228",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 228,
+          "chapter": "第1章 绪论",
+          "section": "1.3 算法",
+          "subHeading": "",
+          "page": "P10",
+          "searchPrefix": "* ② 确定性：算法中的每一个步骤必须有确定含义，无",
+          "fullText": "* ② 确定性：算法中的每一个步骤必须有确定含义，无二义性。",
+          "highlight": "确定性：算法中的每一个步骤必须有确定含义，无二义性。",
+          "marginNote": "【算法5特性②·确定性】相同输入必得相同输出，每一步无歧义。"
+        },
+        {
+          "corpusId": "tb-00229",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 229,
+          "chapter": "第1章 绪论",
+          "section": "1.3 算法",
+          "subHeading": "",
+          "page": "P10",
+          "searchPrefix": "* ③ 可行性：原则上能精确进行，操作可通过已实现的",
+          "fullText": "* ③ 可行性：原则上能精确进行，操作可通过已实现的基本运算执行有限次而完成。",
+          "highlight": "可行性：原则上能精确进行，操作可通过已实现的基本运算执行有限次而完成。",
+          "marginNote": "【算法5特性③·可行性】又称有效性，每步均能用基本运算在有限时间内完成。"
+        },
+        {
+          "corpusId": "tb-00230",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 230,
+          "chapter": "第1章 绪论",
+          "section": "1.3 算法",
+          "subHeading": "",
+          "page": "P10",
+          "searchPrefix": "* ④ 输入：有多个或0个输入。",
+          "fullText": "* ④ 输入：有多个或0个输入。",
+          "highlight": "输入：有多个或0个输入。",
+          "marginNote": "【算法5特性④·输入】注意下限是 $\\ge 0$（可以没有输入），常与“输出 $\\ge 1$”设陷阱互换！"
+        },
+        {
+          "corpusId": "tb-00231",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 231,
+          "chapter": "第1章 绪论",
+          "section": "1.3 算法",
+          "subHeading": "",
+          "page": "P10",
+          "searchPrefix": "* ⑤ 输出：至少有一个或多个输出。",
+          "fullText": "* ⑤ 输出：至少有一个或多个输出。",
+          "highlight": "输出：至少有一个或多个输出。",
+          "marginNote": "【算法5特性⑤·输出】必有 $\\ge 1$ 个输出；没有输出的算法毫无意义。"
         },
         {
           "corpusId": "tb-00232",
@@ -391,6 +545,20 @@
           "marginNote": "【代码/边界避坑】时间分析采用事前估算法（与软硬件无关）。注意循环头频度陷阱：`for(i=0;i<n;i++)` 条件判断执行 $n+1$ 次，循环体只执行 $n$ 次！"
         },
         {
+          "corpusId": "tb-00303",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 303,
+          "chapter": "第1章 绪论",
+          "section": "1.5 算法性能评价",
+          "subHeading": "1.5.1 算法的时间性能分析",
+          "page": "P13",
+          "searchPrefix": "对于算法分析，关心的是算法中语句总的执行次数是问题规",
+          "fullText": "对于算法分析，关心的是算法中语句总的执行次数是问题规模 $n$ 的函数 $f(n)$，进而分析 $f(n)$ 随 $n$ 的变化情况，并确定 $T(n)$ 的数量级（order of magnitude）。这里用“$O$”来表示数量级，给出算法的时间复杂度概念。算法的时间复杂度 $T(n)$ 是该算法的时间度量，记作",
+          "highlight": "语句总的执行次数是问题规模 $n$ 的函数 $f(n)$||用“$O$”来表示数量级",
+          "marginNote": "【大O渐近法】抓最高阶项、去低阶项与常数系数，如 $n^{7/2}+5n^{2/5}=O(n^{7/2})$（A卷592 填1）。"
+        },
+        {
           "corpusId": "tb-00307",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch1-2.docx",
@@ -405,6 +573,20 @@
           "marginNote": "【公式速算】大 $O$ 表渐近上界！速算三步：留最高阶、去系数、常数记 $O(1)$（如 $2n^3+3n^2+1 \\to O(n^3)$，固定循环 $1000$ 次仍为 $O(1)$）。"
         },
         {
+          "corpusId": "tb-00320",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 320,
+          "chapter": "第1章 绪论",
+          "section": "1.5 算法性能评价",
+          "subHeading": "1.5.1 算法的时间性能分析",
+          "page": "P14",
+          "searchPrefix": "以上三条语句的频度均为 1，该程序段的执行时间是一个",
+          "fullText": "以上三条语句的频度均为 1，该程序段的执行时间是一个与问题规模 $n$ 无关的常数，算法的时间复杂度为常数阶，记作 $T(n) = O(1)$。如果算法的执行时间不随问题规模 $n$ 的增大而增长，即使算法中有上千条语句，其执行时间也不过是一个较大的常数。此类算法的时间复杂度是 $O(1)$。",
+          "highlight": "该程序段的执行时间是一个与问题规模 $n$ 无关的常数，算法的时间复杂度为常数阶，记作 $T(n) = O(1)$",
+          "marginNote": "【常数阶易错】就算代码有 1000 条顺序语句，只要执行次数不随 $n$ 变化，复杂度依然是 $O(1)$。"
+        },
+        {
           "corpusId": "tb-00335",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch1-2.docx",
@@ -417,6 +599,20 @@
           "fullText": "当有若干个循环语句时，算法的时间复杂度是由嵌套层数最多的循环语句中最内层语句的频度 $f(n)$ 决定的。",
           "highlight": "由嵌套层数最多的循环语句中最内层语句的频度 $f(n)$ 决定的",
           "marginNote": "【广工A卷高频】四大循环：独立嵌套相乘；三角 $\\sum i \\to O(n^2)$；倍增 `i*=2` $\\to O(\\log_2 n)$；累加 `s+=i` 至 $n \\to O(\\sqrt{n})$。"
+        },
+        {
+          "corpusId": "tb-00347",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 347,
+          "chapter": "第1章 绪论",
+          "section": "1.5 算法性能评价",
+          "subHeading": "1.5.1 算法的时间性能分析",
+          "page": "P15",
+          "searchPrefix": "$O(1)$ 常数型，$O(n)$ 线性型，$O(n",
+          "fullText": "$O(1)$ 常数型，$O(n)$ 线性型，$O(n^2)$ 平方型，$O(n^3)$ 立方型，",
+          "highlight": "$O(1)$ 常数型，$O(n)$ 线性型，$O(n^2)$ 平方型，$O(n^3)$ 立方型",
+          "marginNote": "【增长率排序必背】$O(1) < O(\\log_2 n) < O(n) < O(n\\log_2 n) < O(n^2) < O(n^3) < O(2^n) < O(n!)$（复习 S18）。"
         },
         {
           "corpusId": "tb-00350",
@@ -445,6 +641,20 @@
           "fullText": "最坏情况下的时间复杂度称最坏时间复杂度。一般不做特别说明时，讨论的时间复杂度均为最坏情况下的时间复杂度。这样做的原因是：最坏情况下的时间复杂度是算法在任何输入实",
           "highlight": "一般不做特别说明时，讨论的时间复杂度均为最坏情况下的时间复杂度。",
           "marginNote": "【选择/填空必考】时间复杂度既依赖规模 $n$ 又依赖输入初始状态；默认指最坏情况（给出任意输入运行时间上界），平均复杂度指等概率输入下的期望时间。"
+        },
+        {
+          "corpusId": "tb-00398",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 398,
+          "chapter": "第1章 绪论",
+          "section": "1.5 算法性能评价",
+          "subHeading": "1.5.2 算法的空间性能分析",
+          "page": "P17",
+          "searchPrefix": "算法的空间复杂度 $S(n)$ 定义为该算法所耗费的",
+          "fullText": "算法的空间复杂度 $S(n)$ 定义为该算法所耗费的存储空间的数量级，它是问题规模 $n$ 的函数。记作",
+          "highlight": "算法的空间复杂度 $S(n)$ 定义为该算法所耗费的存储空间的数量级",
+          "marginNote": "【空间复杂度】只看算法运行时额外申请的辅助空间（不含输入数据本身）；递归深度决定工作栈空间。"
         },
         {
           "corpusId": "tb-00400",
@@ -537,6 +747,34 @@
           "marginNote": "【公式速算】顺序表地址映射必考公式！第 $i$ 个元素（$1$ 起始）对应 C 数组下标 elem[i-1]；审题先看首元下标是 $1$（乘 $i-1$）还是 $0$（乘 $i$），$k$ 为单元素字节数。"
         },
         {
+          "corpusId": "tb-00976",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 976,
+          "chapter": "第2章 线性表",
+          "section": "2.2 线性表的顺序存储",
+          "subHeading": "2.2.2 线性表顺序存储结构上的基本运算",
+          "page": "P41",
+          "searchPrefix": "【算法思想】 查找运算可采用顺序查找，即从第一个元素",
+          "fullText": "【算法思想】 查找运算可采用顺序查找，即从第一个元素开始，依次将表中元素与 e 相比较，若相等则查找成功，返回该元素在表中的序号；若 e 与表中的所有元素都不相等，则查找失败，返回 -1。",
+          "highlight": "从第一个元素开始，依次将表中元素与 e 相比较，若相等则查找成功，返回该元素在表中的序号；若 e 与表中的所有元素都不相等，则查找失败，返回 -1。",
+          "marginNote": "【顺序表 Locate(L,e)】按值查找需顺序扫描 $O(n)$，未找到返回 `-1`；广工 A卷654 填1–2 考 `Locate` 与 `Union` 联动。"
+        },
+        {
+          "corpusId": "tb-00990",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 990,
+          "chapter": "第2章 线性表",
+          "section": "2.2 线性表的顺序存储",
+          "subHeading": "2.2.2 线性表顺序存储结构上的基本运算",
+          "page": "P42",
+          "searchPrefix": "顺序表的插入运算是指在表的第 $i (1 \\leqs",
+          "fullText": "顺序表的插入运算是指在表的第 $i (1 \\leqslant i \\leqslant n+1)$ 个位置前插入一个新元素 $e$，使长度为 $n$ 的顺序表 $(e_1, \\cdots, e_{i-1}, e_i, \\cdots, e_n)$ 变成长度为 $n+1$ 的顺序表 $(e_1, \\cdots, e_{i-1}, e, e_i, \\cdots, e_n)$（其中 $n$ 为 $L$ 的表长度）。",
+          "highlight": "顺序表的插入运算是指在表的第 $i (1 \\leqslant i \\leqslant n+1)$ 个位置前插入一个新元素 $e$",
+          "marginNote": "【插入范围陷阱】合法位置有 $n+1$ 个（$1 \\le i \\le n+1$，含表尾后）；第 $i$ 位插入需后移 $n-i+1$ 个元素，平均 $n/2$。"
+        },
+        {
           "corpusId": "tb-01034",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch1-2.docx",
@@ -549,6 +787,34 @@
           "fullText": "$$E_{\\text{ins}} = \\sum_{i=1}^{n+1} P_i(n - i + 1) = \\frac{1}{n+1} \\sum_{i=1}^{n+1} (n - i + 1) = \\frac{n}{2}$$",
           "highlight": "\\frac{1}{n+1} \\sum_{i=1}^{n+1} (n - i + 1) = \\frac{n}{2}",
           "marginNote": "【广工A卷高频】表长 $n$ 有 $n+1$ 个插入位（$1\\le i\\le n+1$），插第 $i$ 位移 $n-i+1$ 个元素，平均移 $n/2$ 次（表尾 $0$，表头 $n$）。"
+        },
+        {
+          "corpusId": "tb-01038",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 1038,
+          "chapter": "第2章 线性表",
+          "section": "2.2 线性表的顺序存储",
+          "subHeading": "2.2.2 线性表顺序存储结构上的基本运算",
+          "page": "P43",
+          "searchPrefix": "**【算法思想】** 用顺序表作为线性表的存储结构时",
+          "fullText": "**【算法思想】** 用顺序表作为线性表的存储结构时，由于结点的物理顺序必须和结点的逻辑顺序保持一致，因此当需要删除第 $i$ 个元素时，必须将原表中位置在 $i+1, i+2, \\cdots, n-1, n$ 上的结点，依次前移到位置 $i, i+1, \\cdots, n-1$（其中 $n$ 为 $L$ 的表长度）。",
+          "highlight": "当需要删除第 $i$ 个元素时，必须将原表中位置在 $i+1, i+2, \\cdots, n-1, n$ 上的结点，依次前移到位置 $i, i+1, \\cdots, n-1$",
+          "marginNote": "【删除移动公式】删除第 $i$ 位（$1 \\le i \\le n$）需前移 $n-i$ 个元素；从 $i+1$ 往 $n$ 正序覆盖，防数据冲掉。"
+        },
+        {
+          "corpusId": "tb-01071",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 1071,
+          "chapter": "第2章 线性表",
+          "section": "2.2 线性表的顺序存储",
+          "subHeading": "2.2.2 线性表顺序存储结构上的基本运算",
+          "page": "P44",
+          "searchPrefix": "设 E_{\\text{del}} 为删除一个元素所需",
+          "fullText": "设 E_{\\text{del}} 为删除一个元素所需移动元素的平均次数，Q_i 为删除第 i 个元素的概率，并假设在任何位置上删除的概率相等，即 Q_i = 1/n, i = 1, 2, \\cdots, n，则有",
+          "highlight": "设 E_{\\text{del}} 为删除一个元素所需移动元素的平均次数||Q_i = 1/n, i = 1, 2, \\cdots, n",
+          "marginNote": "【删除均值必背】$E_{\\text{del}} = \\frac{1}{n}\\sum_{i=1}^n (n-i) = \\frac{n-1}{2}$（A卷654 综2 原推导题），注意和插入均值 $n/2$ 区分！"
         },
         {
           "corpusId": "tb-01072",
@@ -700,6 +966,34 @@
           "marginNote": "【代码/边界避坑】尾插法四步：初值 r=L；循环内 r->next=s; r=s;；结束必写 r->next=NULL;！漏置尾结点指针域为空会导致遍历越界，建表总复杂度 $O(n)$。"
         },
         {
+          "corpusId": "tb-01625",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 1625,
+          "chapter": "第2章 线性表",
+          "section": "2.3 线性表的链式存储",
+          "subHeading": "",
+          "page": "P53",
+          "searchPrefix": "s->next=pre->next;        ",
+          "fullText": "s->next=pre->next;              /*修改指针,完成插入操作*/",
+          "highlight": "s->next=pre->next;",
+          "marginNote": "【单链表插防断链铁律】必先 `s->next = pre->next;` 接住后继，再 `pre->next = s;` 改前驱指向，两句颠倒立刻断链死循环（A卷654 选6）！"
+        },
+        {
+          "corpusId": "tb-01635",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 1635,
+          "chapter": "第2章 线性表",
+          "section": "2.3 线性表的链式存储",
+          "subHeading": "",
+          "page": "P54",
+          "searchPrefix": "* ① 查找：通过计数方式找到第 $i-1$ 个结点",
+          "fullText": "* ① 查找：通过计数方式找到第 $i-1$ 个结点并由指针 `pre` 指示。",
+          "highlight": "通过计数方式找到第 $i-1$ 个结点并由指针 `pre` 指示。",
+          "marginNote": "【单链表删除关键】删第 $i$ 个结点必须先定位其前驱 `pre`，再 `q=pre->next; pre->next=q->next; free(q);`；已知前驱时删除为 $O(1)$。"
+        },
+        {
           "corpusId": "tb-01675",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch1-2.docx",
@@ -831,6 +1125,34 @@
           "fullText": "在双向链表中，那些只涉及后继指针的算法，如求表长度、取元素、元素定位等，与单链表中相应的算法相同，但对于涉及前驱和后继两个方向指针变化的操作，则与单链表中的实现算法不同。",
           "highlight": "只涉及后继指针的算法，如求表长度、取元素、元素定位等，与单链表中相应的算法相同||对于涉及前驱和后继两个方向指针变化的操作，则与单链表中的实现算法不同",
           "marginNote": "【广工A卷高频】双链表 p 前插 s：s->prior=p->prior; p->prior->next=s; s->next=p; p->prior=s;（末句放后防断链），删 p 改双向链再释放。"
+        },
+        {
+          "corpusId": "tb-01846",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 1846,
+          "chapter": "第2章 线性表",
+          "section": "2.3 线性表的链式存储",
+          "subHeading": "2.3.4 双向链表",
+          "page": "P59",
+          "searchPrefix": "(注：图中箭头对应操作：① s->prior=p->",
+          "fullText": "(注：图中箭头对应操作：① s->prior=p->prior；② p->prior->next=s；③ s->next=p；④ p->prior=s)",
+          "highlight": "① s->prior=p->prior；② p->prior->next=s；③ s->next=p；④ p->prior=s",
+          "marginNote": "【双链表前插四步】在 `p` 前插 `s`：先连 `s` 两端再改 `p->prior`；若在 `p` 后插 `q`：`q->prior=p; q->next=p->next; p->next->prior=q; p->next=q;`（防先改 `p->next` 丢后继）。"
+        },
+        {
+          "corpusId": "tb-01874",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 1874,
+          "chapter": "第2章 线性表",
+          "section": "2.3 线性表的链式存储",
+          "subHeading": "2.3.4 双向链表",
+          "page": "P60",
+          "searchPrefix": "(注：图中箭头对应操作：① p->prior->ne",
+          "fullText": "(注：图中箭头对应操作：① p->prior->next=p->next；② p->next->prior=p->prior)",
+          "highlight": "① p->prior->next=p->next；② p->next->prior=p->prior",
+          "marginNote": "【双链表删除两步】直接删指针 `p` 本身无需遍历找前驱，两句修改顺序可互换，最后 `free(p);`（作业一 选42）。"
         },
         {
           "corpusId": "tb-01890",
@@ -1246,6 +1568,20 @@
           "marginNote": "【对比选型】栈与队列选型铁律：保存与使用顺序相反（逆序/回退）选栈——如递归、数制转换、括号匹配、迷宫 DFS 回溯；顺序相同选队列——如缓冲区、BFS、排队模拟。"
         },
         {
+          "corpusId": "tb-04175",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch3.docx",
+          "paraIndex": 1854,
+          "chapter": "第3章 限定性线性表——栈与队列",
+          "section": "3.3 总结与提高",
+          "subHeading": "3.3.2 典型题例",
+          "page": "P109",
+          "searchPrefix": "* 中缀与后缀表达式算法：针对中缀表达式 a \\ti",
+          "fullText": "* 中缀与后缀表达式算法：针对中缀表达式 a \\times b + (c - d / e) \\times f：",
+          "highlight": "中缀与后缀表达式算法：针对中缀表达式 a \\times b + (c - d / e) \\times f",
+          "marginNote": "【中缀转后缀实战】操作数直接输出；运算符按优先级入栈，栈顶优先级 $\\ge$ 当前则弹栈输出；遇 `)` 弹至 `(`。后缀求值仅需 1 个操作数栈。"
+        },
+        {
           "corpusId": "tb-04490",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch3.docx",
@@ -1282,6 +1618,20 @@
       },
       "anchors": [
         {
+          "corpusId": "tb-04503",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 7,
+          "chapter": "第4章 串",
+          "section": "4.1 串的基本概念",
+          "subHeading": "",
+          "page": "P112",
+          "searchPrefix": "字符串（string）是由零个或多个字符组成的有限序",
+          "fullText": "字符串（string）是由零个或多个字符组成的有限序列。记为",
+          "highlight": "字符串（string）是由零个或多个字符组成的有限序列。",
+          "marginNote": "【串的本质】串是特殊线性表：元素仅限字符，常用操作（查找/比较/连接/求子串）多以「子串整体」为操作对象。"
+        },
+        {
           "corpusId": "tb-04508",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch4-5.docx",
@@ -1294,6 +1644,20 @@
           "fullText": "其中，S 是串的名字，用单引号括起来的字符序列是串的值，每个 a_i（1 \\le i \\le n）可以是字母、数字或其他字符。n 是串中字符的个数，称为串的长度，n = 0 时的串称为空串（null string）。",
           "highlight": "n 是串中字符的个数，称为串的长度，n = 0 时的串称为空串（null string）。",
           "marginNote": "【名词/概念核心】串是元素限定为单字符的特殊线性表；引号仅为定界符不计入串长，$n=0$ 的空串是任意串的子串，任意串也是其自身的子串。"
+        },
+        {
+          "corpusId": "tb-04510",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 14,
+          "chapter": "第4章 串",
+          "section": "4.1 串的基本概念",
+          "subHeading": "",
+          "page": "P112",
+          "searchPrefix": "子串：串中任意连续的字符组成的子序列称为该串的子串。",
+          "fullText": "子串：串中任意连续的字符组成的子序列称为该串的子串。",
+          "highlight": "串中任意连续的字符组成的子序列称为该串的子串。",
+          "marginNote": "【子串高频陷阱】必须是「连续」字符！空串是任意串的子串；串自身也是其子串；长度 $n$ 的不同字符构成串的非空子串数为 $n(n+1)/2$。"
         },
         {
           "corpusId": "tb-04512",
@@ -1336,6 +1700,34 @@
           "fullText": "注意，空串和空格串（blank string）> 【手写批注】 空白 的区别：由一个或多个作为特殊字符的空格组成的串，称为空格串，其长度为串中空格字符的个数；而空串是无任何字符组成的串，其长度为零。",
           "highlight": "由一个或多个作为特殊字符的空格组成的串，称为空格串，其长度为串中空格字符的个数||而空串是无任何字符组成的串，其长度为零。",
           "marginNote": "【选择/填空必考】空串 \"\" 长度为 0，不含任何字符；空格串 \"   \" 由空格组成，长度为所含空格个数，二者绝不相等，选择题高频送分点。"
+        },
+        {
+          "corpusId": "tb-04516",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 20,
+          "chapter": "第4章 串",
+          "section": "4.1 串的基本概念",
+          "subHeading": "",
+          "page": "P112",
+          "searchPrefix": "因此，串也是一种特定的线性表，串的逻辑结构和线性表极",
+          "fullText": "因此，串也是一种特定的线性表，串的逻辑结构和线性表极为相似，其特定性仅在于串的数据对象限定为字符集。",
+          "highlight": "串也是一种特定的线性表||其特定性仅在于串的数据对象限定为字符集。",
+          "marginNote": "【选择题原句】串与一般线性表的逻辑结构同为线性，区别仅在于“元素限定为字符”及“操作以子串整体为主”。"
+        },
+        {
+          "corpusId": "tb-04545",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 49,
+          "chapter": "第4章 串",
+          "section": "4.1 串的基本概念",
+          "subHeading": "",
+          "page": "P113",
+          "searchPrefix": "* 操作结果：若 S > T，则返回值大于 0；如 ",
+          "fullText": "* 操作结果：若 S > T，则返回值大于 0；如 S = T，则返回值 0；若 S < T，则返回值小于 0。",
+          "highlight": "若 S > T，则返回值大于 0；如 S = T，则返回值 0；若 S < T，则返回值小于 0。",
+          "marginNote": "【字典序比较】从头逐位比 ASCII 码，首对不同字符定大小（如 `'abd' > 'abcd'`）；前缀全等则长串大（A卷592 填3/15）。"
         }
       ],
       "linkedProblems": [
@@ -1594,6 +1986,20 @@
           "marginNote": "【公式速算】三维按行主序：偏移 $=[(i-c_1)L_2 L_3+(j-c_2)L_3+(k-c_3)]\\cdot\\mathrm{size}$，各维长度 $L_t=d_t-c_t+1$，别漏加 1！"
         },
         {
+          "corpusId": "tb-05090",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 594,
+          "chapter": "第5章 数组与广义表",
+          "section": "5.2 数组的顺序存储与实现",
+          "subHeading": "",
+          "page": "P131",
+          "searchPrefix": "以上是“按行为主序”进行地址计算的，“按列为主序”的",
+          "fullText": "以上是“按行为主序”进行地址计算的，“按列为主序”的地址计算与按行计算类似，具体推导留做练习。",
+          "highlight": "“按列为主序”的地址计算与按行计算类似",
+          "marginNote": "【列优先公式必防坑】`LOC(a[i][j]) = LOC(a[c1][c2]) + [(j-c2)*行数 + (i-c1)]*L`；审题第一步先圈“行优先”还是“列优先”！"
+        },
+        {
           "corpusId": "tb-05802",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch4-5.docx",
@@ -1628,6 +2034,34 @@
         "diffNote": "A 卷 654 综合题 1 与综合题 3 直接拿下 20 分！务必把 `num[]` 与 `cpot[]` 手画箭头过程练熟。"
       },
       "anchors": [
+        {
+          "corpusId": "tb-05097",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 601,
+          "chapter": "第5章 数组与广义表",
+          "section": "5.3 特殊矩阵的压缩存储",
+          "subHeading": "5.3.1 规律分布的特殊矩阵",
+          "page": "P131",
+          "searchPrefix": "元素分布具有一定规律的矩阵称为规律分布的特殊矩阵，如",
+          "fullText": "元素分布具有一定规律的矩阵称为规律分布的特殊矩阵，如三角矩阵（方阵的上或下三角全为零）和带状矩阵（若干条对角线含有非零元素）。这类矩阵中元素分布的规律可以用数学公式来反映，通常利用这些规律将其压缩存储于一维数组中。已知矩阵 $A$ 中元素下标 $i$ 和 $j$ 作为转换函数 $f$ 的自变量，计算相应一维内存空间的地址值 $K$，即 $A[i][j] = B[K]$，实现了原矩阵到压缩存储后的一维数组的存储映射。",
+          "highlight": "已知矩阵 $A$ 中元素下标 $i$ 和 $j$ 作为转换函数 $f$ 的自变量，计算相应一维内存空间的地址值 $K$，即 $A[i][j] = B[K]$",
+          "marginNote": "【压缩存储目的】为多个值相同元素只分配一个存储空间，对零元素不分配空间，从而节省大量存储开销。"
+        },
+        {
+          "corpusId": "tb-05099",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 603,
+          "chapter": "第5章 数组与广义表",
+          "section": "5.3 特殊矩阵的压缩存储",
+          "subHeading": "5.3.1 规律分布的特殊矩阵",
+          "page": "P131",
+          "searchPrefix": "三角矩阵大体分为三类：下三角矩阵、上三角矩阵和对称矩",
+          "fullText": "三角矩阵大体分为三类：下三角矩阵、上三角矩阵和对称矩阵。对于一个 $n$ 阶矩阵 $A$ 来说，当 $i < j$ 时，有 $a_{ij} = c$（典型情况 $c = 0$），则称此矩阵为下三角矩阵；当 $i > j$ 时，有 $a_{ij} = c$（典型情况 $c = 0$），则称此矩阵为上三角矩阵；若矩阵中的所有元素均满足 $a_{ij} = a_{ji}$，则称此矩阵为对称矩阵。",
+          "highlight": "当 $i < j$ 时，有 $a_{ij} = c$（典型情况 $c = 0$），则称此矩阵为下三角矩阵||若矩阵中的所有元素均满足 $a_{ij} = a_{ji}$，则称此矩阵为对称矩阵。",
+          "marginNote": "【下三角 vs 对称矩阵】下三角矩阵上三角全为常数 $c$，需额外 1 个单元存 $c$（总长 $n(n+1)/2+1$，A卷654 综1）；对称矩阵只需 $n(n+1)/2$ 个单元。"
+        },
         {
           "corpusId": "tb-05120",
           "sourceKind": "word_textbook",
@@ -1683,6 +2117,20 @@
           "fullText": "对于稀疏矩阵的压缩存储，采取只存储非零元素的方法。由于稀疏矩阵中非零元素 $a_{ij}$ 的分布没有规律，因此在存储非零元素值的同时，还必须存储该非零元素在矩阵中所处的行号和列号的位置信息，即按三元组的结构存储，如图 5.11 所示。",
           "highlight": "由于稀疏矩阵中非零元素 $a_{ij}$ 的分布没有规律，因此在存储非零元素值的同时，还必须存储该非零元素在矩阵中所处的行号和列号的位置信息",
           "marginNote": "【名词/概念核心】稀疏因子 $\\delta=\\frac{t}{m\\times n}$（教材界定 $<30\\%$，严版常取 $\\le 0.05$）；三元组表按行主序存 (row,col,e) 且失去随机存取能力。"
+        },
+        {
+          "corpusId": "tb-05271",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 775,
+          "chapter": "第5章 数组与广义表",
+          "section": "5.3 特殊矩阵的压缩存储",
+          "subHeading": "5.3.2 稀疏矩阵",
+          "page": "P136",
+          "searchPrefix": "**【算法思想】**  按照被转置矩阵三元组表 $A",
+          "fullText": "**【算法思想】**  按照被转置矩阵三元组表 $A$ 的列序（即转置后三元组表 $B$ 的行序）递增的顺序进行转置，并依次送入转置后矩阵的三元组表 $B$ 中，这样一来，转置后矩阵的三元组表 $B$ 恰好是以“行序为主序”。",
+          "highlight": "按照被转置矩阵三元组表 $A$ 的列序（即转置后三元组表 $B$ 的行序）递增的顺序进行转置||转置后矩阵的三元组表 $B$ 恰好是以“行序为主序”。",
+          "marginNote": "【转置必考陷阱】只把三元组 `(row, col)` 互换是不够的！那样会破坏行序为主序，必须按原 `col` 递增重排（列序递增法 $O(n \\cdot tu)$ 或快速转置 $O(n+tu)$）。"
         },
         {
           "corpusId": "tb-05309",
@@ -1790,6 +2238,20 @@
           "marginNote": "【名词/概念核心】广义表长度=最外层元素（含子表）个数；支持子表共享与递归，如 $C=(a,C)$ 长度为 2 但深度为 $\\infty$；操作普遍采用递归实现。"
         },
         {
+          "corpusId": "tb-05506",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 1010,
+          "chapter": "第5章 数组与广义表",
+          "section": "5.4 广 义 表",
+          "subHeading": "5.4.1 广义表的概念",
+          "page": "P143",
+          "searchPrefix": "$D = ()$：空表，其长度为零。",
+          "fullText": "$D = ()$：空表，其长度为零。",
+          "highlight": "$D = ()$：空表，其长度为零。",
+          "marginNote": "【长度与深度辨析】广义表长度=最外层逗号分隔的元素个数（`()` 长度 0，`(())` 长度 1）；深度=括号最大嵌套重数（原子深 0，空表 `()` 深 1）。"
+        },
+        {
           "corpusId": "tb-05517",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch4-5.docx",
@@ -1802,6 +2264,20 @@
           "fullText": "$\\mathrm{tail}(A) = ((b, c))$，即表 $A$ 的表尾是 $((b, c))$。广义表的表尾一定是一个表。",
           "highlight": "$\\mathrm{tail}(A) = ((b, c))$||广义表的表尾一定是一个表。",
           "marginNote": "【广工A卷高频】Head 可返回原子或子表，但 Tail 返回值必带外层括号、必是广义表！特别注意：单元素表 $(a)$ 的 Tail 是空表 $()$，而非空指针或原子。"
+        },
+        {
+          "corpusId": "tb-05519",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 1023,
+          "chapter": "第5章 数组与广义表",
+          "section": "5.4 广 义 表",
+          "subHeading": "5.4.2 广义表的存储结构",
+          "page": "P144",
+          "searchPrefix": "由于广义表 $(d_1, d_2, d_3, \\cd",
+          "fullText": "由于广义表 $(d_1, d_2, d_3, \\cdots, d_n)$ 中的数据元素既可以是单个元素，也可以是子表，因此难以用顺序存储结构来表示广义表，通常用链式存储结构来表示它。",
+          "highlight": "由于广义表 $(d_1, d_2, d_3, \\cdots, d_n)$ 中的数据元素既可以是单个元素，也可以是子表，因此难以用顺序存储结构来表示广义表，通常用链式存储结构来表示它。",
+          "marginNote": "【广义表存储选型】元素结构不统一（原子/子表混存且可共享递归），故采用头尾链式存储或同层结点链式存储。"
         },
         {
           "corpusId": "tb-05523",
@@ -2183,6 +2659,20 @@
           "marginNote": "【广工A卷高频】中序线索树找后继：`Rtag==1`直接取`RChild`；`Rtag==0`则进右孩子后沿`Ltag==0`一路向左至最左下端。易错：先序找前驱、后序找后继需三叉链表双亲域！"
         },
         {
+          "corpusId": "tb-06687",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
+          "paraIndex": 884,
+          "chapter": "第6章 树与二叉树",
+          "section": "6.4 树、森林和二叉树的关系",
+          "subHeading": "6.3.5 由遍历序列确定二叉树",
+          "page": "P177",
+          "searchPrefix": "显然，只由一种序列是无法确定二叉树的，要根据遍历序列",
+          "fullText": "显然，只由一种序列是无法确定二叉树的，要根据遍历序列确定二叉树，至少需要知道该二叉树的两种遍历序列。表 6.1 列出了两种遍历序列组合确定二叉树的情况。",
+          "highlight": "只由一种序列是无法确定二叉树的，要根据遍历序列确定二叉树，至少需要知道该二叉树的两种遍历序列。",
+          "marginNote": "【唯一确定二叉树】必含中序：`先序+中序` ✅、`后序+中序` ✅、`层序+中序` ✅；`先序+后序` ❌ 不能唯一确定（无法区分单个孩子是左还是右）。"
+        },
+        {
           "corpusId": "tb-06656",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
@@ -2233,6 +2723,20 @@
       },
       "anchors": [
         {
+          "corpusId": "tb-06703",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
+          "paraIndex": 900,
+          "chapter": "第6章 树与二叉树",
+          "section": "6.4 树、森林和二叉树的关系",
+          "subHeading": "6.4.1 树的存储结构",
+          "page": "P180",
+          "searchPrefix": "这种方法用一组连续的空间来存储树中的结点，在保存每个",
+          "fullText": "这种方法用一组连续的空间来存储树中的结点，在保存每个结点的同时附设一个指示器来指示其双亲结点在表中的位置，其结点的结构如图 6.24 所示。整棵树用含有 MAX 个上述结点的一维数组来表示，图 6.25 所示为采用双亲表示法存储结构的树示例。",
+          "highlight": "用一组连续的空间来存储树中的结点，在保存每个结点的同时附设一个指示器来指示其双亲结点在表中的位置",
+          "marginNote": "【树的存储①·双亲表示法】顺序数组 `[Data | Parent]`，根的 `Parent=-1`；找双亲 $O(1)$，找孩子需扫全表 $O(n)$，也是并查集的底层实现。"
+        },
+        {
           "corpusId": "tb-06718",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
@@ -2245,6 +2749,20 @@
           "fullText": "这种存储法利用了树中每个结点（根结点除外）只有一个双亲结点的性质，使得查找某个结点的双亲结点非常容易。反复使用求双亲结点的操作，也可以较容易地找到树根。但是，在这种存储结构中，求某个结点的孩子时需要遍历整个数组。",
           "highlight": "使得查找某个结点的双亲结点非常容易。||求某个结点的孩子时需要遍历整个数组。",
           "marginNote": "【对比选型】树存储三法对比：双亲表示法找双亲$O(1)$、找孩子$O(n)$（并查集基础）；孩子表示法用顺序表+孩子单链表，找孩子快、找双亲慢，常与双亲域合为双亲孩子法。"
+        },
+        {
+          "corpusId": "tb-06732",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
+          "paraIndex": 929,
+          "chapter": "第6章 树与二叉树",
+          "section": "6.4 树、森林和二叉树的关系",
+          "subHeading": "6.4.1 树的存储结构",
+          "page": "P181",
+          "searchPrefix": "点共有 n 个孩子链表(叶子结点的孩子链表为空表),",
+          "fullText": "点共有 n 个孩子链表(叶子结点的孩子链表为空表),而 n 个结点的数据和 n 个孩子链表的头指针又组成一个顺序表。",
+          "highlight": "共有 n 个孩子链表(叶子结点的孩子链表为空表),而 n 个结点的数据和 n 个孩子链表的头指针又组成一个顺序表。",
+          "marginNote": "【树的存储②·孩子链表表示法】数组存结点+各结点挂载孩子单链表，找孩子快 $O(d)$，找双亲慢（加双亲域即带双亲的孩子链表）。"
         },
         {
           "corpusId": "tb-06767",
@@ -2315,6 +2833,20 @@
           "fullText": "在实际应用中,人们常常给树的每个结点赋予一个具有某种实际意义的实数,称该实数为这个结点的权。在树结构中,把从树根到某一结点的路径长度与该结点的权的乘积,称为该结点的带权路径长度。",
           "highlight": "把从树根到某一结点的路径长度与该结点的权的乘积,称为该结点的带权路径长度。",
           "marginNote": "【公式速算】路径长度数边数（根为$0$），$\\mathrm{WPL}=\\sum_{i=1}^{n}w_i l_i$仅累加叶子；验算捷径：哈夫曼树$\\mathrm{WPL}=$所有非叶结点权之和！"
+        },
+        {
+          "corpusId": "tb-06943",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
+          "paraIndex": 1140,
+          "chapter": "第6章 树与二叉树",
+          "section": "6.5 哈夫曼树及其应用",
+          "subHeading": "6.5.1 哈夫曼树",
+          "page": "P188",
+          "searchPrefix": "树的带权路径长度为树中从根到每个叶子结点的带权路径长",
+          "fullText": "树的带权路径长度为树中从根到每个叶子结点的带权路径长度之和,通常记为",
+          "highlight": "树的带权路径长度为树中从根到每个叶子结点的带权路径长度之和",
+          "marginNote": "【WPL 双算法】$\\mathrm{WPL} = \\sum w_i l_i$（叶子权×到根边数之和）= 所有非叶（分支）结点权值之和！考场用两种算法互验防算错。"
         },
         {
           "corpusId": "tb-06984",
@@ -2549,6 +3081,20 @@
           "marginNote": "【选择/填空必考】邻接矩阵判边 $O(1)$、求度 $O(n)$；有向图口诀“行出列入”：第 $i$ 行非 $0$ 非 $\\infty$ 元素个数为出度，第 $i$ 列为入度（带权网切忌求权和！）。"
         },
         {
+          "corpusId": "tb-10141",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
+          "paraIndex": 221,
+          "chapter": "第7章 图",
+          "section": "第7章 图",
+          "subHeading": "7.2.2 邻接表",
+          "page": "P218",
+          "searchPrefix": "图的邻接矩阵表示法（即图的数组表示法）虽然有其自身的",
+          "fullText": "图的邻接矩阵表示法（即图的数组表示法）虽然有其自身的优点，但对于稀疏图来说，用这种方法会造成存储空间的重大浪费。邻接表（adjacency list）表示法实际上是图的一种链式存储结构，它省去了邻接矩阵的零元素，基本上都是有效结点关联信息，即图中存在的边的信息，而不相邻接的顶点则不保留信息。在邻接表中，对图中的每个顶点 v_i 建立一个带头结点的边表，如第 i 个边表中的结点表示依附于顶点 v_i 的边（若是有向图，则表示以 v_i 为弧尾的弧），每个边表的头结点又构成一个表头结点表。这样，一个 n 个顶点的图的邻接表表示就由表头结点表与边表两部分构成。",
+          "highlight": "邻接表（adjacency list）表示法实际上是图的一种链式存储结构，它省去了邻接矩阵的零元素",
+          "marginNote": "【邻接表选型与空间】无向图 $n$ 表头 + $2e$ 边结点，有向图 $n$ 表头 + $e$ 弧结点，空间 $O(n+e)$，适合稀疏图；邻接表表示不唯一（边表次序任意）。"
+        },
+        {
           "corpusId": "tb-10182",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
@@ -2710,6 +3256,20 @@
           "marginNote": "【对比选型】Prim“加点法”靠辅助数组 `closedge[]` 选 $U$ 到 $V-U$ 最轻边，时间复杂度 $O(n^2)$，与边数 $e$ 无关，适合稠密图！"
         },
         {
+          "corpusId": "tb-10611",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
+          "paraIndex": 691,
+          "chapter": "第7章 图",
+          "section": "7.4 图的应用",
+          "subHeading": "",
+          "page": "P234",
+          "searchPrefix": "由于算法中有两个 `for` 循环嵌套，故其时间复杂",
+          "fullText": "由于算法中有两个 `for` 循环嵌套，故其时间复杂度为 $O(n^2)$。",
+          "highlight": "由于算法中有两个 `for` 循环嵌套，故其时间复杂度为 $O(n^2)$。",
+          "marginNote": "【Prim 复杂度与选型】Prim“加点法”时间 $O(n^2)$ 与边数 $e$ 无关，适合**稠密图**；借助 `closedge[]` 记录 $V-U$ 到 $U$ 的最短边。"
+        },
+        {
           "corpusId": "tb-10616",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
@@ -2722,6 +3282,20 @@
           "fullText": "② 按权值由小到大的顺序选择边，所选边应满足两个顶点不在同一个顶点集合内，将该边放到生成树边的集合中，同时将该边的两个顶点所在的顶点集合合并。",
           "highlight": "按权值由小到大的顺序选择边，所选边应满足两个顶点不在同一个顶点集合内||将该边的两个顶点所在的顶点集合合并。",
           "marginNote": "【对比选型】Kruskal“加边法”按边权升序挑边，用并查集判环（不同连通分量才选），复杂度 $O(e\\log e)$，适合稀疏图；选满 $n-1$ 条边即止。"
+        },
+        {
+          "corpusId": "tb-10618",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
+          "paraIndex": 698,
+          "chapter": "第7章 图",
+          "section": "7.4 图的应用",
+          "subHeading": "",
+          "page": "P234",
+          "searchPrefix": "可以看出，克鲁斯卡尔算法逐步增加生成树的边（注意加边",
+          "fullText": "可以看出，克鲁斯卡尔算法逐步增加生成树的边（注意加边不能构成回路），与普里姆",
+          "highlight": "克鲁斯卡尔算法逐步增加生成树的边（注意加边不能构成回路）",
+          "marginNote": "【Kruskal 选型与避坑】Kruskal“加边法”按全局边权升序选不构成环的边，复杂度 $O(e\\log e)$，适合**稀疏图**；注意与 Prim 选边顺序的区别（A卷592 填17）！"
         },
         {
           "corpusId": "tb-11022",
@@ -2960,6 +3534,20 @@
           "fullText": "【算法思想】 在表的一端设置一个称为“监视哨”的附加单元，存放要查找元素的关键字。从表的另一端开始查找，如果在表中找到要查找的元素，则返回相应的下标；否则意味着在监视哨位置找到该元素，返回 0，查找失败。",
           "highlight": "在表的一端设置一个称为“监视哨”的附加单元，存放要查找元素的关键字。||否则意味着在监视哨位置找到该元素，返回 0，查找失败。",
           "marginNote": "【公式速算】监视哨放 `r[0]` 可省去循环内 `i>=1` 越界判断但复杂度仍为 $O(n)$；等概率顺序查找成功 $\\mathrm{ASL}=(n+1)/2$，不成功（带哨）必比较 $n+1$ 次。"
+        },
+        {
+          "corpusId": "tb-13158",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch8.docx",
+          "paraIndex": 37,
+          "chapter": "第8章 查 找",
+          "section": "8.2 基于线性表的查找法",
+          "subHeading": "8.2.1 顺序查找法",
+          "page": "P263",
+          "searchPrefix": "【性能分析】 用平均查找长度（ASL）分析顺序查找算",
+          "fullText": "【性能分析】 用平均查找长度（ASL）分析顺序查找算法的性能。假设列表长度为 n，那么查找第 i 个数据元素需进行 n-i+1 次比较，即 C_i = n-i+1。又设查找每个数据元素的概率相等，即 P_i = 1/n，则顺序查找算法查找成功时的平均查找长度为",
+          "highlight": "查找第 i 个数据元素需进行 n-i+1 次比较，即 C_i = n-i+1",
+          "marginNote": "【顺序查找 ASL 必背】等概率成功 $\\mathrm{ASL}_{\\text{成功}} = \\frac{1}{n}\\sum_{i=1}^n (n-i+1) = \\frac{n+1}{2}$；失败 $\\mathrm{ASL}_{\\text{失败}} = n+1$（带监视哨）。"
         },
         {
           "corpusId": "tb-13170",

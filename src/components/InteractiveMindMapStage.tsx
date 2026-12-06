@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUpRight,
   Download,
   Hand,
   Maximize2,
@@ -9,6 +10,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import type { MindMapHotspot } from '../data/mindMapLinks.generated';
 
 interface Props {
   src: string;
@@ -16,6 +18,8 @@ interface Props {
   downloadName: string;
   title: string;
   subtitle?: string;
+  hotspots?: MindMapHotspot[];
+  onSelectHotspot?: (hotspot: MindMapHotspot) => void;
 }
 
 interface ParsedSvg {
@@ -103,7 +107,15 @@ const SvgArtworkLayer = memo(function SvgArtworkLayer({ inner }: { inner: string
   return <g dangerouslySetInnerHTML={html} />;
 });
 
-export function InteractiveMindMapStage({ src, alt, downloadName, title, subtitle }: Props) {
+export function InteractiveMindMapStage({
+  src,
+  alt,
+  downloadName,
+  title,
+  subtitle,
+  hotspots = [],
+  onSelectHotspot,
+}: Props) {
   const [svgData, setSvgData] = useState<ParsedSvg | null>(() => svgCache.get(src) ?? null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [canvasSize, setCanvasSize] = useState<CanvasSize>({ w: 0, h: 0 });
@@ -114,6 +126,7 @@ export function InteractiveMindMapStage({ src, alt, downloadName, title, subtitl
   const [isDragging, setIsDragging] = useState(false);
   const [wheelZoomEnabled, setWheelZoomEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [hoveredHotspot, setHoveredHotspot] = useState<MindMapHotspot | null>(null);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -129,6 +142,7 @@ export function InteractiveMindMapStage({ src, alt, downloadName, title, subtitl
     pointerId: number;
     startX: number;
     startY: number;
+    movedDist: number;
     origVb: ViewBox;
     unitsPerPxX: number;
     unitsPerPxY: number;
@@ -137,10 +151,16 @@ export function InteractiveMindMapStage({ src, alt, downloadName, title, subtitl
     pointerId: -1,
     startX: 0,
     startY: 0,
+    movedDist: 0,
     origVb: { x: 0, y: 0, w: 1137.6, h: 720 },
     unitsPerPxX: 1,
     unitsPerPxY: 1,
   });
+
+  // Clear hover badge when switching between mind maps
+  useEffect(() => {
+    setHoveredHotspot(null);
+  }, [src]);
 
   const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const pinchRef = useRef<{
@@ -362,6 +382,7 @@ export function InteractiveMindMapStage({ src, alt, downloadName, title, subtitl
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
+      movedDist: 0,
       origVb: { ...cur },
       unitsPerPxX: rect.width > 0 ? cur.w / rect.width : 1,
       unitsPerPxY: rect.height > 0 ? cur.h / rect.height : 1,
@@ -396,8 +417,11 @@ export function InteractiveMindMapStage({ src, alt, downloadName, title, subtitl
     }
 
     if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
-    const dxSvg = (e.clientX - dragRef.current.startX) * dragRef.current.unitsPerPxX;
-    const dySvg = (e.clientY - dragRef.current.startY) * dragRef.current.unitsPerPxY;
+    const dxPx = e.clientX - dragRef.current.startX;
+    const dyPx = e.clientY - dragRef.current.startY;
+    dragRef.current.movedDist = Math.max(dragRef.current.movedDist, Math.hypot(dxPx, dyPx));
+    const dxSvg = dxPx * dragRef.current.unitsPerPxX;
+    const dySvg = dyPx * dragRef.current.unitsPerPxY;
     setVb({
       ...dragRef.current.origVb,
       x: dragRef.current.origVb.x - dxSvg,
@@ -406,6 +430,12 @@ export function InteractiveMindMapStage({ src, alt, downloadName, title, subtitl
   };
 
   const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    const wasCleanTap =
+      e.type === 'pointerup' &&
+      dragRef.current.pointerId === e.pointerId &&
+      dragRef.current.movedDist < 6 &&
+      pointersRef.current.size <= 1;
+
     pointersRef.current.delete(e.pointerId);
     if (pointersRef.current.size < 2) {
       pinchRef.current = null;
@@ -414,9 +444,43 @@ export function InteractiveMindMapStage({ src, alt, downloadName, title, subtitl
       dragRef.current.active = false;
       setIsDragging(false);
     }
+
+    // Because setPointerCapture routes pointerup to the stage container, hit-test cleanly in SVG coordinates!
+    if (wasCleanTap && onSelectHotspot && hotspots.length > 0) {
+      const svgPt = clientToSvg(e.clientX, e.clientY);
+      if (svgPt) {
+        const hit = hotspots.find(
+          (h) =>
+            svgPt.x >= h.x &&
+            svgPt.x <= h.x + h.w &&
+            svgPt.y >= h.y &&
+            svgPt.y <= h.y + h.h,
+        );
+        if (hit) {
+          if (isFullscreen) setIsFullscreen(false);
+          onSelectHotspot(hit);
+        }
+      }
+    }
   };
 
   const handleDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Do not intercept double-click zoom if user just clicked a hotspot box
+    if (hotspots.length > 0 && onSelectHotspot) {
+      const svgPt = clientToSvg(e.clientX, e.clientY);
+      if (
+        svgPt &&
+        hotspots.some(
+          (h) =>
+            svgPt.x >= h.x &&
+            svgPt.x <= h.x + h.w &&
+            svgPt.y >= h.y &&
+            svgPt.y <= h.y + h.h,
+        )
+      ) {
+        return;
+      }
+    }
     if (scale > 1.35) {
       resetView();
     } else {
@@ -556,16 +620,76 @@ export function InteractiveMindMapStage({ src, alt, downloadName, title, subtitl
           aria-label={alt}
         >
           <SvgArtworkLayer inner={svgData.inner} />
+          {hotspots.length > 0 && onSelectHotspot && (
+            <g className="mm-hotspots-layer" aria-label="思维导图可点击教材批注超链接层">
+              {hotspots.map((h) => {
+                const isHovered = hoveredHotspot?.id === h.id;
+                return (
+                  <g
+                    key={h.id}
+                    className={`mm-hotspot mm-hotspot--${h.role} ${isHovered ? 'mm-hotspot--hovered' : ''}`}
+                    role="link"
+                    tabIndex={0}
+                    data-hotspot-id={h.id}
+                    aria-label={`${h.shortTitle}：点击查看 ${h.corpusIds.length} 处教材金橙高亮批注`}
+                    onMouseEnter={() => setHoveredHotspot(h)}
+                    onMouseLeave={() =>
+                      setHoveredHotspot((cur) => (cur?.id === h.id ? null : cur))
+                    }
+                    onFocus={() => setHoveredHotspot(h)}
+                    onBlur={() =>
+                      setHoveredHotspot((cur) => (cur?.id === h.id ? null : cur))
+                    }
+                    onKeyDown={(ev) => {
+                      if (ev.key === 'Enter' || ev.key === ' ') {
+                        ev.preventDefault();
+                        if (isFullscreen) setIsFullscreen(false);
+                        onSelectHotspot(h);
+                      }
+                    }}
+                  >
+                    <rect
+                      x={h.x}
+                      y={h.y}
+                      width={h.w}
+                      height={h.h}
+                      className="mm-hotspot__rect"
+                    />
+                    <title>
+                      {`${h.shortTitle} — 点击直达对应教材金橙高亮批注（共 ${h.corpusIds.length} 处）`}
+                    </title>
+                  </g>
+                );
+              })}
+            </g>
+          )}
         </svg>
       )}
 
-      <div className="mm-hud-hint" aria-hidden="true">
-        <Hand size={12} />
-        <span>
-          {wheelZoomEnabled || isFullscreen
-            ? '原生 SVG 矢量渲染（60%–800% 无损清晰）· 滚轮缩放 · 拖拽平移 · 双击放大'
-            : '原生 SVG 矢量渲染 · 拖拽平移 · 双击放大 · Ctrl+滚轮缩放'}
-        </span>
+      <div
+        className={`mm-hud-hint ${hoveredHotspot ? 'mm-hud-hint--hotspot' : ''}`}
+        aria-live="polite"
+      >
+        {hoveredHotspot ? (
+          <>
+            <ArrowUpRight size={13} aria-hidden="true" />
+            <span>
+              <strong>「{hoveredHotspot.shortTitle}」</strong> · 点击直达{' '}
+              <strong className="num">{hoveredHotspot.corpusIds.length}</strong> 处无死角教材金橙高亮批注
+            </span>
+          </>
+        ) : (
+          <>
+            <Hand size={12} aria-hidden="true" />
+            <span>
+              {hotspots.length > 0
+                ? `点击任意框格（共 ${hotspots.length} 处）直达教材金橙高亮批注 · 滚轮缩放 · 拖拽平移`
+                : wheelZoomEnabled || isFullscreen
+                  ? '原生 SVG 矢量渲染（60%–800% 无损清晰）· 滚轮缩放 · 拖拽平移 · 双击放大'
+                  : '原生 SVG 矢量渲染 · 拖拽平移 · 双击放大 · Ctrl+滚轮缩放'}
+            </span>
+          </>
+        )}
       </div>
     </div>
   );

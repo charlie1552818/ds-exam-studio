@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Check, ChevronDown, HelpCircle, Search, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, HelpCircle, Search, X } from 'lucide-react';
 import type { MockPaper } from '../types';
 
 /** Compact circular progress ring for top bar & status widgets */
@@ -137,7 +137,7 @@ export function UsageTipPopover({
   );
 }
 
-/** Single-row horizontally scrollable chip strip with soft edge fades */
+/** Single-row horizontally scrollable chip strip with soft edge fades, ‹/› scroll buttons & mouse-wheel horizontal scroll */
 export function ScrollStrip({
   children,
   className = '',
@@ -161,22 +161,66 @@ export function ScrollStrip({
       setFadeRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
     };
     update();
+    const raf = window.requestAnimationFrame(update);
     el.addEventListener('scroll', update, { passive: true });
     const ro = new ResizeObserver(update);
     ro.observe(el);
+    // Also convert vertical mouse wheel to horizontal scroll when hovering an overflowing strip on desktop
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      if (el.scrollWidth <= el.clientWidth + 4) return;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const atStart = el.scrollLeft <= 1 && e.deltaY < 0;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && e.deltaY > 0;
+      if (atStart || atEnd) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
     return () => {
+      window.cancelAnimationFrame(raf);
       el.removeEventListener('scroll', update);
+      el.removeEventListener('wheel', onWheel);
       ro.disconnect();
     };
   }, [children]);
+
+  const scrollByStep = (dir: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const step = Math.max(220, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
 
   return (
     <div
       className={`scroll-strip ${fadeLeft ? 'scroll-strip--fade-l' : ''} ${fadeRight ? 'scroll-strip--fade-r' : ''} ${className}`}
     >
+      {fadeLeft && (
+        <button
+          type="button"
+          className="scroll-strip__arrow scroll-strip__arrow--left"
+          aria-label="向左滚动更多选项"
+          title="向左滚动"
+          onClick={() => scrollByStep(-1)}
+        >
+          <ChevronLeft size={16} aria-hidden="true" />
+        </button>
+      )}
       <div ref={scrollerRef} className="scroll-strip__inner" role={role} aria-label={ariaLabel}>
         {children}
       </div>
+      {fadeRight && (
+        <button
+          type="button"
+          className="scroll-strip__arrow scroll-strip__arrow--right"
+          aria-label="向右滚动更多选项"
+          title="向右滚动"
+          onClick={() => scrollByStep(1)}
+        >
+          <ChevronRight size={16} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

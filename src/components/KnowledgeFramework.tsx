@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -8,19 +8,15 @@ import {
   ClipboardCheck,
   Clock,
   Download,
-  ExternalLink,
   FileArchive,
   FileText,
-  Image as ImageIcon,
   Layers,
-  Lock,
   Network,
   Play,
   Presentation,
   Printer,
   Search,
   Trash2,
-  X,
 } from 'lucide-react';
 import type {
   Chapter,
@@ -30,12 +26,14 @@ import type {
   UserAnnotationState,
 } from '../types';
 import type { StudyCardSummary, StudyProblemSummary } from '../data/studyIndex.generated';
+import { MIND_MAP_HOTSPOTS } from '../data/mindMapLinks.generated';
+import type { MindMapHotspot } from '../data/mindMapLinks.generated';
 import { RENDERED_CHAPTER_BLUEPRINTS } from '../data/blueprintHtml.generated';
 import { formatRelativeTime } from '../utils/resumeStore';
 import type { ResumeState } from '../utils/resumeStore';
 import { stripMarkdownPlain } from '../utils/markdownPlain';
 import { InteractiveMindMapStage } from './InteractiveMindMapStage';
-import { EmptyState, ScrollStrip, SkeletonCards, UsageTipPopover } from './UiPrimitives';
+import { ScrollStrip, UsageTipPopover } from './UiPrimitives';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 
@@ -174,11 +172,9 @@ interface KnowledgeFrameworkProps {
   mockPractice: MockPracticeState;
   resumeState: ResumeState;
   dueSrsCount: number;
-  inWeChat: boolean;
   manifest: MaterialsManifest | null;
-  manifestLoading: boolean;
-  manifestError: string | null;
-  onRetryManifest: () => void;
+  initialMindMapId?: string;
+  mindMapReturnNonce?: number;
   onClearResume: () => void;
   onExportNotesMd: () => void;
   onSwitchView: (view: 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader') => void;
@@ -190,6 +186,8 @@ interface KnowledgeFrameworkProps {
   onJumpToPaper: (paperId: number, questionIdx?: number) => void;
   onJumpToSrsReview: () => void;
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
+  onJumpToMaterials: () => void;
+  onSelectMindMapNode: (hotspot: MindMapHotspot) => void;
   onOpenPptRef: (docFile: string, slideNum: number) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
 }
@@ -202,11 +200,9 @@ export function KnowledgeFramework({
   mockPractice,
   resumeState,
   dueSrsCount,
-  inWeChat,
   manifest,
-  manifestLoading,
-  manifestError,
-  onRetryManifest,
+  initialMindMapId,
+  mindMapReturnNonce,
   onClearResume,
   onExportNotesMd,
   onSwitchView,
@@ -218,40 +214,37 @@ export function KnowledgeFramework({
   onJumpToPaper,
   onJumpToSrsReview,
   onJumpToReaderDoc,
+  onJumpToMaterials,
+  onSelectMindMapNode,
   onOpenPptRef,
   onOpenPdf,
 }: KnowledgeFrameworkProps) {
-  const [activeMapId, setActiveMapId] = useState<string>('overview');
-  const [matCategory, setMatCategory] = useState<string>('all');
-  const [matQuery, setMatQuery] = useState<string>('');
+  const [activeMapId, setActiveMapId] = useState<string>(() => {
+    if (!initialMindMapId) return 'overview';
+    return initialMindMapId === 'ch8-9' ? 'ch8' : initialMindMapId;
+  });
   const [showCollectionDetails, setShowCollectionDetails] = useState(false);
-  const [previewImgUrl, setPreviewImgUrl] = useState<{ url: string; title: string } | null>(null);
   const baseUrl = import.meta.env.BASE_URL;
 
+  useEffect(() => {
+    if (!mindMapReturnNonce) return;
+    if (initialMindMapId) {
+      setActiveMapId(initialMindMapId === 'ch8-9' ? 'ch8' : initialMindMapId);
+    }
+    window.setTimeout(() => {
+      document.getElementById('mindmap-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }, [initialMindMapId, mindMapReturnNonce]);
+
   const activeMap = MIND_MAPS.find((m) => m.id === activeMapId) ?? MIND_MAPS[0];
-
-  const categories = useMemo(() => {
-    if (!manifest) return [];
-    const counts: Record<string, number> = {};
-    manifest.files.forEach((f) => {
-      counts[f.category] = (counts[f.category] ?? 0) + 1;
-    });
-    return Object.entries(counts);
-  }, [manifest]);
-
-  const filteredFiles = useMemo(() => {
-    if (!manifest) return [];
-    const q = matQuery.trim().toLowerCase();
-    return manifest.files.filter((f) => {
-      if (matCategory !== 'all' && f.category !== matCategory) return false;
-      if (!q) return true;
-      return (
-        f.title.toLowerCase().includes(q) ||
-        f.fileName.toLowerCase().includes(q) ||
-        f.note.toLowerCase().includes(q)
-      );
-    });
-  }, [manifest, matCategory, matQuery]);
+  const activeHotspots = useMemo(() => {
+    const key = activeMap.file.replace('-mindmap.svg', '');
+    return MIND_MAP_HOTSPOTS[key] ?? [];
+  }, [activeMap.file]);
+  const totalBookHighlights = useMemo(
+    () => cardIndex.reduce((acc, c) => acc + c.anchorCount, 0),
+    [cardIndex],
+  );
 
   const chapterStats = useMemo(() => {
     const map: Record<string, { cards: number; problems: number }> = {};
@@ -383,11 +376,11 @@ export function KnowledgeFramework({
                 </button>
                 <UsageTipPopover
                   label="使用说明"
-                  summary="本页集成 9 张无损矢量思维导图、8 章考点蓝图、核心速查表与 41 份原始资料；顶部导航或 Ctrl/⌘ K 可直达考点精读、真题精讲、1,074 题在线刷题（含 9 份 PPT 全量例题习题）与全文检索，按 ? 查看快捷键。"
+                  summary="本页集成 9 张可点框格的无损矢量思维导图（点击任意节点直达对应教材金橙高亮批注）、8 章考点蓝图与核心速查表；41 份原始资料中心已并入「检索与资料」板块。顶部导航或 Ctrl/⌘ K 可全局直达，按 ? 查看快捷键。"
                 />
               </div>
             </div>
-            <h1 className="hero-panel__title">导图与资料总览</h1>
+            <h1 className="hero-panel__title">导图与考纲总览</h1>
             <p className="hero-panel__lead">
               一站汇聚课程课件、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 1,074 道在线刷题库（含 9 份本地 PPT 全量例题、原题配图与解答）。
             </p>
@@ -443,15 +436,20 @@ export function KnowledgeFramework({
               <span className="kpi-tile__label">页课件与讲义</span>
             </div>
           </div>
-          <div className="kpi-tile">
+          <button
+            type="button"
+            className="kpi-tile kpi-tile--interactive"
+            onClick={onJumpToMaterials}
+            title="前往「检索与资料」板块打开 41 份原件资料中心"
+          >
             <span className="kpi-tile__icon kpi-tile__icon--warn" aria-hidden="true">
               <FileArchive size={18} />
             </span>
             <div className="kpi-tile__body">
               <span className="kpi-tile__val num">{manifest?.totalFiles ?? 41}</span>
-              <span className="kpi-tile__label">份可查可下资料</span>
+              <span className="kpi-tile__label">份可查可下资料 ↗</span>
             </div>
-          </div>
+          </button>
         </div>
       </section>
 
@@ -545,7 +543,7 @@ export function KnowledgeFramework({
             <span className="module-card__icon">
               <BookOpen size={18} aria-hidden="true" />
             </span>
-            <span className="badge num">24 卡 · 216 处勾书</span>
+            <span className="badge num">24 卡 · {totalBookHighlights} 处勾书</span>
           </div>
           <h3 className="module-card__title">考点精读 · 勾教材</h3>
           <p className="module-card__desc">全书第 1–9 章 P1–P357 金橙高亮勾画、书旁批注与逐页带过</p>
@@ -608,12 +606,12 @@ export function KnowledgeFramework({
             <span className="module-card__icon">
               <Search size={18} aria-hidden="true" />
             </span>
-            <span className="badge num">18,179 单元</span>
+            <span className="badge num">18,179 单元 · 41 份资料</span>
           </div>
-          <h3 className="module-card__title">全文检索</h3>
-          <p className="module-card__desc">秒搜 9 册教材 Word、980 页 PPT 与 375 页 PDF</p>
+          <h3 className="module-card__title">检索与资料中心</h3>
+          <p className="module-card__desc">秒搜教材/PPT/PDF 全文，集中预览与下载全部 41 份课程原件</p>
           <span className="module-card__go">
-            打开检索 <ArrowRight size={14} aria-hidden="true" />
+            打开检索与资料 <ArrowRight size={14} aria-hidden="true" />
           </span>
         </a>
       </section>
@@ -670,7 +668,15 @@ export function KnowledgeFramework({
             onClick={() => onSwitchView('knowledge')}
           >
             <BookOpen size={14} aria-hidden="true" />
-            <span>金橙色带过教材（P1–P357 · 216 处）</span>
+            <span>金橙色带过教材（P1–P357 · {totalBookHighlights} 处）</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={onJumpToMaterials}
+          >
+            <FileArchive size={14} aria-hidden="true" />
+            <span>资料中心（{manifest?.totalFiles ?? 41} 份原件预览下载）</span>
           </button>
           <button
             type="button"
@@ -741,10 +747,10 @@ export function KnowledgeFramework({
           <div>
             <h2 className="fw-section__title">全书与分章矢量思维导图</h2>
             <p className="fw-section__sub">
-              9 张纯矢量 SVG，滚轮缩放至 800% 依然锐利，支持拖拽平移、双击定点放大与全屏查看。
+              9 张纯矢量 SVG，每个框格均为可点击超链接——点进任意框格即直达对应教材完整无死角金橙高亮批注；支持 800% 滚轮缩放与拖拽平移。
             </p>
           </div>
-          <span className="badge badge--accent num">9 张纯矢量 SVG</span>
+          <span className="badge badge--accent num">9 张纯矢量 · {activeHotspots.length} 框可点</span>
         </div>
 
         <ScrollStrip role="tablist" ariaLabel="切换思维导图" className="fw-strip">
@@ -768,6 +774,8 @@ export function KnowledgeFramework({
           downloadName={activeMap.file}
           title={activeMap.label}
           subtitle={activeMap.caption}
+          hotspots={activeHotspots}
+          onSelectHotspot={onSelectMindMapNode}
         />
 
         <div className="mindmap-caption">
@@ -1102,301 +1110,6 @@ export function KnowledgeFramework({
           </div>
         </div>
       </section>
-
-      {/* Section 4: Full Course Materials Center */}
-      <section className="fw-section no-print" aria-label="全套课程资料档案库">
-        <div className="fw-section__head">
-          <div>
-            <h2 className="fw-section__title">资料中心</h2>
-            <p className="fw-section__sub">
-              全部课件、真题、作业、教材 Word 与 MOOC 讲义均支持站内预览与原件下载。
-            </p>
-          </div>
-          {manifest && (
-            <span className="badge badge--accent num">
-              {manifest.totalFiles} 份 · {manifest.totalSizeMB} MB
-            </span>
-          )}
-        </div>
-
-        {manifestLoading && <SkeletonCards count={6} label="正在读取资料清单…" />}
-        {manifestError && (
-          <div className="callout callout--error">
-            <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
-            <div className="callout__body">
-              <p>资料清单加载失败：{manifestError}</p>
-              <button
-                type="button"
-                className="btn btn--secondary btn--sm"
-                style={{ marginTop: '8px' }}
-                onClick={onRetryManifest}
-              >
-                重试加载
-              </button>
-            </div>
-          </div>
-        )}
-
-        {manifest && (
-          <>
-            <div className="materials-toolbar">
-              <ScrollStrip role="group" ariaLabel="按资料类型筛选" className="materials-toolbar__chips">
-                <button
-                  type="button"
-                  className={matCategory === 'all' ? 'chip chip--active' : 'chip'}
-                  aria-pressed={matCategory === 'all'}
-                  onClick={() => setMatCategory('all')}
-                >
-                  全部 <span className="chip__count num">{manifest.totalFiles}</span>
-                </button>
-                {categories.map(([cat, cnt]) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    className={matCategory === cat ? 'chip chip--active' : 'chip'}
-                    aria-pressed={matCategory === cat}
-                    onClick={() => setMatCategory(cat)}
-                  >
-                    {cat} <span className="chip__count num">{cnt}</span>
-                  </button>
-                ))}
-              </ScrollStrip>
-
-              <div className="search-field materials-toolbar__search">
-                <Search size={15} className="search-field__icon" aria-hidden="true" />
-                <input
-                  type="search"
-                  className="search-field__input"
-                  placeholder="筛选文件名或关键词…"
-                  value={matQuery}
-                  onChange={(e) => setMatQuery(e.target.value)}
-                />
-                {matQuery && (
-                  <button
-                    type="button"
-                    className="icon-btn icon-btn--xs"
-                    aria-label="清空资料筛选词"
-                    onClick={() => setMatQuery('')}
-                  >
-                    <X size={13} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {filteredFiles.length === 0 ? (
-              <EmptyState
-                icon={<FileText size={24} />}
-                title="没有找到匹配的资料"
-                description="试试切换资料分类或更换文件名关键词。"
-                action={
-                  <button
-                    type="button"
-                    className="btn btn--secondary btn--sm"
-                    onClick={() => {
-                      setMatCategory('all');
-                      setMatQuery('');
-                    }}
-                  >
-                    重置筛选
-                  </button>
-                }
-              />
-            ) : (
-              <div className="materials-grid">
-                {filteredFiles.map((f) => {
-                  const isImg = f.ext === 'png' || f.ext === 'jpg';
-                  const isPpt = f.ext === 'ppt' || f.ext === 'pptx';
-                  const isDocx = f.ext === 'docx';
-                  const isPdf = f.ext === 'pdf';
-                  const isEncrypted = /密码|加密/.test(`${f.title} ${f.note}`);
-                  const ftClass = isPdf
-                    ? 'ft-badge--pdf'
-                    : isPpt
-                      ? 'ft-badge--ppt'
-                      : isDocx
-                        ? 'ft-badge--docx'
-                        : 'ft-badge--img';
-                  const docKeyMap: Record<string, string> = {
-                    'exam-654': 'exam654',
-                    'exam-592-pdf': 'exam592',
-                    'hw1-pdf': 'hw1',
-                    'hw2-pdf': 'hw2',
-                    'mooc-ch01': 'mooc-ch01',
-                    'mooc-ch02': 'mooc-ch02',
-                    'mooc-ch03': 'mooc-ch03',
-                    'mooc-ch04': 'mooc-ch04',
-                    'mooc-ch05': 'mooc-ch05',
-                    'mooc-ch06': 'mooc-ch06',
-                    'mooc-ch07': 'mooc-ch07',
-                    'mooc-ch08': 'mooc-ch08',
-                    'mooc-ch09': 'mooc-ch09',
-                  };
-                  return (
-                    <article key={f.id} className="material-card">
-                      <div className="material-card__top">
-                        <div className="material-card__badges">
-                          <span className={`ft-badge ${ftClass}`}>{f.ext.toUpperCase()}</span>
-                          <span className="badge">{f.category}</span>
-                          {isEncrypted && (
-                            <span className="badge badge--warning">
-                              <Lock size={11} aria-hidden="true" />
-                              需课程密码
-                            </span>
-                          )}
-                        </div>
-                        <span className="material-card__size num">{f.sizeLabel}</span>
-                      </div>
-
-                      <h3 className="material-card__title" title={f.title}>
-                        {f.title}
-                      </h3>
-                      <p className="material-card__file" title={f.fileName}>
-                        {f.fileName}
-                      </p>
-                      <p className="material-card__note" title={f.note}>
-                        {f.note}
-                      </p>
-
-                      <div className="material-card__actions">
-                        {isPpt && f.previewPdfUrl && (
-                          <button
-                            type="button"
-                            className="btn btn--primary btn--sm"
-                            onClick={() => {
-                              const cleanName = f.urlPath.split('/').pop() ?? '';
-                              onOpenPptRef(cleanName, 1);
-                            }}
-                          >
-                            <Presentation size={14} aria-hidden="true" />
-                            <span>在线预览（{f.pages}页）</span>
-                          </button>
-                        )}
-                        {isPdf && f.previewPdfUrl && (
-                          <button
-                            type="button"
-                            className="btn btn--primary btn--sm"
-                            onClick={() =>
-                              onOpenPdf({
-                                kind: 'pdf',
-                                pdfUrl: f.previewPdfUrl!,
-                                title: f.title,
-                                subtitle: f.fileName,
-                                pageNum: 1,
-                                totalPages: f.pages,
-                                downloadUrl: f.urlPath,
-                                downloadName: f.fileName,
-                                docKey: docKeyMap[f.id],
-                              })
-                            }
-                          >
-                            <FileText size={14} aria-hidden="true" />
-                            <span>站内翻页（{f.pages}页）</span>
-                          </button>
-                        )}
-                        {isDocx && f.indexed && (
-                          <button
-                            type="button"
-                            className="btn btn--primary btn--sm"
-                            onClick={() => onJumpToReaderDoc(f.fileName, false)}
-                          >
-                            <Search size={14} aria-hidden="true" />
-                            <span>全文检索</span>
-                          </button>
-                        )}
-                        {isImg && (
-                          <button
-                            type="button"
-                            className="btn btn--primary btn--sm"
-                            onClick={() =>
-                              setPreviewImgUrl({ url: `${baseUrl}${f.urlPath}`, title: f.title })
-                            }
-                          >
-                            <ImageIcon size={14} aria-hidden="true" />
-                            <span>查看大图</span>
-                          </button>
-                        )}
-
-                        <a
-                          className="btn btn--secondary btn--sm"
-                          href={`${baseUrl}${f.urlPath}`}
-                          download={f.fileName}
-                        >
-                          <Download size={14} aria-hidden="true" />
-                          <span>下载原件</span>
-                        </a>
-                        {inWeChat && (
-                          <span className="wechat-dl-tip">微信内无法下载，请点右上角 ··· 在浏览器打开</span>
-                        )}
-
-                        {(isPdf || isImg) && (
-                          <a
-                            className="icon-btn icon-btn--sm"
-                            href={`${baseUrl}${f.urlPath}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`在新窗口打开 ${f.title}`}
-                            title="新窗口打开"
-                          >
-                            <ExternalLink size={14} aria-hidden="true" />
-                          </a>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </>
-        )}
-      </section>
-
-      {/* Lightbox Modal for Exam 592 original scans */}
-      {previewImgUrl && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={previewImgUrl.title}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setPreviewImgUrl(null);
-          }}
-        >
-          <div className="viewer-modal viewer-modal--img">
-            <header className="viewer-modal__head">
-              <strong className="viewer-modal__title">{previewImgUrl.title}</strong>
-              <div className="btn-group">
-                <a className="btn btn--secondary btn--sm" href={previewImgUrl.url} download>
-                  <Download size={14} aria-hidden="true" />
-                  <span>下载原图</span>
-                </a>
-                <button
-                  type="button"
-                  className="btn btn--primary btn--sm"
-                  onClick={() => {
-                    setPreviewImgUrl(null);
-                    onJumpToPaper(2);
-                  }}
-                >
-                  <span>去刷 A卷 592</span>
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="icon-btn"
-                  aria-label="关闭大图预览"
-                  onClick={() => setPreviewImgUrl(null)}
-                >
-                  <X size={18} aria-hidden="true" />
-                </button>
-              </div>
-            </header>
-            <div className="viewer-modal__canvas">
-              <img src={previewImgUrl.url} alt={previewImgUrl.title} className="viewer-modal__img" />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

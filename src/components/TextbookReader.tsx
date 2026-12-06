@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowUpRight,
   BookOpen,
   Check,
   Copy,
   Download,
+  ExternalLink,
   FileText,
+  Image as ImageIcon,
+  Lock,
   Presentation,
   Printer,
   Search,
@@ -15,6 +19,7 @@ import type {
   ContextDrawerTarget,
   CorpusRecord,
   KnowledgeCard,
+  MaterialsManifest,
   NotesCorpusRecord,
   PptCorpusRecord,
   Problem,
@@ -38,20 +43,26 @@ interface Props {
   notesCorpus: NotesCorpusRecord[] | null;
   notesLoading: boolean;
   notesError: string | null;
+  manifest: MaterialsManifest | null;
+  manifestLoading: boolean;
+  manifestError: string | null;
+  inWeChat: boolean;
   cards: KnowledgeCard[];
   problems: Problem[];
   userState: UserAnnotationState;
   initialQuery?: string;
-  initialSubTab?: 'search' | 'ppt' | 'notesPdf' | 'notes';
+  initialSubTab?: 'search' | 'ppt' | 'notesPdf' | 'materials' | 'notes';
   initialDocFilter?: string;
   focusSearchNonce?: number;
   onRetryLoad: () => void;
   onRetryPptLoad: () => void;
   onRetryNotesLoad: () => void;
+  onRetryManifest: () => void;
   onToggleChecked: (key: string) => void;
   onOpenContext: (corpusId: string, highlight?: string) => void;
   onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
+  onJumpToPaper: (paperId: number, questionIdx?: number) => void;
   onExportNotesMd: () => void;
   onPrintNotes: () => void;
 }
@@ -87,6 +98,10 @@ export function TextbookReader({
   notesCorpus,
   notesLoading,
   notesError,
+  manifest,
+  manifestLoading,
+  manifestError,
+  inWeChat,
   cards,
   problems,
   userState,
@@ -97,14 +112,16 @@ export function TextbookReader({
   onRetryLoad,
   onRetryPptLoad,
   onRetryNotesLoad,
+  onRetryManifest,
   onToggleChecked,
   onOpenContext,
   onOpenPptRef,
   onOpenPdf,
+  onJumpToPaper,
   onExportNotesMd,
   onPrintNotes,
 }: Props) {
-  const [subTab, setSubTab] = useState<'search' | 'ppt' | 'notesPdf' | 'notes'>(
+  const [subTab, setSubTab] = useState<'search' | 'ppt' | 'notesPdf' | 'materials' | 'notes'>(
     initialSubTab ?? 'search',
   );
   const [query, setQuery] = useState(initialQuery ?? '');
@@ -112,6 +129,9 @@ export function TextbookReader({
   const [docFilter, setDocFilter] = useState(initialDocFilter ?? 'all');
   const [pptDocFilter, setPptDocFilter] = useState('all');
   const [pdfDocFilter, setPdfDocFilter] = useState('all');
+  const [matCategory, setMatCategory] = useState<string>('all');
+  const [matQuery, setMatQuery] = useState<string>('');
+  const [previewImgUrl, setPreviewImgUrl] = useState<{ url: string; title: string } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const baseUrl = import.meta.env.BASE_URL;
@@ -127,12 +147,35 @@ export function TextbookReader({
 
   useEffect(() => {
     if (!focusSearchNonce) return;
-    if (subTab === 'notes') setSubTab('search');
+    if (subTab === 'notes' || subTab === 'materials') setSubTab('search');
     window.setTimeout(() => {
       searchInputRef.current?.focus();
       searchInputRef.current?.select();
     }, 30);
   }, [focusSearchNonce, subTab]);
+
+  const materialCategories = useMemo(() => {
+    if (!manifest) return [];
+    const counts: Record<string, number> = {};
+    manifest.files.forEach((f) => {
+      counts[f.category] = (counts[f.category] ?? 0) + 1;
+    });
+    return Object.entries(counts);
+  }, [manifest]);
+
+  const filteredMaterials = useMemo(() => {
+    if (!manifest) return [];
+    const q = matQuery.trim().toLowerCase();
+    return manifest.files.filter((f) => {
+      if (matCategory !== 'all' && f.category !== matCategory) return false;
+      if (!q) return true;
+      return (
+        f.title.toLowerCase().includes(q) ||
+        f.fileName.toLowerCase().includes(q) ||
+        f.note.toLowerCase().includes(q)
+      );
+    });
+  }, [manifest, matCategory, matQuery]);
 
   const textbookDocs = useMemo(() => {
     if (!corpus) return [];
@@ -268,7 +311,7 @@ export function TextbookReader({
   return (
     <div className="reader-page">
       {/* Large Top Search Bar */}
-      {subTab !== 'notes' && (
+      {subTab !== 'notes' && subTab !== 'materials' && (
         <div className="reader-hero-search">
           <div className="search-field search-field--lg">
             <Search size={18} className="search-field__icon" aria-hidden="true" />
@@ -374,6 +417,18 @@ export function TextbookReader({
           >
             <span>真题·作业·MOOC PDF</span>
             <span className="underline-tab__count num">{notesCorpus?.length ?? 375} 页</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="underline-tab"
+            aria-selected={subTab === 'materials'}
+            onClick={() => setSubTab('materials')}
+          >
+            <span>资料中心</span>
+            <span className="underline-tab__count num">
+              {manifest ? `${manifest.totalFiles} 份 · ${manifest.totalSizeMB} MB` : '41 份'}
+            </span>
           </button>
           <button
             type="button"
@@ -713,7 +768,260 @@ export function TextbookReader({
         </div>
       )}
 
-      {/* SubTab 4: Personal Annotation Checklist */}
+      {/* SubTab 4: Full Course Materials Center (moved from Overview) */}
+      {subTab === 'materials' && (
+        <section className="reader-pane materials-in-reader" aria-label="全套课程资料档案库">
+          <div className="fw-section__head">
+            <div>
+              <h2 className="fw-section__title">资料中心</h2>
+              <p className="fw-section__sub">
+                全部课件、真题、作业、教材 Word 与 MOOC 讲义均支持站内预览与原件下载；分类条支持点击左右箭头或滚轮横向滑动。
+              </p>
+            </div>
+            {manifest && (
+              <span className="badge badge--accent num">
+                {manifest.totalFiles} 份 · {manifest.totalSizeMB} MB
+              </span>
+            )}
+          </div>
+
+          {manifestLoading && <SkeletonCards count={6} label="正在读取资料清单…" />}
+          {manifestError && (
+            <div className="callout callout--error">
+              <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
+              <div className="callout__body">
+                <p>资料清单加载失败：{manifestError}</p>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  style={{ marginTop: '8px' }}
+                  onClick={onRetryManifest}
+                >
+                  重试加载
+                </button>
+              </div>
+            </div>
+          )}
+
+          {manifest && (
+            <>
+              <div className="materials-toolbar">
+                <ScrollStrip role="group" ariaLabel="按资料类型筛选" className="materials-toolbar__chips">
+                  <button
+                    type="button"
+                    className={matCategory === 'all' ? 'chip chip--active' : 'chip'}
+                    aria-pressed={matCategory === 'all'}
+                    onClick={() => setMatCategory('all')}
+                  >
+                    全部 <span className="chip__count num">{manifest.totalFiles}</span>
+                  </button>
+                  {materialCategories.map(([cat, cnt]) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      className={matCategory === cat ? 'chip chip--active' : 'chip'}
+                      aria-pressed={matCategory === cat}
+                      onClick={() => setMatCategory(cat)}
+                    >
+                      {cat} <span className="chip__count num">{cnt}</span>
+                    </button>
+                  ))}
+                </ScrollStrip>
+
+                <div className="search-field materials-toolbar__search">
+                  <Search size={15} className="search-field__icon" aria-hidden="true" />
+                  <input
+                    type="search"
+                    className="search-field__input"
+                    placeholder="筛选文件名或关键词…"
+                    value={matQuery}
+                    onChange={(e) => setMatQuery(e.target.value)}
+                  />
+                  {matQuery && (
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn--xs"
+                      aria-label="清空资料筛选词"
+                      onClick={() => setMatQuery('')}
+                    >
+                      <X size={13} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {filteredMaterials.length === 0 ? (
+                <EmptyState
+                  icon={<FileText size={24} />}
+                  title="没有找到匹配的资料"
+                  description="试试切换资料分类或更换文件名关键词。"
+                  action={
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() => {
+                        setMatCategory('all');
+                        setMatQuery('');
+                      }}
+                    >
+                      重置筛选
+                    </button>
+                  }
+                />
+              ) : (
+                <div className="materials-grid">
+                  {filteredMaterials.map((f) => {
+                    const isImg = f.ext === 'png' || f.ext === 'jpg';
+                    const isPpt = f.ext === 'ppt' || f.ext === 'pptx';
+                    const isDocx = f.ext === 'docx';
+                    const isPdf = f.ext === 'pdf';
+                    const isEncrypted = /密码|加密/.test(`${f.title} ${f.note}`);
+                    const ftClass = isPdf
+                      ? 'ft-badge--pdf'
+                      : isPpt
+                        ? 'ft-badge--ppt'
+                        : isDocx
+                          ? 'ft-badge--docx'
+                          : 'ft-badge--img';
+                    const docKeyMap: Record<string, string> = {
+                      'exam-654': 'exam654',
+                      'exam-592-pdf': 'exam592',
+                      'hw1-pdf': 'hw1',
+                      'hw2-pdf': 'hw2',
+                      'mooc-ch01': 'mooc-ch01',
+                      'mooc-ch02': 'mooc-ch02',
+                      'mooc-ch03': 'mooc-ch03',
+                      'mooc-ch04': 'mooc-ch04',
+                      'mooc-ch05': 'mooc-ch05',
+                      'mooc-ch06': 'mooc-ch06',
+                      'mooc-ch07': 'mooc-ch07',
+                      'mooc-ch08': 'mooc-ch08',
+                      'mooc-ch09': 'mooc-ch09',
+                    };
+                    return (
+                      <article key={f.id} className="material-card">
+                        <div className="material-card__top">
+                          <div className="material-card__badges">
+                            <span className={`ft-badge ${ftClass}`}>{f.ext.toUpperCase()}</span>
+                            <span className="badge">{f.category}</span>
+                            {isEncrypted && (
+                              <span className="badge badge--warning">
+                                <Lock size={11} aria-hidden="true" />
+                                需课程密码
+                              </span>
+                            )}
+                          </div>
+                          <span className="material-card__size num">{f.sizeLabel}</span>
+                        </div>
+
+                        <h3 className="material-card__title" title={f.title}>
+                          {f.title}
+                        </h3>
+                        <p className="material-card__file" title={f.fileName}>
+                          {f.fileName}
+                        </p>
+                        <p className="material-card__note" title={f.note}>
+                          {f.note}
+                        </p>
+
+                        <div className="material-card__actions">
+                          {isPpt && f.previewPdfUrl && (
+                            <button
+                              type="button"
+                              className="btn btn--primary btn--sm"
+                              onClick={() => {
+                                const cleanName = f.urlPath.split('/').pop() ?? '';
+                                onOpenPptRef(cleanName, 1);
+                              }}
+                            >
+                              <Presentation size={14} aria-hidden="true" />
+                              <span>在线预览（{f.pages}页）</span>
+                            </button>
+                          )}
+                          {isPdf && f.previewPdfUrl && (
+                            <button
+                              type="button"
+                              className="btn btn--primary btn--sm"
+                              onClick={() =>
+                                onOpenPdf({
+                                  kind: 'pdf',
+                                  pdfUrl: f.previewPdfUrl!,
+                                  title: f.title,
+                                  subtitle: f.fileName,
+                                  pageNum: 1,
+                                  totalPages: f.pages,
+                                  downloadUrl: f.urlPath,
+                                  downloadName: f.fileName,
+                                  docKey: docKeyMap[f.id],
+                                })
+                              }
+                            >
+                              <FileText size={14} aria-hidden="true" />
+                              <span>站内翻页（{f.pages}页）</span>
+                            </button>
+                          )}
+                          {isDocx && f.indexed && (
+                            <button
+                              type="button"
+                              className="btn btn--primary btn--sm"
+                              onClick={() => {
+                                setDocFilter(f.fileName);
+                                setSubTab('search');
+                              }}
+                            >
+                              <Search size={14} aria-hidden="true" />
+                              <span>全文检索</span>
+                            </button>
+                          )}
+                          {isImg && (
+                            <button
+                              type="button"
+                              className="btn btn--primary btn--sm"
+                              onClick={() =>
+                                setPreviewImgUrl({ url: `${baseUrl}${f.urlPath}`, title: f.title })
+                              }
+                            >
+                              <ImageIcon size={14} aria-hidden="true" />
+                              <span>查看大图</span>
+                            </button>
+                          )}
+
+                          <a
+                            className="btn btn--secondary btn--sm"
+                            href={`${baseUrl}${f.urlPath}`}
+                            download={f.fileName}
+                          >
+                            <Download size={14} aria-hidden="true" />
+                            <span>下载原件</span>
+                          </a>
+                          {inWeChat && (
+                            <span className="wechat-dl-tip">微信内无法下载，请点右上角 ··· 在浏览器打开</span>
+                          )}
+
+                          {(isPdf || isImg) && (
+                            <a
+                              className="icon-btn icon-btn--sm"
+                              href={`${baseUrl}${f.urlPath}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`在新窗口打开 ${f.title}`}
+                              title="新窗口打开"
+                            >
+                              <ExternalLink size={14} aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      )}
+
+      {/* SubTab 5: Personal Annotation Checklist */}
       {subTab === 'notes' && (
         <div className="result-stack">
           <div className="results-summary-bar">
@@ -762,6 +1070,53 @@ export function TextbookReader({
               )}
             </article>
           ))}
+        </div>
+      )}
+
+      {/* Lightbox Modal for Exam 592 original scans */}
+      {previewImgUrl && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={previewImgUrl.title}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPreviewImgUrl(null);
+          }}
+        >
+          <div className="viewer-modal viewer-modal--img">
+            <header className="viewer-modal__head">
+              <strong className="viewer-modal__title">{previewImgUrl.title}</strong>
+              <div className="btn-group">
+                <a className="btn btn--secondary btn--sm" href={previewImgUrl.url} download>
+                  <Download size={14} aria-hidden="true" />
+                  <span>下载原图</span>
+                </a>
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={() => {
+                    setPreviewImgUrl(null);
+                    onJumpToPaper(2);
+                  }}
+                >
+                  <span>去刷 A卷 592</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="关闭大图预览"
+                  onClick={() => setPreviewImgUrl(null)}
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+            </header>
+            <div className="viewer-modal__canvas">
+              <img src={previewImgUrl.url} alt={previewImgUrl.title} className="viewer-modal__img" />
+            </div>
+          </div>
         </div>
       )}
     </div>
