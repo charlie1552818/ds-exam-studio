@@ -134,7 +134,9 @@ function InteractiveCodeBlankCard({ exercise }: { exercise: CodeBlankExercise })
       <div className="ft-blank-card__head">
         <div className="ft-blank-card__title-wrap">
           <span className="ft-blank-card__lang">{(exercise.lang ?? 'c').toUpperCase()} 指针 / 关键行挖空</span>
-          <h4 className="ft-blank-card__title">{exercise.title}</h4>
+          <h4 className="ft-blank-card__title">
+            <RichInline text={exercise.title} />
+          </h4>
         </div>
         <div className="ft-blank-card__controls">
           <span className="badge num">
@@ -572,7 +574,9 @@ export function FormulasTopicsHub({
                 </span>
               </div>
 
-              <h2 className="ft-detail-head__title">{activeTopic.title}</h2>
+              <h2 className="ft-detail-head__title">
+                <RichInline text={activeTopic.title} />
+              </h2>
               <p className="ft-detail-head__sub">
                 <RichInline text={activeTopic.subtitle} />
               </p>
@@ -640,7 +644,9 @@ export function FormulasTopicsHub({
                   <div key={i} className="ft-takeaway-card">
                     <div className="ft-takeaway-card__head">
                       <span className="ft-takeaway-card__idx num">{i + 1}</span>
-                      <strong className="ft-takeaway-card__label">{tk.label}</strong>
+                      <strong className="ft-takeaway-card__label">
+                        <RichInline text={tk.label} />
+                      </strong>
                     </div>
                     <div className="ft-takeaway-card__body">
                       <RichExamContent markdown={tk.body} />
@@ -658,7 +664,9 @@ export function FormulasTopicsHub({
                   {activeTopic.tables.map((tbl, ti) => (
                     <div key={ti} className="table-card">
                       <div className="table-card__head">
-                        <h4>{tbl.title}</h4>
+                        <h4>
+                          <RichInline text={tbl.title} />
+                        </h4>
                       </div>
                       <div className="table-scroll">
                         <table className="data-table">
@@ -877,7 +885,9 @@ export function FormulasTopicsHub({
                               )}
                             </div>
 
-                            <h3 className="ft-formula-card__name">{item.name}</h3>
+                            <h3 className="ft-formula-card__name">
+                              <RichInline text={item.name} />
+                            </h3>
 
                             <div className="ft-formula-card__math">
                               <RichExamContent markdown={item.formulaLatex} />

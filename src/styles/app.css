@@ -46,14 +46,14 @@
 }
 
 .topbar__inner {
-  max-width: var(--container);
+  max-width: 1340px;
   height: 100%;
   margin-inline: auto;
   padding-inline: var(--gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .brand {
@@ -87,16 +87,16 @@
   display: flex;
   align-items: stretch;
   height: 100%;
-  gap: var(--space-1);
-  min-width: 0;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .primary-tab {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 10px;
+  gap: 5px;
+  padding: 0 8px;
   border: 0;
   background: transparent;
   color: var(--color-text-2);
@@ -138,9 +138,9 @@
 .topbar-search-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   height: 36px;
-  padding: 0 10px 0 12px;
+  padding: 0 8px 0 10px;
   border-radius: 0;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -149,6 +149,9 @@
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.topbar-search-btn__label {
+  display: none;
 }
 .topbar-search-btn:hover {
   border-color: var(--color-border-strong);
@@ -5233,12 +5236,27 @@
 }
 
 @media (max-width: 768px) {
+  .topbar__inner {
+    padding-inline: 12px;
+    gap: var(--space-2);
+  }
+  .brand {
+    gap: 7px;
+  }
+  .brand__name {
+    font-size: 15px;
+  }
   .primary-tabs {
     display: none;
   }
   .kbd-hint,
-  .topbar-help-btn {
+  .topbar-help-btn,
+  .srs-due-pill {
     display: none;
+  }
+  .progress-widget {
+    padding: 0 8px 0 6px;
+    gap: 5px;
   }
   .progress-widget__sep,
   .progress-widget__acc {
