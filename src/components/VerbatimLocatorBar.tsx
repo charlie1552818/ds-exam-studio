@@ -216,10 +216,12 @@ export function LocatorBar({
   locator,
   onOpenContext,
   compactParaOnly = false,
+  hideContextBtn = false,
 }: {
   locator: TextbookLocator;
   onOpenContext: (corpusId: string, highlight?: string) => void;
   compactParaOnly?: boolean;
+  hideContextBtn?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -283,13 +285,15 @@ export function LocatorBar({
           <ChevronDown size={13} aria-hidden="true" />
         </button>
 
-        <button
-          type="button"
-          className="btn btn--ghost btn--xs"
-          onClick={() => onOpenContext(locator.corpusId)}
-        >
-          <span>原书上下文</span>
-        </button>
+        {!hideContextBtn && (
+          <button
+            type="button"
+            className="btn btn--ghost btn--xs"
+            onClick={() => onOpenContext(locator.corpusId)}
+          >
+            <span>原书上下文</span>
+          </button>
+        )}
       </div>
 
       {open && (

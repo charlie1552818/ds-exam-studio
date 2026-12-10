@@ -263,10 +263,13 @@ export default function App() {
     return loaded;
   }, [fullStudyData]);
 
-  // Lazy-load full 226KB studyData.json only for views that render full cards/problems
+  // Lazy-load full studyData.json for views that render textbook highlights, cards, problems, or quiz answer folios
   useEffect(() => {
     if (
-      (activeView === 'knowledge' || activeView === 'problems' || activeView === 'reader') &&
+      (activeView === 'knowledge' ||
+        activeView === 'problems' ||
+        activeView === 'mockbank' ||
+        activeView === 'reader') &&
       !fullStudyData
     ) {
       void ensureFullStudyData();
@@ -1687,6 +1690,7 @@ export default function App() {
               (fullStudyData ? (
                 <ProblemWalkthrough
                   chapters={fullStudyData.chapters}
+                  cards={fullStudyData.knowledgeCards}
                   problems={fullStudyData.problems}
                   selectedChapter={selectedChapter}
                   selectedProblemId={selectedProblemId}
@@ -1696,6 +1700,7 @@ export default function App() {
                   onSelectProblem={setSelectedProblemId}
                   onChangeStudyMode={setStudyMode}
                   onToggleChecked={handleToggleChecked}
+                  onUpdateCustomNote={handleUpdateCustomNote}
                   onToggleSolved={handleToggleSolved}
                   onPracticeMcqPick={handlePracticeMcqPick}
                   onPracticeDraftChange={handlePracticeDraftChange}
@@ -1715,6 +1720,8 @@ export default function App() {
                 error={mockError}
                 onRetryLoad={fetchMockExams}
                 chapters={STUDY_INDEX.chapters}
+                cards={fullStudyData?.knowledgeCards ?? []}
+                userState={userState}
                 initialChapterFilter={mockSeedChapter}
                 initialPaperId={mockSeedPaperId}
                 initialQuestionIdx={mockSeedQuestionIdx}
@@ -1725,6 +1732,8 @@ export default function App() {
                 resumeState={resumeState}
                 onTrackQuizProgress={handleTrackQuizProgress}
                 onQuizFocusChange={setMobileQuizFocus}
+                onToggleChecked={handleToggleChecked}
+                onUpdateCustomNote={handleUpdateCustomNote}
                 onToggleDone={handleToggleMockDone}
                 onToggleBookmark={handleToggleMockBookmark}
                 onRecordOptionSelect={handleRecordOptionSelect}

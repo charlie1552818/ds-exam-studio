@@ -35,12 +35,14 @@ import {
 import type {
   Chapter,
   ContextDrawerTarget,
+  KnowledgeCard,
   MockExamDataset,
   MockPaper,
   MockPaperSubmission,
   MockPracticeState,
   MockQuestion,
   MockQuestionType,
+  UserAnnotationState,
 } from '../types';
 import type { SrsStateMap } from '../utils/srsStore';
 import { formatSrsStatus, isSrsDue } from '../utils/srsStore';
@@ -49,6 +51,7 @@ import { expandSearchQuery, scoreSmartText } from '../utils/smartSearch';
 import { buildShuffledOptions, getSessionShuffleSalt } from '../utils/optionShuffle';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
+import { AnswerTextbookFolioSection, buildLedgerAnchorMap } from './TextbookFolioCard';
 import {
   EmptyState,
   MobileSheet,
@@ -286,6 +289,8 @@ interface MockExamBankProps {
   error: string | null;
   onRetryLoad: () => void;
   chapters: Chapter[];
+  cards: KnowledgeCard[];
+  userState: UserAnnotationState;
   initialChapterFilter?: string;
   initialPaperId?: number;
   initialQuestionIdx?: number;
@@ -296,6 +301,8 @@ interface MockExamBankProps {
   resumeState: ResumeState;
   onTrackQuizProgress: (paperId: number, paperTitle: string, questionIdx: number) => void;
   onQuizFocusChange: (focused: boolean) => void;
+  onToggleChecked: (key: string) => void;
+  onUpdateCustomNote: (key: string, note: string) => void;
   onToggleDone: (dedupeKey: string) => void;
   onToggleBookmark: (dedupeKey: string) => void;
   onRecordOptionSelect: (
@@ -340,6 +347,8 @@ export function MockExamBank({
   error,
   onRetryLoad,
   chapters,
+  cards,
+  userState,
   initialChapterFilter,
   initialPaperId,
   initialQuestionIdx,
@@ -350,6 +359,8 @@ export function MockExamBank({
   resumeState,
   onTrackQuizProgress,
   onQuizFocusChange,
+  onToggleChecked,
+  onUpdateCustomNote,
   onToggleBookmark,
   onRecordOptionSelect,
   onSubmitMultiOption,
@@ -412,6 +423,8 @@ export function MockExamBank({
   const [browseQuery, setBrowseQuery] = useState<string>('');
   const [browseExactOnly, setBrowseExactOnly] = useState<boolean>(false);
   const [browsePage, setBrowsePage] = useState<number>(1);
+  const [browseFolioOpen, setBrowseFolioOpen] = useState<Record<string, boolean>>({});
+  const ledgerAnchorMap = useMemo(() => buildLedgerAnchorMap(cards), [cards]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const quizAreaRef = useRef<HTMLDivElement | null>(null);
@@ -1936,33 +1949,52 @@ export function MockExamBank({
                       </div>
                     )}
 
-                  {/* Revealed Answer & Explanation */}
+                  {/* Revealed Answer & Explanation + Rewritten Golden-Orange Textbook Folio Cards */}
                   {(Boolean(showAnswerMap[currentQ.dedupeKey]) ||
                     (currentQ.options.length > 0 &&
                       Boolean(practiceState.submittedKeys[currentQ.dedupeKey]))) && (() => {
                     const isOfficial = currentQ.answerMarkdown.includes('MOOC 官方平台标准答案');
                     return (
-                      <div
-                        className={
-                          isOfficial ? 'role-card role-card--answer' : 'role-card role-card--guide'
-                        }
-                      >
-                        <div className="role-card__meta">
-                          <span className={isOfficial ? 'badge badge--success' : 'badge badge--accent'}>
-                            {isOfficial ? 'MOOC 官方标答与解析' : '标准答案与辅导解析'}
-                          </span>
-                          {currentShuffled?.isShuffled && currentQ.answerKeys && currentQ.answerKeys.length > 0 && (
-                            <span className="badge badge--success num">
-                              本轮对应正确选项：
-                              {currentQ.answerKeys
-                                .map((k) => currentShuffled.origToDisplay[k] ?? k)
-                                .sort()
-                                .join('')}
-                              （原卷 {currentQ.answerKeys.join('')}）
+                      <div className="revealed-answer-bundle">
+                        <div
+                          className={
+                            isOfficial ? 'role-card role-card--answer' : 'role-card role-card--guide'
+                          }
+                        >
+                          <div className="role-card__meta">
+                            <span className={isOfficial ? 'badge badge--success' : 'badge badge--accent'}>
+                              {isOfficial ? 'MOOC 官方标答与解析' : '标准答案与辅导解析'}
                             </span>
-                          )}
+                            {currentShuffled?.isShuffled && currentQ.answerKeys && currentQ.answerKeys.length > 0 && (
+                              <span className="badge badge--success num">
+                                本轮对应正确选项：
+                                {currentQ.answerKeys
+                                  .map((k) => currentShuffled.origToDisplay[k] ?? k)
+                                  .sort()
+                                  .join('')}
+                                （原卷 {currentQ.answerKeys.join('')}）
+                              </span>
+                            )}
+                          </div>
+                          <RichExamContent markdown={currentQ.answerMarkdown} />
                         </div>
-                        <RichExamContent markdown={currentQ.answerMarkdown} />
+
+                        <AnswerTextbookFolioSection
+                          scopeId={currentQ.id}
+                          refs={currentQ.textbookRefs}
+                          anchorMap={ledgerAnchorMap}
+                          userState={userState}
+                          compactLayout
+                          heading="本题对应教材金橙原句与书旁批注"
+                          onToggleChecked={onToggleChecked}
+                          onUpdateCustomNote={onUpdateCustomNote}
+                          onOpenContext={onOpenContext}
+                          onNextQuestion={
+                            safeIndex < activeQuestions.length - 1
+                              ? () => setCurIndex((i) => Math.min(activeQuestions.length - 1, i + 1))
+                              : undefined
+                          }
+                        />
                       </div>
                     );
                   })()}
@@ -2318,6 +2350,37 @@ export function MockExamBank({
                   <div className="role-card role-card--guide" style={{ marginTop: 'var(--space-2)' }}>
                     <RichExamContent markdown={q.answerMarkdown} />
                   </div>
+                  {q.textbookRefs && q.textbookRefs.length > 0 && (
+                    <div className="browse-folio-wrap">
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--xs"
+                        aria-expanded={Boolean(browseFolioOpen[q.id])}
+                        onClick={() =>
+                          setBrowseFolioOpen((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
+                        }
+                      >
+                        <BookOpen size={13} aria-hidden="true" />
+                        <span>
+                          {browseFolioOpen[q.id]
+                            ? '收起教材金橙原句与书旁批注'
+                            : `查看本题教材金橙原句与书旁批注（${q.textbookRefs.length} 处）`}
+                        </span>
+                      </button>
+                      {browseFolioOpen[q.id] && (
+                        <AnswerTextbookFolioSection
+                          scopeId={`browse-${q.id}`}
+                          refs={q.textbookRefs}
+                          anchorMap={ledgerAnchorMap}
+                          userState={userState}
+                          heading="本题对应教材金橙原句与书旁批注"
+                          onToggleChecked={onToggleChecked}
+                          onUpdateCustomNote={onUpdateCustomNote}
+                          onOpenContext={onOpenContext}
+                        />
+                      )}
+                    </div>
+                  )}
                 </article>
               ))}
             </div>

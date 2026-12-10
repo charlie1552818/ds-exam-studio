@@ -41,6 +41,14 @@ export interface CardAnchor extends TextbookLocator {
   fullText: string;
   highlight: string;
   marginNote: string;
+  priorityTag?: string;
+}
+
+export interface QuestionTextbookRef {
+  corpusId: string;
+  priorityTag?: string;
+  marginNote?: string;
+  highlightOverride?: string;
 }
 
 export interface KnowledgeCard {
@@ -109,6 +117,7 @@ export interface Problem {
   options?: McqOption[];
   steps: WalkthroughStep[];
   annotationBundle: AnnotationBundleItem[];
+  textbookRefs?: QuestionTextbookRef[];
   examReadyAnswer: string;
   closingRecap: {
     oneSentenceCore: string;
@@ -219,6 +228,7 @@ export interface MockQuestion {
   chapterId: string;
   searchKeyword: string;
   anchors: MockQuestionAnchor[];
+  textbookRefs?: QuestionTextbookRef[];
   pptAnchors?: MockQuestionPptAnchor[];
   relatedProblemId?: string;
   diagramType?: DiagramType;

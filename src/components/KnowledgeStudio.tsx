@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import type { CardAnchor, Chapter, KnowledgeCard, Problem, UserAnnotationState } from '../types';
 import type { MindMapHotspot } from '../data/mindMapLinks.generated';
-import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
+import { TextbookFolioCard } from './TextbookFolioCard';
 import { RichInline } from './RichExamContent';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import { EmptyState, MobileSheet, ScrollStrip } from './UiPrimitives';
@@ -116,7 +116,6 @@ export function KnowledgeStudio({
   const [markFilter, setMarkFilter] = useState<MarkFilter>('all');
   const [filterText, setFilterText] = useState('');
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
-  const [savedNoteKey, setSavedNoteKey] = useState<string | null>(null);
 
   // Whenever user jumps in from a Mind Map node, ensure we land cleanly in full walkthrough mode showing all highlights for that node
   useEffect(() => {
@@ -292,11 +291,6 @@ export function KnowledgeStudio({
     return m;
   }, [problems]);
 
-  const handleNoteChange = (noteKey: string, val: string) => {
-    onUpdateCustomNote(noteKey, val);
-    setSavedNoteKey(noteKey);
-  };
-
   const handleJumpNextUnchecked = () => {
     const nextTodo = filteredWalkthroughItems.find((it) => !userState.checkedIds[it.noteKey]);
     if (!nextTodo) return;
@@ -309,99 +303,51 @@ export function KnowledgeStudio({
   const renderFolioRow = (
     anc: CardAnchor,
     noteKey: string,
-    opts?: { compactParaOnly?: boolean; cardBadge?: KnowledgeCard },
+    opts?: {
+      compactParaOnly?: boolean;
+      cardBadge?: KnowledgeCard;
+      nextDomId?: string;
+    },
   ) => {
     const isChecked = !!userState.checkedIds[noteKey];
     const customNote = userState.customNotes[noteKey] ?? '';
-    const isSaved = savedNoteKey === noteKey || customNote.trim().length > 0;
     return (
-      <article
+      <TextbookFolioCard
         key={noteKey}
         id={`folio-${noteKey}`}
-        className={isChecked ? 'folio-pair folio-pair--done' : 'folio-pair'}
-      >
-        <div className="role-card role-card--textbook folio-pair__quote">
-          {opts?.cardBadge && (
-            <div className="folio-pair__top-meta">
-              <button
-                type="button"
-                className="folio-card-link"
-                onClick={() => {
+        anchor={anc}
+        noteKey={noteKey}
+        priorityTag={anc.priorityTag}
+        isChecked={isChecked}
+        customNote={customNote}
+        compactParaOnly={opts?.compactParaOnly}
+        cardBadge={
+          opts?.cardBadge
+            ? {
+                syllabusTag: opts.cardBadge.syllabusTag,
+                title: opts.cardBadge.title,
+                onClick: () => {
                   onClearFocusedTopic();
                   onSelectCard(opts.cardBadge!.id);
                   setStudioMode('cards');
-                }}
-                title="切到该考点卡片查看课件要点与关联真题"
-              >
-                <span>{opts.cardBadge.syllabusTag}</span>
-                <span aria-hidden="true">·</span>
-                <RichInline text={opts.cardBadge.title} />
-                <ArrowUpRight size={12} aria-hidden="true" />
-              </button>
-            </div>
-          )}
-
-          <p className="textbook-quote-body">
-            <HighlightedText text={anc.fullText} highlight={anc.highlight} />
-          </p>
-
-          <LocatorBar
-            locator={anc}
-            compactParaOnly={opts?.compactParaOnly}
-            onOpenContext={(id) => onOpenContext(id, anc.highlight.split('||')[0])}
-          />
-        </div>
-
-        <aside className="folio-pair__note" aria-label="教材旁批注">
-          <div className="folio-pair__note-head">
-            <span className="folio-pair__note-title">
-              <span className="margin-badge-char" aria-hidden="true">
-                批
-              </span>
-              <span>建议写在该段书旁</span>
-            </span>
-            <label className={isChecked ? 'check-pill check-pill--checked' : 'check-pill'}>
-              <input
-                type="checkbox"
-                checked={isChecked}
-                onChange={() => onToggleChecked(noteKey)}
-              />
-              <span className="check-pill__box" aria-hidden="true">
-                {isChecked && <Check size={12} />}
-              </span>
-              <span>{isChecked ? '已抄到书上' : '标记已抄'}</span>
-            </label>
-          </div>
-
-          <p className="margin-note-body">
-            <RichInline text={anc.marginNote} />
-          </p>
-
-          <div className="note-editor">
-            <label htmlFor={`note-${noteKey}`} className="visually-hidden">
-              补充我自己的易错提醒或页码记号
-            </label>
-            <textarea
-              id={`note-${noteKey}`}
-              className="textarea"
-              rows={2}
-              placeholder="补充我自己的易错提醒或页码记号…"
-              value={customNote}
-              onChange={(e) => handleNoteChange(noteKey, e.target.value)}
-            />
-            <div className="note-editor__status">
-              {isSaved ? (
-                <span className="autosave-badge">
-                  <Check size={12} aria-hidden="true" />
-                  已自动保存到本机
-                </span>
-              ) : (
-                <span className="autosave-hint">输入即自动保存到本机</span>
-              )}
-            </div>
-          </div>
-        </aside>
-      </article>
+                },
+              }
+            : undefined
+        }
+        nextActionLabel={opts?.nextDomId ? '勾完跳下一处' : undefined}
+        onCompleteAndNext={
+          opts?.nextDomId
+            ? () => {
+                document
+                  .getElementById(opts.nextDomId!)
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            : undefined
+        }
+        onToggleChecked={onToggleChecked}
+        onUpdateCustomNote={onUpdateCustomNote}
+        onOpenContext={onOpenContext}
+      />
     );
   };
 
@@ -825,9 +771,17 @@ export function KnowledgeStudio({
                           Boolean(prev) &&
                           prev!.anchor.page === it.anchor.page &&
                           prev!.anchor.section === it.anchor.section;
+                        const flatIdx = filteredWalkthroughItems.findIndex(
+                          (x) => x.noteKey === it.noteKey,
+                        );
+                        const nextItem =
+                          flatIdx >= 0 && flatIdx < filteredWalkthroughItems.length - 1
+                            ? filteredWalkthroughItems[flatIdx + 1]
+                            : null;
                         return renderFolioRow(it.anchor, it.noteKey, {
                           compactParaOnly: samePageSec,
                           cardBadge: it.card,
+                          nextDomId: nextItem ? `folio-${nextItem.noteKey}` : undefined,
                         });
                       })}
                     </div>
@@ -949,8 +903,13 @@ export function KnowledgeStudio({
                         Boolean(prev) &&
                         prev!.page === anc.page &&
                         prev!.section === anc.section;
+                      const nextKey =
+                        idx < activeCard.anchors.length - 1
+                          ? `folio-${activeCard.id}-a-${idx + 1}`
+                          : undefined;
                       return renderFolioRow(anc, `${activeCard.id}-a-${idx}`, {
                         compactParaOnly: samePageSec,
+                        nextDomId: nextKey,
                       });
                     })}
                   </div>

@@ -20,9 +20,10 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import type { Chapter, Problem, UserAnnotationState } from '../types';
+import type { Chapter, KnowledgeCard, Problem, UserAnnotationState } from '../types';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
+import { AnswerTextbookFolioSection, buildLedgerAnchorMap } from './TextbookFolioCard';
 import { RichExamContent, RichInline, stripMarkdownPlain } from './RichExamContent';
 import { parsePptRefChips } from '../utils/pptRefParser';
 import { buildShuffledOptions, getSessionShuffleSalt } from '../utils/optionShuffle';
@@ -46,6 +47,7 @@ function formatTime(ts: number): string {
 
 interface Props {
   chapters: Chapter[];
+  cards: KnowledgeCard[];
   problems: Problem[];
   selectedChapter: string;
   selectedProblemId: string;
@@ -55,6 +57,7 @@ interface Props {
   onSelectProblem: (pid: string) => void;
   onChangeStudyMode: (mode: 'practice' | 'guided' | 'blind') => void;
   onToggleChecked: (key: string) => void;
+  onUpdateCustomNote: (key: string, note: string) => void;
   onToggleSolved: (pid: string) => void;
   onPracticeMcqPick: (pid: string, label: string, isCorrect: boolean) => void;
   onPracticeDraftChange: (pid: string, draft: string) => void;
@@ -82,6 +85,7 @@ async function copyText(str: string): Promise<boolean> {
 
 export function ProblemWalkthrough({
   chapters,
+  cards,
   problems,
   selectedChapter,
   selectedProblemId,
@@ -91,6 +95,7 @@ export function ProblemWalkthrough({
   onSelectProblem,
   onChangeStudyMode,
   onToggleChecked,
+  onUpdateCustomNote,
   onToggleSolved,
   onPracticeMcqPick,
   onPracticeDraftChange,
@@ -114,6 +119,8 @@ export function ProblemWalkthrough({
   // Step-by-step walkthrough player state (guided mode)
   const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
   const [stepPlayerFocused, setStepPlayerFocused] = useState<boolean>(false);
+
+  const ledgerAnchorMap = useMemo(() => buildLedgerAnchorMap(cards), [cards]);
 
   const visibleProblems = useMemo(() => {
     return problems.filter((p) => {
@@ -1006,31 +1013,21 @@ export function ProblemWalkthrough({
                           </div>
                         </div>
 
-                        {activeProblem.annotationBundle.length > 0 && (
-                          <div className="bundle-checklist">
-                            {activeProblem.annotationBundle.map((b) => {
-                              const checked = Boolean(userState.checkedIds[b.id]);
-                              return (
-                                <label
-                                  key={b.id}
-                                  className={checked ? 'check-pill check-pill--checked' : 'check-pill'}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={() => onToggleChecked(b.id)}
-                                  />
-                                  <span className="check-pill__box" aria-hidden="true">
-                                    {checked && <Check size={12} />}
-                                  </span>
-                                  <span>
-                                    [{b.sourceTag}] <RichInline text={b.note} />
-                                  </span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        )}
+                        <AnswerTextbookFolioSection
+                          scopeId={activeProblem.id}
+                          refs={activeProblem.textbookRefs}
+                          anchorMap={ledgerAnchorMap}
+                          userState={userState}
+                          heading="本题对应教材金橙原句与书旁批注"
+                          onToggleChecked={onToggleChecked}
+                          onUpdateCustomNote={onUpdateCustomNote}
+                          onOpenContext={onOpenContext}
+                          onNextQuestion={
+                            activeIndex < visibleProblems.length - 1
+                              ? () => onSelectProblem(visibleProblems[activeIndex + 1].id)
+                              : undefined
+                          }
+                        />
                       </section>
                     )}
                   </div>
