@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Copy, Highlighter } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Highlighter } from 'lucide-react';
 import type {
   CardAnchor,
   KnowledgeCard,
@@ -53,6 +53,8 @@ interface FolioCardProps {
   id?: string;
   anchor: CardAnchor;
   noteKey: string;
+  indexBadge?: string;
+  topicTag?: string;
   priorityTag?: string;
   marginNoteOverride?: string;
   highlightOverride?: string;
@@ -76,6 +78,8 @@ export function TextbookFolioCard({
   id,
   anchor,
   noteKey,
+  indexBadge,
+  topicTag,
   priorityTag,
   marginNoteOverride,
   highlightOverride,
@@ -94,7 +98,10 @@ export function TextbookFolioCard({
   const [touchedSaved, setTouchedSaved] = useState(false);
 
   const effectiveHighlight = highlightOverride || anchor.highlight;
-  const effectiveMarginNote = marginNoteOverride || anchor.marginNote;
+  const trimmedOverride = marginNoteOverride?.trim() || '';
+  const trimmedBase = anchor.marginNote?.trim() || '';
+  const hasDualMarginNote = Boolean(trimmedOverride && trimmedBase && trimmedOverride !== trimmedBase);
+  const effectiveMarginNote = trimmedOverride || trimmedBase;
   const effectivePriority = priorityTag || anchor.priorityTag || '★ 必背核心';
   const isSaved = touchedSaved || customNote.trim().length > 0;
   const pageText = anchor.page || '教材';
@@ -120,10 +127,22 @@ export function TextbookFolioCard({
       <div className="role-card role-card--textbook folio-pair__quote">
         <header className="folio-quote-head">
           <div className="folio-quote-head__left">
+            {indexBadge && <span className="folio-index-pill num">{indexBadge}</span>}
             <span className="folio-page-pill num">
               {pageText} · ¶{anchor.paraIndex}
             </span>
             <span className="folio-priority-pill">{effectivePriority}</span>
+            {topicTag && (
+              <span
+                className={
+                  topicTag.startsWith('跨章')
+                    ? 'folio-topic-pill folio-topic-pill--cross'
+                    : 'folio-topic-pill'
+                }
+              >
+                {topicTag}
+              </span>
+            )}
           </div>
 
           <button
@@ -190,6 +209,13 @@ export function TextbookFolioCard({
         <p className="margin-note-body">
           <RichInline text={effectiveMarginNote} />
         </p>
+
+        {hasDualMarginNote && (
+          <p className="margin-note-general">
+            <strong className="margin-note-general__lbl">教材通则：</strong>
+            <RichInline text={trimmedBase} />
+          </p>
+        )}
 
         <div className="note-editor">
           <label htmlFor={`note-${id ?? noteKey}`} className="visually-hidden">
@@ -275,6 +301,13 @@ export function AnswerTextbookFolioSection({
   onOpenContext,
   onNextQuestion,
 }: AnswerFolioSectionProps) {
+  // Default ALL expanded (zero truncation); offer fold toggle only when > 4 citations
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    setCollapsed(false);
+  }, [scopeId]);
+
   if (!refs || refs.length === 0 || anchorMap.size === 0) return null;
 
   const resolved = refs
@@ -288,6 +321,8 @@ export function AnswerTextbookFolioSection({
   if (resolved.length === 0) return null;
 
   const doneCount = resolved.filter(({ entry }) => Boolean(userState.checkedIds[entry.noteKey])).length;
+  const canFold = resolved.length > 4;
+  const visible = canFold && collapsed ? resolved.slice(0, 4) : resolved;
 
   return (
     <section className="answer-folio-section" aria-label={heading}>
@@ -299,15 +334,37 @@ export function AnswerTextbookFolioSection({
           </span>
           <h4 className="answer-folio-section__title">{heading}</h4>
         </div>
-        <span className="badge num">
-          已勾 {doneCount} / {resolved.length} 处（与考点精读实时同步）
-        </span>
+        <div className="answer-folio-section__actions">
+          <span className="badge num">
+            已勾 {doneCount} / {resolved.length} 处（与考点精读实时同步）
+          </span>
+          {canFold && (
+            <button
+              type="button"
+              className="answer-folio-toggle"
+              aria-expanded={!collapsed}
+              onClick={() => setCollapsed((v) => !v)}
+            >
+              {collapsed ? (
+                <>
+                  <ChevronDown size={13} aria-hidden="true" />
+                  <span>展开全部 {resolved.length} 处</span>
+                </>
+              ) : (
+                <>
+                  <ChevronUp size={13} aria-hidden="true" />
+                  <span>收起至前 4 处</span>
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="folio-stack">
-        {resolved.map(({ ref, entry }, idx) => {
+        {visible.map(({ ref, entry }, idx) => {
           const domId = `ans-folio-${scopeId}-${idx}`;
-          const nextDomId = idx < resolved.length - 1 ? `ans-folio-${scopeId}-${idx + 1}` : null;
+          const nextDomId = idx < visible.length - 1 ? `ans-folio-${scopeId}-${idx + 1}` : null;
           const handleNext = nextDomId
             ? () => {
                 document.getElementById(nextDomId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -321,6 +378,8 @@ export function AnswerTextbookFolioSection({
               id={domId}
               anchor={entry.anchor}
               noteKey={entry.noteKey}
+              indexBadge={resolved.length > 1 ? `考点 ${idx + 1}/${resolved.length}` : undefined}
+              topicTag={ref.topicTag}
               priorityTag={ref.priorityTag ?? entry.anchor.priorityTag}
               marginNoteOverride={ref.marginNote}
               highlightOverride={ref.highlightOverride}
@@ -336,6 +395,17 @@ export function AnswerTextbookFolioSection({
           );
         })}
       </div>
+
+      {canFold && collapsed && (
+        <button
+          type="button"
+          className="answer-folio-expand-bar"
+          onClick={() => setCollapsed(false)}
+        >
+          <ChevronDown size={14} aria-hidden="true" />
+          <span>展开其余 {resolved.length - 4} 处教材金橙原句与书旁批注（共 {resolved.length} 处）</span>
+        </button>
+      )}
     </section>
   );
 }

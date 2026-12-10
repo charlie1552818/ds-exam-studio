@@ -64,7 +64,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-00234",
         "tb-00251",
         "tb-00260",
+        "tb-00276",
+        "tb-00280",
         "tb-00287",
+        "tb-00302",
         "tb-00303",
         "tb-00307",
         "tb-00320",
@@ -158,7 +161,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "1.4 时间与空间复杂度",
       "chapterId": "ch1",
       "corpusIds": [
+        "tb-00276",
+        "tb-00280",
         "tb-00287",
+        "tb-00302",
         "tb-00303",
         "tb-00307",
         "tb-00320",
@@ -408,7 +414,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "大 O 渐近法：抓最高阶项并忽略常数系数，例 n^(7/2) + 5n^(2/5) = O(n^(7/2))",
       "chapterId": "ch1",
       "corpusIds": [
+        "tb-00276",
+        "tb-00280",
         "tb-00287",
+        "tb-00302",
         "tb-00303",
         "tb-00307",
         "tb-00320"
@@ -501,6 +510,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01038",
         "tb-01071",
         "tb-01072",
+        "tb-01100",
         "tb-01101",
         "tb-02118",
         "tb-02121",
@@ -512,6 +522,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01625",
         "tb-01635",
         "tb-01675",
+        "tb-01677",
         "tb-02003",
         "tb-02052",
         "tb-02147",
@@ -547,6 +558,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01038",
         "tb-01071",
         "tb-01072",
+        "tb-01100",
         "tb-01101"
       ],
       "linkedProblemId": "exam654-comp-2"
@@ -571,6 +583,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01625",
         "tb-01635",
         "tb-01675",
+        "tb-01677",
         "tb-02003",
         "tb-02052",
         "tb-02147"
@@ -612,6 +625,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "2.4 顺序 vs 链式选型",
       "chapterId": "ch2",
       "corpusIds": [
+        "tb-01100",
         "tb-01101",
         "tb-02118",
         "tb-02121",
@@ -673,7 +687,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01034",
         "tb-01038",
         "tb-01071",
-        "tb-01072"
+        "tb-01072",
+        "tb-01100"
       ],
       "badge": "A卷654 综2",
       "linkedProblemId": "exam654-comp-2"
@@ -748,6 +763,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "corpusIds": [
         "tb-01625",
         "tb-01675",
+        "tb-01677",
         "tb-02147"
       ],
       "badge": "A卷654 选6"
@@ -878,6 +894,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "高频按位查/取前驱、长度可预估 -> 选顺序表；频繁插删、长度动态未知 -> 选链表",
       "chapterId": "ch2",
       "corpusIds": [
+        "tb-01100",
         "tb-01101",
         "tb-02118",
         "tb-02121"
@@ -920,8 +937,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-04028",
         "tb-04029",
         "tb-04100",
+        "tb-02596",
         "tb-03509",
         "tb-02648",
+        "tb-02828",
         "tb-02830",
         "tb-02888",
         "tb-03831",
@@ -989,8 +1008,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "3.3 栈的经典应用与递归",
       "chapterId": "ch3",
       "corpusIds": [
+        "tb-02596",
         "tb-03509",
         "tb-02648",
+        "tb-02828",
         "tb-02830",
         "tb-02888",
         "tb-03831",
@@ -1147,6 +1168,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "括号/成对关键词匹配：左关键词(while/for/if)入栈，遇右关键词(end/else)弹栈比对，结束判栈空",
       "chapterId": "ch3",
       "corpusIds": [
+        "tb-02596",
         "tb-03509",
         "tb-04364"
       ],
@@ -1165,6 +1187,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "表达式转换与求值：中缀转后缀/前缀、后缀式单栈求值、中缀双栈(OPTR/OPND)求值",
       "chapterId": "ch3",
       "corpusIds": [
+        "tb-02596",
         "tb-02648",
         "tb-04175"
       ],
@@ -1182,6 +1205,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "递归与系统工作栈（存实参/局部变量/返回地址）及迷宫 DFS 栈模拟（按东南西北优先顺序逆序入栈）",
       "chapterId": "ch3",
       "corpusIds": [
+        "tb-02828",
         "tb-02830",
         "tb-02888",
         "tb-03831",
@@ -1212,8 +1236,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-04515",
         "tb-04516",
         "tb-04545",
+        "tb-04587",
         "tb-04572",
         "tb-04643",
+        "tb-04652",
         "tb-04699",
         "tb-04708",
         "tb-04790",
@@ -1242,7 +1268,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-04514",
         "tb-04515",
         "tb-04516",
-        "tb-04545"
+        "tb-04545",
+        "tb-04587"
       ],
       "linkedProblemId": "exam592-fill-stack-mst"
     },
@@ -1279,6 +1306,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "corpusIds": [
         "tb-04638",
         "tb-04643",
+        "tb-04652",
         "tb-04699",
         "tb-04852"
       ],
@@ -1339,7 +1367,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "corpusIds": [
         "tb-04510",
         "tb-04512",
-        "tb-04545"
+        "tb-04545",
+        "tb-04587"
       ],
       "badge": "A卷592 填3/15",
       "linkedProblemId": "exam592-fill-stack-mst"
@@ -1423,6 +1452,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "corpusIds": [
         "tb-04638",
         "tb-04643",
+        "tb-04652",
         "tb-04699"
       ],
       "badge": "作业一 程填2"
@@ -1515,6 +1545,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05122",
         "tb-05141",
         "tb-05167",
+        "tb-05179",
+        "tb-05248",
         "tb-05271",
         "tb-05309",
         "tb-05327",
@@ -1528,6 +1560,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05523",
         "tb-05545",
         "tb-05685",
+        "tb-05738",
         "tb-05765"
       ]
     },
@@ -1587,6 +1620,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "chapterId": "ch5",
       "corpusIds": [
         "tb-05167",
+        "tb-05179",
+        "tb-05248",
         "tb-05271",
         "tb-05309",
         "tb-05327",
@@ -1614,6 +1649,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05523",
         "tb-05545",
         "tb-05685",
+        "tb-05738",
         "tb-05765"
       ],
       "linkedProblemId": "exam592-fill-bt-glist"
@@ -1756,6 +1792,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "chapterId": "ch5",
       "corpusIds": [
         "tb-05167",
+        "tb-05179",
         "tb-05386"
       ],
       "badge": "作业一 选1/18"
@@ -1772,6 +1809,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "三元组转置核心陷阱：仅将 (row, col) 互换不够！还必须按新行序（即原列序）重新排序",
       "chapterId": "ch5",
       "corpusIds": [
+        "tb-05248",
         "tb-05271",
         "tb-05309"
       ],
@@ -1830,7 +1868,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05517",
         "tb-05519",
         "tb-05523",
-        "tb-05545"
+        "tb-05545",
+        "tb-05738"
       ],
       "badge": "A卷592 填13",
       "linkedProblemId": "exam592-fill-bt-glist"
@@ -1903,8 +1942,11 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-06984",
         "tb-06989",
         "tb-07000",
+        "tb-07019",
         "tb-07097",
+        "tb-07098",
         "tb-07100",
+        "tb-07104",
         "tb-07212"
       ]
     },
@@ -2000,8 +2042,11 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-06984",
         "tb-06989",
         "tb-07000",
+        "tb-07019",
         "tb-07097",
-        "tb-07100"
+        "tb-07098",
+        "tb-07100",
+        "tb-07104"
       ],
       "linkedProblemId": "exam654-comp-6"
     },
@@ -2239,7 +2284,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-06941",
         "tb-06943",
         "tb-06984",
-        "tb-07000"
+        "tb-07000",
+        "tb-07019"
       ],
       "badge": "复习 S87",
       "linkedProblemId": "exam654-comp-6",
@@ -2263,7 +2309,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "corpusIds": [
         "tb-06989",
         "tb-06984",
-        "tb-07000"
+        "tb-07000",
+        "tb-07019"
       ],
       "badge": "A卷654 综6",
       "linkedProblemId": "exam654-comp-6"
@@ -2281,7 +2328,9 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "chapterId": "ch6",
       "corpusIds": [
         "tb-07097",
+        "tb-07098",
         "tb-07100",
+        "tb-07104",
         "tb-06989"
       ],
       "badge": "A卷592 设1",
@@ -2325,13 +2374,18 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-10616",
         "tb-10618",
         "tb-11022",
+        "tb-11029",
+        "tb-11033",
         "tb-11034",
         "tb-11091",
         "tb-10696",
         "tb-10731",
+        "tb-10738",
         "tb-10807",
         "tb-10823",
         "tb-10828",
+        "tb-10834",
+        "tb-10835",
         "tb-10836",
         "tb-10995"
       ]
@@ -2417,12 +2471,17 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "corpusIds": [
         "tb-10696",
         "tb-10731",
+        "tb-10738",
         "tb-10807",
         "tb-10823",
         "tb-10828",
+        "tb-10834",
+        "tb-10835",
         "tb-10836",
         "tb-10995",
         "tb-11022",
+        "tb-11029",
+        "tb-11033",
         "tb-11034",
         "tb-11091"
       ],
@@ -2641,6 +2700,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "chapterId": "ch7",
       "corpusIds": [
         "tb-11022",
+        "tb-11029",
+        "tb-11033",
         "tb-11034",
         "tb-11091"
       ],
@@ -2660,7 +2721,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "chapterId": "ch7",
       "corpusIds": [
         "tb-10696",
-        "tb-10731"
+        "tb-10731",
+        "tb-10738"
       ],
       "badge": "教材 Ch7"
     },
@@ -2679,6 +2741,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-10807",
         "tb-10823",
         "tb-10828",
+        "tb-10834",
+        "tb-10835",
         "tb-10836",
         "tb-10995"
       ],
@@ -2708,6 +2772,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-13198",
         "tb-13218",
         "tb-13235",
+        "tb-13243",
         "tb-13270",
         "tb-13332",
         "tb-13341",
@@ -2771,6 +2836,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-13198",
         "tb-13218",
         "tb-13235",
+        "tb-13243",
         "tb-13270",
         "tb-13332",
         "tb-13341",
@@ -2892,6 +2958,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "二叉排序树(BST)：左子树 < 根 < 右子树，中序遍历必为递增序列；平衡二叉树(AVL) |BF| <=1",
       "chapterId": "ch8",
       "corpusIds": [
+        "tb-13243",
         "tb-13270",
         "tb-13332",
         "tb-13341",
@@ -3055,7 +3122,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-00234",
         "tb-00251",
         "tb-00260",
+        "tb-00276",
+        "tb-00280",
         "tb-00287",
+        "tb-00302",
         "tb-00303",
         "tb-00307",
         "tb-00320",
@@ -3075,6 +3145,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01038",
         "tb-01071",
         "tb-01072",
+        "tb-01100",
         "tb-01101",
         "tb-02118",
         "tb-02121",
@@ -3086,6 +3157,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01625",
         "tb-01635",
         "tb-01675",
+        "tb-01677",
         "tb-02003",
         "tb-02052",
         "tb-02147",
@@ -3114,8 +3186,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-04028",
         "tb-04029",
         "tb-04100",
+        "tb-02596",
         "tb-03509",
         "tb-02648",
+        "tb-02828",
         "tb-02830",
         "tb-02888",
         "tb-03831",
@@ -3130,8 +3204,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-04515",
         "tb-04516",
         "tb-04545",
+        "tb-04587",
         "tb-04572",
         "tb-04643",
+        "tb-04652",
         "tb-04699",
         "tb-04708",
         "tb-04790",
@@ -3152,6 +3228,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05122",
         "tb-05141",
         "tb-05167",
+        "tb-05179",
+        "tb-05248",
         "tb-05271",
         "tb-05309",
         "tb-05327",
@@ -3165,6 +3243,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05523",
         "tb-05545",
         "tb-05685",
+        "tb-05738",
         "tb-05765",
         "tb-05815",
         "tb-05869",
@@ -3201,8 +3280,11 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-06984",
         "tb-06989",
         "tb-07000",
+        "tb-07019",
         "tb-07097",
+        "tb-07098",
         "tb-07100",
+        "tb-07104",
         "tb-07212",
         "tb-11340",
         "tb-11349",
@@ -3228,13 +3310,18 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-10616",
         "tb-10618",
         "tb-11022",
+        "tb-11029",
+        "tb-11033",
         "tb-11034",
         "tb-11091",
         "tb-10696",
         "tb-10731",
+        "tb-10738",
         "tb-10807",
         "tb-10823",
         "tb-10828",
+        "tb-10834",
+        "tb-10835",
         "tb-10836",
         "tb-10995",
         "tb-13127",
@@ -3246,6 +3333,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-13198",
         "tb-13218",
         "tb-13235",
+        "tb-13243",
         "tb-13270",
         "tb-13332",
         "tb-13341",
@@ -3327,7 +3415,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-00234",
         "tb-00251",
         "tb-00260",
+        "tb-00276",
+        "tb-00280",
         "tb-00287",
+        "tb-00302",
         "tb-00303",
         "tb-00307",
         "tb-00320",
@@ -3361,6 +3452,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01038",
         "tb-01071",
         "tb-01072",
+        "tb-01100",
         "tb-01101",
         "tb-02118",
         "tb-02121",
@@ -3372,6 +3464,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01625",
         "tb-01635",
         "tb-01675",
+        "tb-01677",
         "tb-02003",
         "tb-02052",
         "tb-02147",
@@ -3414,8 +3507,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-04028",
         "tb-04029",
         "tb-04100",
+        "tb-02596",
         "tb-03509",
         "tb-02648",
+        "tb-02828",
         "tb-02830",
         "tb-02888",
         "tb-03831",
@@ -3444,8 +3539,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-04515",
         "tb-04516",
         "tb-04545",
+        "tb-04587",
         "tb-04572",
         "tb-04643",
+        "tb-04652",
         "tb-04699",
         "tb-04708",
         "tb-04790",
@@ -3480,6 +3577,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05122",
         "tb-05141",
         "tb-05167",
+        "tb-05179",
+        "tb-05248",
         "tb-05271",
         "tb-05309",
         "tb-05327",
@@ -3493,6 +3592,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05523",
         "tb-05545",
         "tb-05685",
+        "tb-05738",
         "tb-05765"
       ]
     },
@@ -3543,8 +3643,11 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-06984",
         "tb-06989",
         "tb-07000",
+        "tb-07019",
         "tb-07097",
+        "tb-07098",
         "tb-07100",
+        "tb-07104",
         "tb-07212"
       ]
     },
@@ -3584,13 +3687,18 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-10616",
         "tb-10618",
         "tb-11022",
+        "tb-11029",
+        "tb-11033",
         "tb-11034",
         "tb-11091",
         "tb-10696",
         "tb-10731",
+        "tb-10738",
         "tb-10807",
         "tb-10823",
         "tb-10828",
+        "tb-10834",
+        "tb-10835",
         "tb-10836",
         "tb-10995"
       ]
@@ -3616,6 +3724,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-13198",
         "tb-13218",
         "tb-13235",
+        "tb-13243",
         "tb-13270",
         "tb-13332",
         "tb-13341",
@@ -3737,7 +3846,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-00234",
         "tb-00251",
         "tb-00260",
+        "tb-00276",
+        "tb-00280",
         "tb-00287",
+        "tb-00302",
         "tb-00303",
         "tb-00307",
         "tb-00320",
@@ -3772,7 +3884,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01034",
         "tb-01038",
         "tb-01071",
-        "tb-01072"
+        "tb-01072",
+        "tb-01100"
       ],
       "badge": "A卷654 综2",
       "linkedProblemId": "exam654-comp-2"
@@ -3797,6 +3910,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-01625",
         "tb-01635",
         "tb-01675",
+        "tb-01677",
         "tb-01731",
         "tb-01732",
         "tb-01788",
@@ -3824,6 +3938,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "顺序表 vs 链表选型：表长稳定/查多改少用顺序表；动态变化/插删频繁用链表",
       "chapterId": "ch2",
       "corpusIds": [
+        "tb-01100",
         "tb-01101",
         "tb-02118",
         "tb-02121"
@@ -3896,8 +4011,10 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "label": "经典应用：递归工作栈、进制转换(2007->八进制)、成对关键词校验、迷宫 DFS 栈追踪",
       "chapterId": "ch3",
       "corpusIds": [
+        "tb-02596",
         "tb-03509",
         "tb-02648",
+        "tb-02828",
         "tb-02830",
         "tb-02888",
         "tb-03831",
@@ -3928,6 +4045,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-04515",
         "tb-04516",
         "tb-04545",
+        "tb-04587",
         "tb-04572",
         "tb-04708",
         "tb-04790",
@@ -3951,6 +4069,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "corpusIds": [
         "tb-04638",
         "tb-04643",
+        "tb-04652",
         "tb-04699",
         "tb-04852"
       ],
@@ -4022,6 +4141,8 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05122",
         "tb-05141",
         "tb-05167",
+        "tb-05179",
+        "tb-05248",
         "tb-05271",
         "tb-05309",
         "tb-05327",
@@ -4051,6 +4172,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-05523",
         "tb-05545",
         "tb-05685",
+        "tb-05738",
         "tb-05765"
       ],
       "badge": "A卷592 填13",
@@ -4156,8 +4278,11 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-06984",
         "tb-06989",
         "tb-07000",
+        "tb-07019",
         "tb-07097",
-        "tb-07100"
+        "tb-07098",
+        "tb-07100",
+        "tb-07104"
       ],
       "badge": "A卷654 综6/592 设1",
       "linkedProblemId": "exam654-comp-6"
@@ -4236,12 +4361,17 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
       "corpusIds": [
         "tb-10696",
         "tb-10731",
+        "tb-10738",
         "tb-10807",
         "tb-10823",
         "tb-10828",
+        "tb-10834",
+        "tb-10835",
         "tb-10836",
         "tb-10995",
         "tb-11022",
+        "tb-11029",
+        "tb-11033",
         "tb-11034",
         "tb-11091"
       ],
@@ -4269,6 +4399,7 @@ export const MIND_MAP_HOTSPOTS: Record<string, MindMapHotspot[]> = {
         "tb-13198",
         "tb-13218",
         "tb-13235",
+        "tb-13243",
         "tb-13270",
         "tb-13332",
         "tb-13341",

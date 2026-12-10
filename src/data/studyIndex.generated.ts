@@ -44,7 +44,7 @@ export const STUDY_INDEX: StudyIndex = {
         "detail": "2 套完整真题 + 两次作业全 419 题 + 图/查找排序强化卷"
       }
     ],
-    "verifiedQuotesCount": 258,
+    "verifiedQuotesCount": 279,
     "wordParagraphsIndexed": 16824,
     "pptSlidesIndexed": 980
   },
@@ -144,7 +144,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch1",
       "title": "大 O 时间复杂度分析与四大经典循环模型",
       "syllabusTag": "1.4 必考计算",
-      "anchorCount": 10,
+      "anchorCount": 13,
       "searchText": "大 O 时间复杂度分析与四大经典循环模型 1.4 必考计算 大 O 渐近表示法只保留最高阶项并去常数系数：例 $n^{7/2} + 5n^{2/5} = O(n^{7/2})$。 对数型循环 `while(i<=n) i=i*k` 执行 $\\log_k n$ 次 $\\Rightarrow O(\\log_k n)$。 平方根型循环 `while(s<n){i++; s+=i;}` 或 `while(x>=(y+1)*(y+1)) y++` $\\Rightarrow O(\\sqrt{n})$。 增长率排序：$O(1) "
     },
     {
@@ -152,7 +152,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch2",
       "title": "顺序表地址映射、插入删除移动次数与复杂度推导",
       "syllabusTag": "2.2 顺序表必考",
-      "anchorCount": 13,
+      "anchorCount": 14,
       "searchText": "顺序表地址映射、插入删除移动次数与复杂度推导 2.2 顺序表必考 地址公式：$\\text{LOC}(a_i) = \\text{LOC}(a_1) + (i - 1) \\times L$，按位读取/求前驱时间复杂度均为 $O(1)$（随机存取）。 长度为 $n$ 的顺序表在第 $i$ 位（$1\\le i\\le n+1$）前插入：需后移 $n-i+1$ 个元素，等概率平均移动 $n/2$ 次。 删除第 $i$ 位（1-based）：需前移 $n-i$ 个元素（若 0-based 删除下标 `i`，移动 `size-1-"
     },
     {
@@ -160,7 +160,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch2",
       "title": "单链表头插法/尾插法与指针防断链操作",
       "syllabusTag": "2.3 单链表核心",
-      "anchorCount": 11,
+      "anchorCount": 12,
       "searchText": "单链表头插法/尾插法与指针防断链操作 2.3 单链表核心 头插法：`q->next = head->next; head->next = q;`（建表顺序与输入顺序相反，常用于单链表原地逆置）。 尾插法：维护尾指针 `r`，`r->next = p; r = p;`（建表顺序与输入一致，注意最后 `r->next = NULL`）。 在 `p` 后插入 `s`：必须先连后继 `s->next = p->next;` 再改前驱 `p->next = s;`，顺序颠倒会造成断链死循环！ 带头结点判空 `head->ne"
     },
     {
@@ -192,7 +192,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch3",
       "title": "数制转换、成对关键词匹配、表达式与迷宫 DFS 栈",
       "syllabusTag": "3.3 栈应用与递归",
-      "anchorCount": 8,
+      "anchorCount": 10,
       "searchText": "数制转换、成对关键词匹配、表达式与迷宫 DFS 栈 3.3 栈应用与递归 数制转换（除 $d$ 取余法）：余数依次入栈、全部除完后依次出栈即得 $d$ 进制结果（如 $(2007)_{10} = (3727)_8$）。 成对关键词匹配：左关键词（`while`/`for`/`if`）入栈，遇右关键词（`end`/`else`）判空并弹栈校验配对，扫描结束判栈空。 迷宫机器人栈模拟：若要求按「东→南→西→北」优先顺序行走，因栈后进先出，必须按逆序「北→西→南→东」将可行邻格压入栈！ 递归系统工作栈保存每层调用的「实参"
     },
     {
@@ -200,7 +200,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch4",
       "title": "串定义、空串/空格串辨析与字典序/子串运算",
       "syllabusTag": "4.1 串基本运算",
-      "anchorCount": 8,
+      "anchorCount": 9,
       "searchText": "串定义、空串/空格串辨析与字典序/子串运算 4.1 串基本运算 串是数据元素限定为字符的特殊线性表，常以串整体（子串）作为操作对象。 空串长度为 0，不含任何字符；空格串由空格组成，长度等于空格个数，二者绝不相同！ 串大小按首个不相同字符的 ASCII 比较（如 `'abd' > 'abcd'`，因第 3 位 `'d' > 'c'`）；若前缀完全相同则长串大。 存储结构：定长顺序存储、堆分配动态存储（`malloc` 连续空间）、块链存储（每结点多字符提高存储密度）。"
     },
     {
@@ -208,7 +208,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch4",
       "title": "BF 暴力回溯 vs KMP 无回溯原理与复杂度",
       "syllabusTag": "4.2 KMP 核心原理",
-      "anchorCount": 6,
+      "anchorCount": 7,
       "searchText": "BF 暴力回溯 vs KMP 无回溯原理与复杂度 4.2 KMP 核心原理 BF（Brute-Force）失配时主串指针回溯至 `i = i - j + 1`，模式串归零 `j = 0`，最坏时间复杂度 $O(n \\cdot m)$。 KMP 核心突破：失配时**主串指针 `i` 永不回溯**，仅根据模式串自身局部匹配信息将 `j` 滑动到 `next[j]` 继续比较。 KMP 匹配时间复杂度降至 $O(n + m)$，构造 `next` 数组仅依赖模式串本身，所需附加空间为 $O(m)$。"
     },
     {
@@ -232,7 +232,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch5",
       "title": "对称矩阵/下三角矩阵映射与稀疏矩阵快速转置",
       "syllabusTag": "5.2 矩阵压缩必考",
-      "anchorCount": 12,
+      "anchorCount": 14,
       "searchText": "对称矩阵/下三角矩阵映射与稀疏矩阵快速转置 5.2 矩阵压缩必考 下三角矩阵（0-based 存 `M[0..n(n+1)/2]`，常量 $c$ 存末单元）：当 $i \\ge j$ 时 $k = i(i+1)/2 + j$；当 $i < j$ 时 $k = n(n+1)/2$。 对称矩阵（1-based 存 `B[1..n(n+1)/2]`）：$i \\ge j$ 时 $k = i(i-1)/2 + j$；$i < j$ 时互换行列得 $k = j(j-1)/2 + i$。 稀疏矩阵压缩（三元组表 / 十字链表）会失"
     },
     {
@@ -240,7 +240,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch5",
       "title": "广义表长度、深度与 `head()` / `tail()` 提取原子",
       "syllabusTag": "5.3 广义表操作",
-      "anchorCount": 8,
+      "anchorCount": 9,
       "searchText": "广义表长度、深度与 `head()` / `tail()` 提取原子 5.3 广义表操作 `head(L)` 取非空广义表的第一个元素（结果可以是原子，也可以是子表）。 `tail(L)` 取除表头以外其余元素构成的广义表（结果**一定是一个广义表**，即使只剩空表 `()`）。 实战链式剥壳：对 `L = ((x,y,z), a, (u,t,w))`，`tail(L) = (a, (u,t,w))` $\\to$ `tail(tail(L)) = ((u,t,w))` $\\to$ `head(...) = (u,t"
     },
     {
@@ -264,7 +264,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch6",
       "title": "树/森林与二叉树转换 & 哈夫曼树与前缀编码",
       "syllabusTag": "6.4–6.5 压轴必考",
-      "anchorCount": 15,
+      "anchorCount": 18,
       "searchText": "树/森林与二叉树转换 & 哈夫曼树与前缀编码 6.4–6.5 压轴必考 孩子兄弟法转换：树先根遍历 = 对应二叉树先序遍历；树后根遍历 = 对应二叉树中序遍历；森林首树根无左兄，其余树根依次挂为右孩子。 哈夫曼树：$n$ 个叶子、无度为 1 结点、总结点数 $2n-1$，带权路径长度 $\\text{WPL} = \\sum w_i l_i$ 最小（亦等于所有非叶分支结点权值之和）。 规范建树（复习 S90）：每步选最小两棵树合并，**权小放左、权大放右；权相等时深度小放左**；左 0 右 1 得无二义前缀编码。"
     },
     {
@@ -280,7 +280,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch7",
       "title": "最小生成树 Prim vs Kruskal & Dijkstra 最短路径",
       "syllabusTag": "7.4–7.6 MST 与最短路",
-      "anchorCount": 8,
+      "anchorCount": 10,
       "searchText": "最小生成树 Prim vs Kruskal & Dijkstra 最短路径 7.4–7.6 MST 与最短路 Prim（加点法）：从起点 $u$ 扩充集合 $U$，每步选连接 $U$ 与 $V-U$ 的最小权边，时间 $O(n^2)$，适合稠密图。 Kruskal（加边法）：全图边按权升序逐一选入且不形成环（并查集判环），时间 $O(e\\log e)$，适合稀疏图。 Dijkstra 单源最短路径：要求所有边权 $\\ge 0$，维护 `dist[]`、`visited[]`、`path[]`，每轮选未确定中 `di"
     },
     {
@@ -288,7 +288,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch7",
       "title": "AOV 拓扑排序与 AOE 网关键路径填表计算",
       "syllabusTag": "7.5 AOV / AOE 必考",
-      "anchorCount": 7,
+      "anchorCount": 10,
       "searchText": "AOV 拓扑排序与 AOE 网关键路径填表计算 7.5 AOV / AOE 必考 AOV 网（顶点表活动）拓扑排序：反复输出入度为 0 的顶点并删其出边，若输出顶点数 $< n$ 则图中有环。 AOE 网（边/工序表活动）含唯一入度为 0 的**源点**与唯一出度为 0 的**汇点**；关键路径是从源点到汇点的**最长路径**。 工序表计算四件套：最早开始 $ES = \\max(\\text{前驱 } EF)$，$EF = ES + d$；总工期 $T = \\max(EF)$；最晚完成 $LF = \\min(\\tex"
     },
     {
@@ -296,7 +296,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch8",
       "title": "顺序查找、折半查找（二分）与二叉排序树 BST",
       "syllabusTag": "教材 8.2–8.3 查找",
-      "anchorCount": 18,
+      "anchorCount": 19,
       "searchText": "顺序查找、折半查找（二分）与二叉排序树 BST 教材 8.2–8.3 查找 顺序查找：无序/有序均可用，等概率成功 $\\text{ASL} = (n+1)/2$，失败 $\\text{ASL} = n+1$。 折半查找：要求**有序顺序表**（链表不可折半！），时间复杂度 $O(\\log_2 n)$，最多比较 $\\lfloor\\log_2 n\\rfloor + 1$ 次。 二叉排序树（BST）：左子树关键字 < 根 < 右子树关键字，**中序遍历必得有序递增序列**；删除再插同一结点后形态可能改变（如删非叶结点）。"
     },
     {

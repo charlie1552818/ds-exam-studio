@@ -47,6 +47,7 @@ export interface CardAnchor extends TextbookLocator {
 export interface QuestionTextbookRef {
   corpusId: string;
   priorityTag?: string;
+  topicTag?: string;
   marginNote?: string;
   highlightOverride?: string;
 }

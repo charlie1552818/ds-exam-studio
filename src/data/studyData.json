@@ -16,7 +16,7 @@
         "detail": "2 套完整真题 + 两次作业全 419 题 + 图/查找排序强化卷"
       }
     ],
-    "verifiedQuotesCount": 258,
+    "verifiedQuotesCount": 279,
     "wordParagraphsIndexed": 16824,
     "pptSlidesIndexed": 980
   },
@@ -558,6 +558,36 @@
       },
       "anchors": [
         {
+          "corpusId": "tb-00276",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 276,
+          "chapter": "第1章 绪论",
+          "section": "1.5 算法性能评价",
+          "subHeading": "",
+          "page": "P12",
+          "searchPrefix": "算法分析是每个程序设计人员应该掌握的技术。评价算法性",
+          "fullText": "算法分析是每个程序设计人员应该掌握的技术。评价算法性能的标准主要从算法执行时间与占用存储空间两方面考虑，即对问题规模与该算法在运行时所耗费时间与所占用空间给出一个数量关系的评价。",
+          "highlight": "评价算法性能的标准主要从算法执行时间与占用存储空间两方面考虑",
+          "marginNote": "【广工A卷高频】算法复杂度由「时间复杂度 $T(n)$」与「空间复杂度 $S(n)$」双维度构成，二者都是问题规模 $n$ 的函数，与机器主频、编译语言无关。",
+          "priorityTag": "★ 必背核心"
+        },
+        {
+          "corpusId": "tb-00280",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 280,
+          "chapter": "第1章 绪论",
+          "section": "1.5 算法性能评价",
+          "subHeading": "",
+          "page": "P12",
+          "searchPrefix": "算法性能与问题规模相关。问题规模是问题大小的本质表示",
+          "fullText": "算法性能与问题规模相关。问题规模是问题大小的本质表示，对不同的问题其表现形式不同。算法求解问题的输入量称为问题的规模，一般用整数表示。对一个图论问题而言，其规模是图中的顶点数或边数；对矩阵而言，其规模是矩阵的阶数；对多项式运算而言，其规模是多项式的项数；而对集合运算而言，其规模是集合中的元素个数。可以说算法效率应是问题规模的函数。",
+          "highlight": "算法求解问题的输入量称为问题的规模||可以说算法效率应是问题规模的函数。",
+          "marginNote": "【名词/概念核心】问题规模即输入量大小：图论看顶点数 $n$ 或边数 $e$、矩阵看阶数 $n$、集合/线性表看元素个数 $n$；复杂度一律写作规模的函数。",
+          "priorityTag": "★ 必背核心"
+        },
+        {
           "corpusId": "tb-00287",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch1-2.docx",
@@ -571,6 +601,21 @@
           "highlight": "语句频度是指该语句在一个算法中重复执行的次数。",
           "marginNote": "【代码/边界避坑】时间分析采用事前估算法（与软硬件无关）。注意循环头频度陷阱：`for(i=0;i<n;i++)` 条件判断执行 $n+1$ 次，循环体只执行 $n$ 次！",
           "priorityTag": "★ 易错辨析"
+        },
+        {
+          "corpusId": "tb-00302",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 302,
+          "chapter": "第1章 绪论",
+          "section": "1.5 算法性能评价",
+          "subHeading": "1.5.1 算法的时间性能分析",
+          "page": "P13",
+          "searchPrefix": "为便于比较解决同一问题的不同算法，通常以算法中基本操",
+          "fullText": "为便于比较解决同一问题的不同算法，通常以算法中基本操作重复执行的频度作为度量标准。基本操作是指从算法中选取一种对所研究的问题而言是基本运算的操作，用随问题规模增加的函数来表征，以此作为时间度量。",
+          "highlight": "通常以算法中基本操作重复执行的频度作为度量标准",
+          "marginNote": "【算法性能分析】事前估算法不靠实测秒数，而是抓算法中核心基本操作的执行频度 $f(n)$ 来衡量时间开销。",
+          "priorityTag": "★ 算法模板"
         },
         {
           "corpusId": "tb-00303",
@@ -878,6 +923,21 @@
           "priorityTag": "★ 公式速算"
         },
         {
+          "corpusId": "tb-01100",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 1100,
+          "chapter": "第2章 线性表",
+          "section": "2.2 线性表的顺序存储",
+          "subHeading": "2.2.2 线性表顺序存储结构上的基本运算",
+          "page": "P46",
+          "searchPrefix": "* ① 插入或删除运算效率低。除表尾外，在表的其他位",
+          "fullText": "* ① 插入或删除运算效率低。除表尾外，在表的其他位置进行插入或删除操作都必须移动大量结点。",
+          "highlight": "插入或删除运算效率低。除表尾外，在表的其他位置进行插入或删除操作都必须移动大量结点。",
+          "marginNote": "【对比选型】顺序表头/中部插删均需移动大量元素（平均 $O(n)$），唯有在表尾插入/删除无需移动元素，时间复杂度为 $O(1)$。",
+          "priorityTag": "★ 易错辨析"
+        },
+        {
           "corpusId": "tb-01101",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch1-2.docx",
@@ -1064,6 +1124,21 @@
           "highlight": "删除算法中的循环条件（`pre->next!=NULL && k<i-1`）与前插算法中的循环条件（`pre!=NULL && k<i-1`）不同||而删除操作中删除的合法位置只有 $n$ 个",
           "marginNote": "【代码/边界避坑】前插支持表尾后（$1\\le i\\le n+1$），pre 非空即可；删除要求结点存在（$1\\le i\\le n$），须 pre->next 非空，删后务必 free(r)。",
           "priorityTag": "★ 易错辨析"
+        },
+        {
+          "corpusId": "tb-01677",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch1-2.docx",
+          "paraIndex": 1677,
+          "chapter": "第2章 线性表",
+          "section": "2.3 线性表的链式存储",
+          "subHeading": "",
+          "page": "P55",
+          "searchPrefix": "**【算法思想】** 要利用现有的表 `LA` 和 ",
+          "fullText": "**【算法思想】** 要利用现有的表 `LA` 和 `LB` 中的结点空间来建立新表 `LC`，可通过更改结点的 `next` 域来重建新的元素之间的线性关系。为保证新表仍然递增有序，可采用尾插法建立单链表，只是新建表中的结点不用 `malloc`，仅需从表 `LA` 和 `LB` 中选择合适的点插入新表 `LC` 即可。",
+          "highlight": "可通过更改结点的 `next` 域来重建新的元素之间的线性关系。为保证新表仍然递增有序，可采用尾插法建立单链表",
+          "marginNote": "【算法模板】二路归并两个有序单链表：不 `malloc` 新结点，双指针比较较小者用尾插法挂入 `LC`，时间 $O(m+n)$、辅助空间 $O(1)$。",
+          "priorityTag": "★ 算法模板"
         },
         {
           "corpusId": "tb-02003",
@@ -1570,6 +1645,21 @@
       },
       "anchors": [
         {
+          "corpusId": "tb-02596",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch3.docx",
+          "paraIndex": 275,
+          "chapter": "第3章 限定性线性表——栈与队列",
+          "section": "3.1 栈",
+          "subHeading": "3.1.3 栈的应用举例",
+          "page": "P85",
+          "searchPrefix": "栈结构具有的“后进先出”特性，使得栈成为程序设计中的",
+          "fullText": "栈结构具有的“后进先出”特性，使得栈成为程序设计中的有用工具。本节将讨论栈应用的两个典型例子：括号匹配问题与表达式求值。",
+          "highlight": "栈结构具有的“后进先出”特性||括号匹配问题与表达式求值。",
+          "marginNote": "【对比选型】栈的四大高频考点应用：数制转换、括号/成对关键词匹配、表达式求值（中缀转后缀）、函数递归与迷宫 DFS 回溯。",
+          "priorityTag": "★ 必背核心"
+        },
+        {
           "corpusId": "tb-03509",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch3.docx",
@@ -1598,6 +1688,21 @@
           "highlight": "当前运算符优先级 $\\leqslant$ OPTR 栈顶运算符，则 OPTR 退栈一次||OVS 连续退栈两次，得到运算数 $a$、运算数 $b$",
           "marginNote": "【算法思想】优先级 # < +,- < *,/ < ^：高于栈顶入 OPTR，否则退栈计算并压回 OVS。避坑：先弹出右操作数 $b$，后弹出左操作数 $a$，执行 $a\\theta b$！",
           "priorityTag": "★ 算法模板"
+        },
+        {
+          "corpusId": "tb-02828",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch3.docx",
+          "paraIndex": 507,
+          "chapter": "第3章 限定性线性表——栈与队列",
+          "section": "3.1 栈",
+          "subHeading": "3.1.4 栈与递归的实现",
+          "page": "P92",
+          "searchPrefix": "当递归函数调用时，应按照“后调用先返回”的原则处理调",
+          "fullText": "当递归函数调用时，应按照“后调用先返回”的原则处理调用过程，因此上述函数之间的信息传递和控制转移必须通过栈来实现。系统将整个程序运行时所需的数据空间安排在一个栈中，每当调用一个函数时，就为它在栈顶分配一个存储区，而每当从一个函数退出时，就释放它的存储区。显然，当前正在运行的函數的数据区必在栈顶。",
+          "highlight": "应按照“后调用先返回”的原则处理调用过程，因此上述函数之间的信息传递和控制转移必须通过栈来实现。",
+          "marginNote": "【必背核心】递归函数调用符合「后调用先返回」LIFO 规律，系统必设递归工作栈在栈顶分配/释放每层数据区，当前运行层永在栈顶。",
+          "priorityTag": "★ 必背核心"
         },
         {
           "corpusId": "tb-02830",
@@ -1814,7 +1919,7 @@
           "fullText": "因此，串也是一种特定的线性表，串的逻辑结构和线性表极为相似，其特定性仅在于串的数据对象限定为字符集。",
           "highlight": "串也是一种特定的线性表||其特定性仅在于串的数据对象限定为字符集。",
           "marginNote": "【选择题原句】串与一般线性表的逻辑结构同为线性，区别仅在于“元素限定为字符”及“操作以子串整体为主”。",
-          "priorityTag": "★ 必背核心"
+          "priorityTag": "★ 算法模板"
         },
         {
           "corpusId": "tb-04545",
@@ -1829,6 +1934,21 @@
           "fullText": "* 操作结果：若 S > T，则返回值大于 0；如 S = T，则返回值 0；若 S < T，则返回值小于 0。",
           "highlight": "若 S > T，则返回值大于 0；如 S = T，则返回值 0；若 S < T，则返回值小于 0。",
           "marginNote": "【字典序比较】从头逐位比 ASCII 码，首对不同字符定大小（如 `'abd' > 'abcd'`）；前缀全等则长串大（A卷592 填3/15）。",
+          "priorityTag": "★ 必背核心"
+        },
+        {
+          "corpusId": "tb-04587",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 91,
+          "chapter": "第4章 串",
+          "section": "4.2 串的存储实现",
+          "subHeading": "4.2.1 定长顺序串",
+          "page": "P114",
+          "searchPrefix": "串的基本运算除了与线性表类似的插入、删除、修改之外，",
+          "fullText": "串的基本运算除了与线性表类似的插入、删除、修改之外，还有在字符串中求子串、求子串在主串中的位置等。",
+          "highlight": "还有在字符串中求子串、求子串在主串中的位置等。",
+          "marginNote": "【必背核心】串的特色运算以「子串整体」为操作单位：求子串 `SubString(S,pos,len)`、串连接 `Concat`、定位 `Index(S,T)` 等，务必看清位序是 1-based 还是 0-based。",
           "priorityTag": "★ 必背核心"
         }
       ],
@@ -1879,6 +1999,21 @@
           "fullText": "* ② 两串逐位比较：当主串、模式串均未遍历完时，对应字符做比较，若相等则主串、模式串的当前比较位置均后移；若不等则主串从开始比较位置的下一个开始，模式串从头开始。",
           "highlight": "若相等则主串、模式串的当前比较位置均后移；若不等则主串从开始比较位置的下一个开始，模式串从头开始。",
           "marginNote": "【算法思想】BF 暴力匹配失配时主串指针必须回溯：下标写法为 $i = i - j + 1$（0起始）或 $i = i - j + 2$（1起始），$j$ 归首。",
+          "priorityTag": "★ 算法模板"
+        },
+        {
+          "corpusId": "tb-04652",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 156,
+          "chapter": "第4章 串",
+          "section": "4.2 串的存储实现",
+          "subHeading": "4.2.1 定长顺序串",
+          "page": "P117",
+          "searchPrefix": "* ① i 指向主串 S 中当前比较的字符，起始指向",
+          "fullText": "* ① i 指向主串 S 中当前比较的字符，起始指向 S 的首字符，此后每比较一步后移一个位置，一趟匹配失败时，回溯到该趟比较起点的下一位置。",
+          "highlight": "一趟匹配失败时，回溯到该趟比较起点的下一位置。",
+          "marginNote": "【算法思想】BF 暴力匹配最坏耗时的根源在于失配后主串指针 $i$ 回退至 $i-j+2$（1-based），每趟仅右移 1 格；KMP 正是消除该回溯将复杂度降至 $O(n+m)$。",
           "priorityTag": "★ 算法模板"
         },
         {
@@ -2243,6 +2378,36 @@
           "priorityTag": "★ 必背核心"
         },
         {
+          "corpusId": "tb-05179",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 683,
+          "chapter": "第5章 数组与广义表",
+          "section": "5.3 特殊矩阵的压缩存储",
+          "subHeading": "5.3.2 稀疏矩阵",
+          "page": "P134",
+          "searchPrefix": "为处理方便，将稀疏矩阵中非零元素对应的三元组按“行序",
+          "fullText": "为处理方便，将稀疏矩阵中非零元素对应的三元组按“行序为主序”的一维结构数组进行存放，将矩阵每一行（行由小到大）的全部非零元素的三元组按列号递增存放。由此得到矩阵 $M$、$N$ 的三元组表，如图 5.12 所示。",
+          "highlight": "将稀疏矩阵中非零元素对应的三元组按“行序为主序”的一维结构数组进行存放，将矩阵每一行（行由小到大）的全部非零元素的三元组按列号递增存放。",
+          "marginNote": "【必背核心】手写稀疏矩阵三元组表铁律：必须按「行号递增、同行内列号递增」排序，同时记录总行数 `mu`、总列数 `nu` 与非零元总数 `tu`。",
+          "priorityTag": "★ 必背核心"
+        },
+        {
+          "corpusId": "tb-05248",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 752,
+          "chapter": "第5章 数组与广义表",
+          "section": "5.3 特殊矩阵的压缩存储",
+          "subHeading": "5.3.2 稀疏矩阵",
+          "page": "P136",
+          "searchPrefix": "② 转置后矩阵的三元组表 $B$ 中的三元组不是以“",
+          "fullText": "② 转置后矩阵的三元组表 $B$ 中的三元组不是以“行序为主序”存储的，为保证三元组表 $B$ 也是以“行序为主序”进行存放，则需要对该三元组表 $B$ 按行下标（即 $A$ 的列下标）以递增顺序重新排序，如图 5.14 所示。",
+          "highlight": "为保证三元组表 $B$ 也是以“行序为主序”进行存放，则需要对该三元组表 $B$ 按行下标（即 $A$ 的列下标）以递增顺序重新排序",
+          "marginNote": "【易错辨析】稀疏矩阵转置绝不能只交换 `row` 与 `col`！直接互换会打乱行序为主序，必须按原列序（新行序）重排，由此引出列序递增法与快速转置法。",
+          "priorityTag": "★ 易错辨析"
+        },
+        {
           "corpusId": "tb-05271",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch4-5.docx",
@@ -2457,6 +2622,21 @@
           "highlight": "return(1);/*空表深度为1*/",
           "marginNote": "【易错辨析】广义表深度速算=最大括号嵌套层数：原子深度 0、空表 $()$ 长度 0 深度 1、$(())$ 长度 1 深度 2、$((a),())$ 长度 2 深度 2，切勿把空表深度算成 0！",
           "priorityTag": "★ 公式速算"
+        },
+        {
+          "corpusId": "tb-05738",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch4-5.docx",
+          "paraIndex": 1242,
+          "chapter": "第5章 数组与广义表",
+          "section": "5.5 总结与提高",
+          "subHeading": "5.5.1 主要知识点",
+          "page": "P148",
+          "searchPrefix": "② 一个非空的广义表 $\\mathrm{GL}$ 可",
+          "fullText": "② 一个非空的广义表 $\\mathrm{GL}$ 可以看成是由表头和表尾构成。表中的第一个元素称为 $\\mathrm{GL}$ 的表头，而表中除表头以外的其余元素构成的表称为 $\\mathrm{GL}$ 的表尾。",
+          "highlight": "表中的第一个元素称为 $\\mathrm{GL}$ 的表头，而表中除表头以外的其余元素构成的表称为 $\\mathrm{GL}$ 的表尾。",
+          "marginNote": "【广工A卷高频】广义表剥壳双原则：`head(GL)` 取首元素（可为原子或子表）；`tail(GL)` 必返回去掉首元后的剩余子表（永带外层括号，单元素表尾为空表 `()`）。",
+          "priorityTag": "★ 必背核心"
         },
         {
           "corpusId": "tb-05765",
@@ -3064,6 +3244,21 @@
           "priorityTag": "★ 必背核心"
         },
         {
+          "corpusId": "tb-07019",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
+          "paraIndex": 1216,
+          "chapter": "第6章 树与二叉树",
+          "section": "6.5 哈夫曼树及其应用",
+          "subHeading": "6.5.1 哈夫曼树",
+          "page": "P191",
+          "searchPrefix": "对于有 n 个叶子结点的哈夫曼树,其结点总数为 2n",
+          "fullText": "对于有 n 个叶子结点的哈夫曼树,其结点总数为 2n-1 个。为实现方便,将叶子结点集中存储在前面的 1 \\sim n 个位置,而后面的 n-1 个位置中存储其余非叶子结点。",
+          "highlight": "将叶子结点集中存储在前面的 1 \\sim n 个位置,而后面的 n-1 个位置中存储其余非叶子结点。",
+          "marginNote": "【算法模板】哈夫曼树静态三叉链表数组 `HT[1..2n-1]`：前 `1..n` 存 $n$ 个带权叶子，后 `n+1..2n-1` 存 $n-1$ 个合并生成的分支结点，每个结点含 `weight, parent, lchild, rchild`。",
+          "priorityTag": "★ 算法模板"
+        },
+        {
           "corpusId": "tb-07097",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
@@ -3079,6 +3274,21 @@
           "priorityTag": "★ 必背核心"
         },
         {
+          "corpusId": "tb-07098",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
+          "paraIndex": 1295,
+          "chapter": "第6章 树与二叉树",
+          "section": "6.5 哈夫曼树及其应用",
+          "subHeading": "6.5.2 哈夫曼编码",
+          "page": "P193",
+          "searchPrefix": "若是前缀编码,则在电文中各字符对应的编码之间不需要分",
+          "fullText": "若是前缀编码,则在电文中各字符对应的编码之间不需要分隔符。如果不是前缀编码,则必须使用分隔符,否则会产生二义性。",
+          "highlight": "若是前缀编码,则在电文中各字符对应的编码之间不需要分隔符。如果不是前缀编码,则必须使用分隔符,否则会产生二义性。",
+          "marginNote": "【必背核心】前缀编码的工程价值：变长二进制串紧密拼接传输无需分隔符，接收端从树根逐位扫描到叶子即可唯一无二义译码。",
+          "priorityTag": "★ 必背核心"
+        },
+        {
           "corpusId": "tb-07100",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
@@ -3091,6 +3301,21 @@
           "fullText": "对一棵具有 $n$ 个叶子结点的哈夫曼树,若对树中的每个左分支赋予 1,右分支赋予 0(也可规定左 0 右 1),则从根到每个叶子结点的通路上,各分支的赋值分别构成一个二进制串,该二进制串就称为哈夫曼编码。",
           "highlight": "若对树中的每个左分支赋予 1,右分支赋予 0(也可规定左 0 右 1)||从根到每个叶子结点的通路上,各分支的赋值分别构成一个二进制串,该二进制串就称为哈夫曼编码。",
           "marginNote": "【广工A卷高频】哈夫曼编码所有字符均在叶子结点上，任一路径不为另一路径前缀，故必为前缀编码且平均码长$\\sum w_i l_i$最短（最优前缀编码）；做题先看清题干左$0$右$1$约定。",
+          "priorityTag": "★ 必背核心"
+        },
+        {
+          "corpusId": "tb-07104",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch6_Part1.docx",
+          "paraIndex": 1301,
+          "chapter": "第6章 树与二叉树",
+          "section": "6.5 哈夫曼树及其应用",
+          "subHeading": "6.5.2 哈夫曼编码",
+          "page": "P193",
+          "searchPrefix": "**定理 6.2:** 哈夫曼编码是最优前缀编码。对",
+          "fullText": "**定理 6.2:** 哈夫曼编码是最优前缀编码。对于 $n$ 个字符,分别以其使用频度作为叶子结点权值来构建哈夫曼树,则该树对应的哈夫曼编码能使各种报文(由这 $n$ 种字符构成的文本)对应的二进制串的平均长度最短。",
+          "highlight": "哈夫曼编码是最优前缀编码。||能使各种报文(由这 $n$ 种字符构成的文本)对应的二进制串的平均长度最短。",
+          "marginNote": "【必背核心】定理 6.2：以字符出现频度作叶子权值构建哈夫曼树，所得前缀编码使报文总编码长度（即 $\\mathrm{WPL}$）与平均码长最小，实现最优无损压缩。",
           "priorityTag": "★ 必背核心"
         },
         {
@@ -3512,6 +3737,36 @@
           "priorityTag": "★ 必背核心"
         },
         {
+          "corpusId": "tb-11029",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
+          "paraIndex": 1109,
+          "chapter": "第7章 图",
+          "section": "7.4 图的应用",
+          "subHeading": "7.4.3 最短路径问题",
+          "page": "P247",
+          "searchPrefix": "算法中使用了辅助数组 $\\text{dist}[\\ ",
+          "fullText": "算法中使用了辅助数组 $\\text{dist}[\\ ]$，$\\text{dist}[i]$ 表示目前已经找到的从开始点 $v_0$ 到终点 $v_i$ 的当前最短路径的长度。它的初值为：如果从 $v_0$ 到 $v_i$ 有弧，则 $\\text{dist}[i]$ 为弧的权值；否则 $\\text{dist}[i]$ 为 $\\infty$。",
+          "highlight": "$\\text{dist}[i]$ 表示目前已经找到的从开始点 $v_0$ 到终点 $v_i$ 的当前最短路径的长度。它的初值为：如果从 $v_0$ 到 $v_i$ 有弧，则 $\\text{dist}[i]$ 为弧的权值；否则 $\\text{dist}[i]$ 为 $\\infty$。",
+          "marginNote": "【算法模板】Dijkstra 初始化三件套：已确定集 $S=\\{v_0\\}$；有边则 `dist[i]=w(v0,i)`、无边置 $\\infty$；同时维护 `path[i]` 记录前驱顶点以便回溯完整路径。",
+          "priorityTag": "★ 算法模板"
+        },
+        {
+          "corpusId": "tb-11033",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
+          "paraIndex": 1113,
+          "chapter": "第7章 图",
+          "section": "7.4 图的应用",
+          "subHeading": "7.4.3 最短路径问题",
+          "page": "P248",
+          "searchPrefix": "每加入一个新的顶点 $v_k$ 到顶点集 $S$ 中",
+          "fullText": "每加入一个新的顶点 $v_k$ 到顶点集 $S$ 中，对第二组集合的各个顶点而言，就多了一个“中转”顶点，从而多了一个“中转”路径，所以要对第二组集合的各个顶点的最短路径长度 $\\text{dist}[i]$ 进行修正。",
+          "highlight": "每加入一个新的顶点 $v_k$ 到顶点集 $S$ 中||要对第二组集合的各个顶点的最短路径长度 $\\text{dist}[i]$ 进行修正。",
+          "marginNote": "【算法思想】Dijkstra 贪心松弛：每轮从 $V-S$ 挑最小 `dist[k]` 纳入 $S$，借 $v_k$ 中转更新所有未确定邻点；两重循环时间 $O(n^2)$，要求全图边权非负。",
+          "priorityTag": "★ 算法模板"
+        },
+        {
           "corpusId": "tb-11034",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
@@ -3594,6 +3849,21 @@
           "priorityTag": "★ 必背核心"
         },
         {
+          "corpusId": "tb-10738",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
+          "paraIndex": 818,
+          "chapter": "第7章 图",
+          "section": "7.4 图的应用",
+          "subHeading": "7.4.2 有向无环图的应用",
+          "page": "P238",
+          "searchPrefix": "① 首先求出各顶点的入度，并将入度为 0 的顶点入栈",
+          "fullText": "① 首先求出各顶点的入度，并将入度为 0 的顶点入栈。",
+          "highlight": "首先求出各顶点的入度，并将入度为 0 的顶点入栈。",
+          "marginNote": "【算法模板】AOV 拓扑排序实现：先统计各顶点 `indegree[]`，把所有入度为 0 的顶点入栈（或队列），每弹出一顶点即输出并令其全部邻接点入度减 1，归零再入栈。",
+          "priorityTag": "★ 算法模板"
+        },
+        {
           "corpusId": "tb-10807",
           "sourceKind": "word_textbook",
           "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
@@ -3636,6 +3906,36 @@
           "fullText": "② 事件 $v_i$ 的最晚发生时间 $vl(i)$：在保证汇点按其最早发生时间发生这一前提下，求事件 $v_i$ 的最晚发生时间。",
           "highlight": "事件 $v_i$ 的最晚发生时间 $vl(i)$：在保证汇点按其最早发生时间发生这一前提下",
           "marginNote": "【公式速算】倒推 `vl`：令汇点 $vl(n-1)=ve(n-1)$，按逆拓扑序 $vl(i)=\\min\\{vl(k)-w_{ik}\\}$；口诀“倒推取最小”。",
+          "priorityTag": "★ 公式速算"
+        },
+        {
+          "corpusId": "tb-10834",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
+          "paraIndex": 914,
+          "chapter": "第7章 图",
+          "section": "7.4 图的应用",
+          "subHeading": "7.4.2 有向无环图的应用",
+          "page": "P241",
+          "searchPrefix": "③ 活动 $a_i$ 的最早开始时间 $e(i)$：",
+          "fullText": "③ 活动 $a_i$ 的最早开始时间 $e(i)$：如果活动 $a_i$ 对应的弧为 $<j,k>$，则 $e(i)$ 等于从源点到顶点 $j$ 的最长路径的长度，即 $e(i)=ve(j)$。",
+          "highlight": "活动 $a_i$ 的最早开始时间 $e(i)$||即 $e(i)=ve(j)$。",
+          "marginNote": "【公式速算】弧 $\\langle j,k\\rangle$ 对应活动 $a_i$：最早开始时间 $e(i)=ve(j)$（即箭尾事件的最早发生时间），对应工程表格中的 $ES$。",
+          "priorityTag": "★ 公式速算"
+        },
+        {
+          "corpusId": "tb-10835",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch7_Part1.docx",
+          "paraIndex": 915,
+          "chapter": "第7章 图",
+          "section": "7.4 图的应用",
+          "subHeading": "7.4.2 有向无环图的应用",
+          "page": "P241",
+          "searchPrefix": "④ 活动 $a_i$ 的最晚开始时间 $l(i)$：",
+          "fullText": "④ 活动 $a_i$ 的最晚开始时间 $l(i)$：如果活动 $a_i$ 对应的弧为 $<j,k>$，其持续时间为 $\\text{dut}(<j,k>)$，则有 $l(i)=vl(k)-\\text{dut}(<j,k>)$。即在保证事件 $v_k$ 的最晚发生时间为 $vl(k)$ 的前提下，活动 $a_i$ 的最晚开始时间为 $l(i)$。",
+          "highlight": "活动 $a_i$ 的最晚开始时间 $l(i)$||则有 $l(i)=vl(k)-\\text{dut}(<j,k>)$。",
+          "marginNote": "【公式速算】弧 $\\langle j,k\\rangle$ 对应活动 $a_i$：最晚开始时间 $l(i)=vl(k)-\\mathrm{dut}(\\langle j,k\\rangle)$（箭头事件最晚时间减活动工期），时间余量 $TF = l(i)-e(i)$。",
           "priorityTag": "★ 公式速算"
         },
         {
@@ -3822,6 +4122,21 @@
           "highlight": "查找索引表时的平均查找长度 L_b，以及在相应块内进行顺序查找的平均查找长度 L_w。",
           "marginNote": "【公式速算】$ASL=L_b+L_w$；等分 $b=n/s$ 块且索引顺序查时，$ASL=\\frac{b+s}{2}+1$，取 $s=\\sqrt{n}$ 最小得 $\\sqrt{n}+1$。",
           "priorityTag": "★ 公式速算"
+        },
+        {
+          "corpusId": "tb-13243",
+          "sourceKind": "word_textbook",
+          "docFile": "Data_Structures_Textbook_Ch8.docx",
+          "paraIndex": 122,
+          "chapter": "第8章 查 找",
+          "section": "8.3 基于树的查找法",
+          "subHeading": "8.3.1 二叉排序树",
+          "page": "P268",
+          "searchPrefix": "二叉排序树又称二叉查找树，是一种特殊的二叉树，其定义",
+          "fullText": "二叉排序树又称二叉查找树，是一种特殊的二叉树，其定义为：二叉排序树或者是一棵空树，或者是具有如下性质的二叉树。",
+          "highlight": "二叉排序树或者是一棵空树，或者是具有如下性质的二叉树。",
+          "marginNote": "【名词/概念核心】BST 递归定义：空树或满足「左子树所有结点值 $<$ 根 $<$ 右子树所有结点值，且左右子树本身也是 BST」，中序遍历必得严格递增序列。",
+          "priorityTag": "★ 必背核心"
         },
         {
           "corpusId": "tb-13270",
@@ -4518,18 +4833,26 @@
         {
           "id": "exam654-mcq-1-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P13 · 1.5 算法性能评价",
-          "corpusId": "tb-00303",
-          "searchPrefix": "对于算法分析，关心的是算法中语句总的执行次数是问题规",
-          "note": "【A卷654 选1 · 算法复杂度双维度】评价算法复杂度只看两项：时间复杂度 $T(n)$（执行次数数量级）与空间复杂度 $S(n)$，与机器硬件、指令条数或控制结构复杂程度无关。"
+          "locationLabel": "P12 · 1.5 算法性能评价",
+          "corpusId": "tb-00276",
+          "searchPrefix": "算法分析是每个程序设计人员应该掌握的技术。评价算法性",
+          "note": "【A卷654 选1 · 秒杀原句】评价算法性能的标准只看两项：算法执行时间（时间复杂度）与占用存储空间（空间复杂度），与机器硬件、指令条数或控制结构复杂性无关。"
         },
         {
           "id": "exam654-mcq-1-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P13 · 1.5 算法性能评价",
+          "corpusId": "tb-00303",
+          "searchPrefix": "对于算法分析，关心的是算法中语句总的执行次数是问题规",
+          "note": "【时间维度】语句总执行次数是问题规模 $n$ 的函数 $f(n)$，取数量级记作 $T(n)=O(f(n))$。"
+        },
+        {
+          "id": "exam654-mcq-1-tb-3",
+          "sourceTag": "教材原文",
           "locationLabel": "P17 · 1.5 算法性能评价",
           "corpusId": "tb-00398",
           "searchPrefix": "算法的空间复杂度 $S(n)$ 定义为该算法所耗费的",
-          "note": "【空间复杂度补充】空间复杂度 $S(n)$ 衡量算法运行中额外消耗的辅助存储空间数量级；时间与空间二者合称算法复杂度。"
+          "note": "【空间维度】空间复杂度 $S(n)$ 度量算法运行时额外消耗的辅助存储空间数量级，与 $T(n)$ 合称算法复杂度。"
         }
       ],
       "examReadyAnswer": "**正确答案：A**\n\n算法的复杂度包括时间复杂度与空间复杂度，分别度量执行时间与辅助存储空间随问题规模 $n$ 的增长趋势。",
@@ -4597,14 +4920,22 @@
       ],
       "textbookRefs": [
         {
-          "corpusId": "tb-00303",
+          "corpusId": "tb-00276",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 选1 · 算法复杂度双维度】评价算法复杂度只看两项：时间复杂度 $T(n)$（执行次数数量级）与空间复杂度 $S(n)$，与机器硬件、指令条数或控制结构复杂程度无关。"
+          "topicTag": "核心 · 性能评价双维度",
+          "marginNote": "【A卷654 选1 · 秒杀原句】评价算法性能的标准只看两项：算法执行时间（时间复杂度）与占用存储空间（空间复杂度），与机器硬件、指令条数或控制结构复杂性无关。"
+        },
+        {
+          "corpusId": "tb-00303",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "时间复杂度 T(n)",
+          "marginNote": "【时间维度】语句总执行次数是问题规模 $n$ 的函数 $f(n)$，取数量级记作 $T(n)=O(f(n))$。"
         },
         {
           "corpusId": "tb-00398",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【空间复杂度补充】空间复杂度 $S(n)$ 衡量算法运行中额外消耗的辅助存储空间数量级；时间与空间二者合称算法复杂度。"
+          "topicTag": "空间复杂度 S(n)",
+          "marginNote": "【空间维度】空间复杂度 $S(n)$ 度量算法运行时额外消耗的辅助存储空间数量级，与 $T(n)$ 合称算法复杂度。"
         }
       ]
     },
@@ -4665,7 +4996,7 @@
           "locationLabel": "P10 · 1.3 算法",
           "corpusId": "tb-00227",
           "searchPrefix": "* ① 有限性：有限步骤之内正常结束，不能形成无穷循",
-          "note": "【A卷654 选7 · 算法 ≠ 程序铁律】算法必须满足「有穷性（有限步内正常结束）」，而程序（如操作系统死循环）可无限运行，故程序不一定是算法。"
+          "note": "【A卷654 选7 · 算法 ≠ 程序铁律】算法必须满足「有穷性（有限步骤内正常结束）」，而程序（如操作系统死循环）可无限运行，故程序不一定是算法。"
         },
         {
           "id": "exam654-mcq-7-tb-2",
@@ -4673,7 +5004,15 @@
           "locationLabel": "P11 · 1.4 算法描述",
           "corpusId": "tb-00260",
           "searchPrefix": "* ③ 程序是算法在计算机中的实现（与所用计算机及所",
-          "note": "【概念辨析】程序是算法在计算机上的具体实现（依赖编程语言与机器），算法是对求解步骤的抽象描述，二者不等价。"
+          "note": "【程序定义】程序是算法在计算机上的具体实现（依赖具体编程语言与机器），而算法是对解题步骤的抽象描述。"
+        },
+        {
+          "id": "exam654-mcq-7-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P10 · 1.3 算法",
+          "corpusId": "tb-00225",
+          "searchPrefix": "算法（algorithm）是规则的有限集合，是为解决",
+          "note": "【算法定义】算法是为解决特定问题而规定的有限操作规则集合，独立于具体编程语言。"
         }
       ],
       "examReadyAnswer": "**正确答案：B**\n\n程序可以作为算法的一种描述方法（其他描述还有自然语言、流程图、伪代码）。",
@@ -4743,12 +5082,20 @@
         {
           "corpusId": "tb-00227",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 选7 · 算法 ≠ 程序铁律】算法必须满足「有穷性（有限步内正常结束）」，而程序（如操作系统死循环）可无限运行，故程序不一定是算法。"
+          "topicTag": "关键区分 · 有穷性",
+          "marginNote": "【A卷654 选7 · 算法 ≠ 程序铁律】算法必须满足「有穷性（有限步骤内正常结束）」，而程序（如操作系统死循环）可无限运行，故程序不一定是算法。"
         },
         {
           "corpusId": "tb-00260",
           "priorityTag": "★ 易错辨析",
-          "marginNote": "【概念辨析】程序是算法在计算机上的具体实现（依赖编程语言与机器），算法是对求解步骤的抽象描述，二者不等价。"
+          "topicTag": "定义对比 · 程序实现",
+          "marginNote": "【程序定义】程序是算法在计算机上的具体实现（依赖具体编程语言与机器），而算法是对解题步骤的抽象描述。"
+        },
+        {
+          "corpusId": "tb-00225",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "本质定义 · 有限操作规则",
+          "marginNote": "【算法定义】算法是为解决特定问题而规定的有限操作规则集合，独立于具体编程语言。"
         }
       ]
     },
@@ -4814,10 +5161,10 @@
         {
           "id": "exam654-mcq-stack-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P109 · 3.3 总结与提高",
-          "corpusId": "tb-04460",
-          "searchPrefix": "* 设有 4 个元素 1、2、3、4 依次进栈，而出",
-          "note": "【A卷654 选3 · 出栈序列判定铁律】凡已压入栈内的元素（本题 $a_1,a_2,a_3$ 依次压在栈内），出栈必严格保持逆序；$a_2$ 压在 $a_1$ 上方，故 $a_1$ 绝不可能先于 $a_2$ 出栈。"
+          "locationLabel": "P77 · 第3章 限定性线性表——栈与队列",
+          "corpusId": "tb-02323",
+          "searchPrefix": "栈与队列是两种重要的抽象数据类型，是一类操作受限制的",
+          "note": "【A卷654 选3 · 栈的 LIFO 特性】栈只允许在栈顶插入与删除，后进栈的元素必先出栈。"
         },
         {
           "id": "exam654-mcq-stack-tb-2",
@@ -4825,7 +5172,15 @@
           "locationLabel": "P77 · 3.1 栈",
           "corpusId": "tb-02326",
           "searchPrefix": "栈（stack）作为一种限定性线性表，是将线性表的插",
-          "note": "【LIFO 速判法】对任意已出栈元素 $x$，比 $x$ 早入栈且尚未出栈的元素必按逆序弹出，出现升序即直接判非法。"
+          "note": "【核心推导】在 `a4` 进栈前 `a1, a2, a3` 已按底→顶压在栈内，故三者相对出栈顺序已被锁死为 `a3` 先于 `a2`、`a2` 先于 `a1`。"
+        },
+        {
+          "id": "exam654-mcq-stack-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P109 · 3.3 总结与提高",
+          "corpusId": "tb-04460",
+          "searchPrefix": "* 设有 4 个元素 1、2、3、4 依次进栈，而出",
+          "note": "【秒杀口诀】凡已压入栈内的元素出栈必严格逆序；C 项中 `a1` 竟早于 `a2` 出栈，直接违背栈态锁定判非法！"
         }
       ],
       "examReadyAnswer": "**正确答案：C（`a3, a1, a4, a2`）**\n\n`a1, a2, a3` 已按自底向上顺序全部入栈，`a2` 位于 `a1` 上方，故 `a2` 必先于 `a1` 出栈，选项 C 违背 LIFO 原则。",
@@ -4894,14 +5249,22 @@
       ],
       "textbookRefs": [
         {
-          "corpusId": "tb-04460",
+          "corpusId": "tb-02323",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 选3 · 出栈序列判定铁律】凡已压入栈内的元素（本题 $a_1,a_2,a_3$ 依次压在栈内），出栈必严格保持逆序；$a_2$ 压在 $a_1$ 上方，故 $a_1$ 绝不可能先于 $a_2$ 出栈。"
+          "topicTag": "结构本质 · 端点受限",
+          "marginNote": "【A卷654 选3 · 栈的 LIFO 特性】栈只允许在栈顶插入与删除，后进栈的元素必先出栈。"
         },
         {
           "corpusId": "tb-02326",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【LIFO 速判法】对任意已出栈元素 $x$，比 $x$ 早入栈且尚未出栈的元素必按逆序弹出，出现升序即直接判非法。"
+          "topicTag": "栈内次序锁定",
+          "marginNote": "【核心推导】在 `a4` 进栈前 `a1, a2, a3` 已按底→顶压在栈内，故三者相对出栈顺序已被锁死为 `a3` 先于 `a2`、`a2` 先于 `a1`。"
+        },
+        {
+          "corpusId": "tb-04460",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "真题同源 · 合法出栈速判",
+          "marginNote": "【秒杀口诀】凡已压入栈内的元素出栈必严格逆序；C 项中 `a1` 竟早于 `a2` 出栈，直接违背栈态锁定判非法！"
         }
       ]
     },
@@ -4960,18 +5323,26 @@
         {
           "id": "exam654-mcq-cqueue-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P101 · 3.2 队列",
-          "corpusId": "tb-03994",
-          "searchPrefix": "在非空循环队列中，队头指针始终指向当前的队头元素，而",
-          "note": "【A卷654 选5 · 循环队列判满与空满辨析】牺牲 1 个单元区分空满：队空 `front==rear`，队满 `(rear+1)%M==front`，最多存 $M-1$ 个元素。"
+          "locationLabel": "P100 · 3.2 队列",
+          "corpusId": "tb-03072",
+          "searchPrefix": "循环队列是队列的一种顺序表示和实现方法。与顺序栈类似",
+          "note": "【循环队列背景】顺序队列因空间无法复用产生假溢出，循环队列将数组首尾相接循环使用。"
         },
         {
           "id": "exam654-mcq-cqueue-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P101 · 3.2 队列",
+          "corpusId": "tb-03994",
+          "searchPrefix": "在非空循环队列中，队头指针始终指向当前的队头元素，而",
+          "note": "【A卷654 选5 · 破题关键】仅看 `front == rear == 1` 无法区分空或满，但题干明确「此后又正常地插入了两个元素」，说明原态必为空队（0 个），插 2 个后为 2！"
+        },
+        {
+          "id": "exam654-mcq-cqueue-tb-3",
+          "sourceTag": "教材原文",
           "locationLabel": "P100 · 3.2 队列",
           "corpusId": "tb-03988",
           "searchPrefix": "为了解决假溢出问题并使队列空间得到充分利用，一个巧妙",
-          "note": "【指针取模与求长公式】入队 `rear=(rear+1)%M`、出队 `front=(front+1)%M`；元素个数万能公式 `len = (rear - front + M) % M`。"
+          "note": "【万能公式】入队 `rear=(rear+1)%M`、出队 `front=(front+1)%M`；元素个数公式 `len = (rear - front + M) % M`。"
         }
       ],
       "examReadyAnswer": "**正确答案：C（2）**\n\n因 `front = rear = 1` 后仍能正常插入 2 个元素，故此前状态必为队空（0 个元素），插入 2 个后元素总数为 2。",
@@ -5039,14 +5410,22 @@
       ],
       "textbookRefs": [
         {
+          "corpusId": "tb-03072",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "背景 · 假溢出与指针语义",
+          "marginNote": "【循环队列背景】顺序队列因空间无法复用产生假溢出，循环队列将数组首尾相接循环使用。"
+        },
+        {
           "corpusId": "tb-03994",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 选5 · 循环队列判满与空满辨析】牺牲 1 个单元区分空满：队空 `front==rear`，队满 `(rear+1)%M==front`，最多存 $M-1$ 个元素。"
+          "topicTag": "核心 · 空满态反证",
+          "marginNote": "【A卷654 选5 · 破题关键】仅看 `front == rear == 1` 无法区分空或满，但题干明确「此后又正常地插入了两个元素」，说明原态必为空队（0 个），插 2 个后为 2！"
         },
         {
           "corpusId": "tb-03988",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【指针取模与求长公式】入队 `rear=(rear+1)%M`、出队 `front=(front+1)%M`；元素个数万能公式 `len = (rear - front + M) % M`。"
+          "topicTag": "公式 · 指针取模与求长",
+          "marginNote": "【万能公式】入队 `rear=(rear+1)%M`、出队 `front=(front+1)%M`；元素个数公式 `len = (rear - front + M) % M`。"
         }
       ]
     },
@@ -5108,15 +5487,23 @@
           "locationLabel": "P152 · 6.1 树的定义与基本术语",
           "corpusId": "tb-05815",
           "searchPrefix": "② 其余 n - 1 个结点可以划分成 m(m \\g",
-          "note": "【A卷654 选8 · 一般树度数双方程】树中每个非根结点恰有 1 条入边，故总结点 $n = 1 + \\sum i\\cdot n_i = \\sum n_i$，联立即可消元求任一度数结点数。"
+          "note": "【A卷654 选8 · 双方程联立】设各度数结点数为 $n_i$：总结点 $n = \\sum n_i = 27$，总入边 $n - 1 = \\sum i\\cdot n_i = 26$，代入得 $n_1 = 27-4-1-10 = 12$，且必须代回分支和校验存在性！"
         },
         {
           "id": "exam654-mcq-tree-deg-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P153 · 6.1 树的定义与基本术语",
+          "corpusId": "tb-05869",
+          "searchPrefix": "⑤ 结点的层次：从根结点开始定义，根结点的层次为 1",
+          "note": "【审题锚点】树的度为 3 意味着最大结点度为 3，因此全树仅含度 0、1、2、3 四类结点，无度 $\\ge 4$ 结点。"
+        },
+        {
+          "id": "exam654-mcq-tree-deg-tb-3",
+          "sourceTag": "教材原文",
           "locationLabel": "P157 · 6.2 二 叉 树",
           "corpusId": "tb-05998",
           "searchPrefix": "**性质 3**：对任意一棵二叉树 $T$，若终端结",
-          "note": "【特例推广互验】二叉树 $n_0 = n_2 + 1$ 是一般树公式 $n_0 = 1 + \\sum (i-1)n_i$ 在最大度为 2 时的特例；本题度为 3，直接代入 $n_0 = 1 + n_2 + 2n_3$ 验算！"
+          "note": "【快算检验】二叉树 $n_0=n_2+1$ 推广到度为 3 的树即为 $n_0 = 1 + n_2 + 2n_3$；代入 $1 + 1 + 2\\times 4 = 10$ 与已知 $n_0=10$ 严丝合缝，瞬间排除「不存在」干扰项 D！"
         }
       ],
       "examReadyAnswer": "**正确答案：B（12）**\n\n$n_1 = 27 - (4 + 1 + 10) = 12$，且总度数 $3\\times 4 + 2\\times 1 + 1\\times 12 = 26 = n - 1$，满足树的充要条件。",
@@ -5172,12 +5559,20 @@
         {
           "corpusId": "tb-05815",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【A卷654 选8 · 一般树度数双方程】树中每个非根结点恰有 1 条入边，故总结点 $n = 1 + \\sum i\\cdot n_i = \\sum n_i$，联立即可消元求任一度数结点数。"
+          "topicTag": "核心 · 一般树双方程",
+          "marginNote": "【A卷654 选8 · 双方程联立】设各度数结点数为 $n_i$：总结点 $n = \\sum n_i = 27$，总入边 $n - 1 = \\sum i\\cdot n_i = 26$，代入得 $n_1 = 27-4-1-10 = 12$，且必须代回分支和校验存在性！"
+        },
+        {
+          "corpusId": "tb-05869",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "术语 · 结点度与树的度",
+          "marginNote": "【审题锚点】树的度为 3 意味着最大结点度为 3，因此全树仅含度 0、1、2、3 四类结点，无度 $\\ge 4$ 结点。"
         },
         {
           "corpusId": "tb-05998",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【特例推广互验】二叉树 $n_0 = n_2 + 1$ 是一般树公式 $n_0 = 1 + \\sum (i-1)n_i$ 在最大度为 2 时的特例；本题度为 3，直接代入 $n_0 = 1 + n_2 + 2n_3$ 验算！"
+          "topicTag": "特例互验 · 叶子恒等式",
+          "marginNote": "【快算检验】二叉树 $n_0=n_2+1$ 推广到度为 3 的树即为 $n_0 = 1 + n_2 + 2n_3$；代入 $1 + 1 + 2\\times 4 = 10$ 与已知 $n_0=10$ 严丝合缝，瞬间排除「不存在」干扰项 D！"
         }
       ]
     },
@@ -5236,10 +5631,10 @@
         {
           "id": "exam654-mcq-bt-trav-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P179 · 6.3 二叉树的遍历与线索化",
-          "corpusId": "tb-06656",
-          "searchPrefix": "【分析】 根据定义，二叉树的先序遍历是先访问根结点，",
-          "note": "【A卷654 选9 · 先序+中序秒求后序】先序首元素必是当前子树根，用根切分中序得左/右子树，按「左→右→根」递归拼出后序。"
+          "locationLabel": "P161 · 6.3 二叉树的遍历与线索化",
+          "corpusId": "tb-06235",
+          "searchPrefix": "在以上 6 种遍历方式中，如果规定按先左后右的顺序，",
+          "note": "【基础规则】先序（根左右）定当前子树根，中序（左根右）划左右子树，后序（左右根）输出最终答案。"
         },
         {
           "id": "exam654-mcq-bt-trav-tb-2",
@@ -5247,7 +5642,15 @@
           "locationLabel": "P177 · 6.4 树、森林和二叉树的关系",
           "corpusId": "tb-06687",
           "searchPrefix": "显然，只由一种序列是无法确定二叉树的，要根据遍历序列",
-          "note": "【唯一确定铁律】必须含中序才能唯一确定二叉树：「先+中」「后+中」唯一确定，「先+后」不能唯一确定。"
+          "note": "【唯一性铁律】「先序+中序」可唯一确定二叉树（而「先序+后序」不能唯一确定）。"
+        },
+        {
+          "id": "exam654-mcq-bt-trav-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P179 · 6.3 二叉树的遍历与线索化",
+          "corpusId": "tb-06656",
+          "searchPrefix": "【分析】 根据定义，二叉树的先序遍历是先访问根结点，",
+          "note": "【手算步骤】先序 `ABDEFC` 首字母 `A` 为根，切中序 `DBFEAC` 为左 `DBFE` / 右 `C`；递归拆左子树得后序 `DFEB`，拼右 `C` 与根 `A` 得 `DFEBCA`。"
         }
       ],
       "examReadyAnswer": "**正确答案：B（`DFEBCA`）**\n\n根为 A，左子树 B(D, E(F, -)) 后序为 `DFEB`，右子树为 `C`，合并得 `DFEBCA`。",
@@ -5315,14 +5718,22 @@
       ],
       "textbookRefs": [
         {
-          "corpusId": "tb-06656",
+          "corpusId": "tb-06235",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 选9 · 先序+中序秒求后序】先序首元素必是当前子树根，用根切分中序得左/右子树，按「左→右→根」递归拼出后序。"
+          "topicTag": "遍历定义 · DLR/LDR/LRD",
+          "marginNote": "【基础规则】先序（根左右）定当前子树根，中序（左根右）划左右子树，后序（左右根）输出最终答案。"
         },
         {
           "corpusId": "tb-06687",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【唯一确定铁律】必须含中序才能唯一确定二叉树：「先+中」「后+中」唯一确定，「先+后」不能唯一确定。"
+          "topicTag": "前提 · 必含中序唯一确定",
+          "marginNote": "【唯一性铁律】「先序+中序」可唯一确定二叉树（而「先序+后序」不能唯一确定）。"
+        },
+        {
+          "corpusId": "tb-06656",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "A卷654 选9 · 拆根切分",
+          "marginNote": "【手算步骤】先序 `ABDEFC` 首字母 `A` 为根，切中序 `DBFEAC` 为左 `DBFE` / 右 `C`；递归拆左子树得后序 `DFEB`，拼右 `C` 与根 `A` 得 `DFEBCA`。"
         }
       ]
     },
@@ -5390,7 +5801,7 @@
           "locationLabel": "P41 · 2.2 线性表的顺序存储",
           "corpusId": "tb-00976",
           "searchPrefix": "【算法思想】 查找运算可采用顺序查找，即从第一个元素",
-          "note": "【A卷654 填1 · 集合并集 Union】逐个取 LB 元素调 `Locate(LA, e)` 查重，返回 `-1`（未找到）则追加到 LA 表尾并更新表长，时间复杂度 $O(|LA|\\cdot|LB|)$。"
+          "note": "【A卷654 填1 · 空①】逐个取 `LB` 元素并在 `LA` 中按值搜索查重：`LA.Locate(x)`，未找到返回 `-1`。"
         },
         {
           "id": "exam654-fill-union-tb-2",
@@ -5398,7 +5809,15 @@
           "locationLabel": "P42 · 2.2 线性表的顺序存储",
           "corpusId": "tb-00990",
           "searchPrefix": "顺序表的插入运算是指在表的第 $i (1 \\leqs",
-          "note": "【顺序表尾插边界】顺序表合法插入位置 $1 \\le i \\le n+1$；在表尾追加即插到第 $n+1$ 位（0-based 下标 `size`），插后别忘 `size++`。"
+          "note": "【A卷654 填1 · 空②】顺序表合法插入位 $1\\le i\\le n+1$，`n=LA.size+1` 即在表尾追加：`LA.Insert(n, x)`（随后 `LA.size++`）。"
+        },
+        {
+          "id": "exam654-fill-union-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P39 · 2.2 线性表的顺序存储",
+          "corpusId": "tb-00926",
+          "searchPrefix": "图 2.2 给出了线性表的顺序存储结构。从图中可以看",
+          "note": "【复杂度串联】按位 `GetElem(i)` 为 $O(1)$，但按值 `Locate(x)` 为 $O(|LA|)$，故 `Union` 总时间复杂度 $O(|LA|\\cdot|LB|)$。"
         }
       ],
       "examReadyAnswer": "**标准答案：**\n- 空①：`LA.Locate(x)`\n- 空②：`LA.Insert(n, x)`（或 `LA.SetElem(n, x)`）\n\n> 时间复杂度分析：对 `LB` 中每个元素在 `LA` 中线性扫描一次，总时间复杂度为 $O(|LA| \\times |LB|)$。",
@@ -5411,12 +5830,20 @@
         {
           "corpusId": "tb-00976",
           "priorityTag": "★ 算法模板",
-          "marginNote": "【A卷654 填1 · 集合并集 Union】逐个取 LB 元素调 `Locate(LA, e)` 查重，返回 `-1`（未找到）则追加到 LA 表尾并更新表长，时间复杂度 $O(|LA|\\cdot|LB|)$。"
+          "topicTag": "空① · 按值查重 Locate",
+          "marginNote": "【A卷654 填1 · 空①】逐个取 `LB` 元素并在 `LA` 中按值搜索查重：`LA.Locate(x)`，未找到返回 `-1`。"
         },
         {
           "corpusId": "tb-00990",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【顺序表尾插边界】顺序表合法插入位置 $1 \\le i \\le n+1$；在表尾追加即插到第 $n+1$ 位（0-based 下标 `size`），插后别忘 `size++`。"
+          "topicTag": "空② · 表尾追加 Insert",
+          "marginNote": "【A卷654 填1 · 空②】顺序表合法插入位 $1\\le i\\le n+1$，`n=LA.size+1` 即在表尾追加：`LA.Insert(n, x)`（随后 `LA.size++`）。"
+        },
+        {
+          "corpusId": "tb-00926",
+          "priorityTag": "★ 易错辨析",
+          "topicTag": "复杂度 · 查重 O(|LA|)",
+          "marginNote": "【复杂度串联】按位 `GetElem(i)` 为 $O(1)$，但按值 `Locate(x)` 为 $O(|LA|)$，故 `Union` 总时间复杂度 $O(|LA|\\cdot|LB|)$。"
         }
       ]
     },
@@ -5484,7 +5911,7 @@
           "locationLabel": "P41 · 2.2 线性表的顺序存储",
           "corpusId": "tb-00976",
           "searchPrefix": "【算法思想】 查找运算可采用顺序查找，即从第一个元素",
-          "note": "【A卷654 填2 · 顺序表 Locate(e) 模板】顺序扫描 `while (i < size && data[i] != e) i++;`，命中返回位置，扫到末尾未找到统一返回 `-1`。"
+          "note": "【A卷654 填2 · 短路防越界】空①必写 `i < size && data[i] != e`（绝不可把 `i < size` 写到后面导致数组越界！）；空②未找到统一返回 `-1`。"
         },
         {
           "id": "exam654-fill-locate-tb-2",
@@ -5492,7 +5919,15 @@
           "locationLabel": "P39 · 2.2 线性表的顺序存储",
           "corpusId": "tb-00926",
           "searchPrefix": "图 2.2 给出了线性表的顺序存储结构。从图中可以看",
-          "note": "【按位 vs 按值复杂度】顺序表按位读取（`GetElem`）为 $O(1)$ 随机存取，而按值定位（`Locate`）需逐个比较，平均时间复杂度为 $O(n)$。"
+          "note": "【易混对比】顺序表随机存取仅指按序号存取 $O(1)$，按值定位必须顺序逐个比较，平均时间复杂度 $O(n)$。"
+        },
+        {
+          "id": "exam654-fill-locate-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P40 · 2.2 线性表的顺序存储",
+          "corpusId": "tb-00949",
+          "searchPrefix": "$$\\text{Loc}(a_i) = \\text{",
+          "note": "【下标核对】本题采用 0-based 数组 `data[0..size-1]`，故循环终止越界判定为 `i >= size`。"
         }
       ],
       "examReadyAnswer": "**标准答案：**\n- 空①：`i < size && data[i] != e`\n- 空②：`-1`",
@@ -5505,12 +5940,20 @@
         {
           "corpusId": "tb-00976",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 填2 · 顺序表 Locate(e) 模板】顺序扫描 `while (i < size && data[i] != e) i++;`，命中返回位置，扫到末尾未找到统一返回 `-1`。"
+          "topicTag": "空①② · 顺序扫描模板",
+          "marginNote": "【A卷654 填2 · 短路防越界】空①必写 `i < size && data[i] != e`（绝不可把 `i < size` 写到后面导致数组越界！）；空②未找到统一返回 `-1`。"
         },
         {
           "corpusId": "tb-00926",
           "priorityTag": "★ 易错辨析",
-          "marginNote": "【按位 vs 按值复杂度】顺序表按位读取（`GetElem`）为 $O(1)$ 随机存取，而按值定位（`Locate`）需逐个比较，平均时间复杂度为 $O(n)$。"
+          "topicTag": "辨析 · 按位 O(1) vs 按值 O(n)",
+          "marginNote": "【易混对比】顺序表随机存取仅指按序号存取 $O(1)$，按值定位必须顺序逐个比较，平均时间复杂度 $O(n)$。"
+        },
+        {
+          "corpusId": "tb-00949",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "下标口径 · 0-based 边界",
+          "marginNote": "【下标核对】本题采用 0-based 数组 `data[0..size-1]`，故循环终止越界判定为 `i >= size`。"
         }
       ]
     },
@@ -5575,18 +6018,34 @@
         {
           "id": "exam654-fill-tail-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P49 · 2.3 线性表的链式存储",
-          "corpusId": "tb-01204",
-          "searchPrefix": "**【算法思想】** 头插法建立单链表虽然算法简单，",
-          "note": "【A卷654 填3 · 尾插法建表模板】尾插法保持输入原序，必维护尾指针 `r`：`r->next = p; r = p;`（两句缺一不可），结束后务必封尾 `r->next = NULL;`。"
+          "locationLabel": "P47 · 2.3 线性表的链式存储",
+          "corpusId": "tb-01135",
+          "searchPrefix": "为了操作的统一、方便，可以在单链表的第一个结点之前附",
+          "note": "【带头结点】`head = new Node(); head->next = NULL;` 附设头结点使首个元素与后续元素尾插代码完全一致。"
         },
         {
           "id": "exam654-fill-tail-tb-2",
           "sourceTag": "教材原文",
           "locationLabel": "P49 · 2.3 线性表的链式存储",
+          "corpusId": "tb-01204",
+          "searchPrefix": "**【算法思想】** 头插法建立单链表虽然算法简单，",
+          "note": "【A卷654 填3 · 满分答案】空①循环读 $n$ 个结点 `int i = 0; i < n; i++`；空②挂接新结点到尾指针 `r->next = p`（随后 `r = p` 后移，并注意新结点 `p->next = NULL` 封尾）。"
+        },
+        {
+          "id": "exam654-fill-tail-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P49 · 2.3 线性表的链式存储",
           "corpusId": "tb-01201",
           "searchPrefix": "采用头插法得到的单链表的逻辑顺序与输入元素顺序相反，",
-          "note": "【头插 vs 尾插对比】头插法（`p->next=L->next; L->next=p;`）建表与输入逆序，常用于链表原地逆置；尾插法与输入同序。"
+          "note": "【防写反】头插法 `p->next=head->next; head->next=p;` 与输入逆序；本题维护尾指针 `r`，是与输入同序的尾插法。"
+        },
+        {
+          "id": "exam654-fill-tail-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P48 · 2.3 线性表的链式存储",
+          "corpusId": "tb-01150",
+          "searchPrefix": "$L$ 是单链表的头指针，它指向表中第一个结点（对于",
+          "note": "【边界避坑】构造单链表完毕后终端结点 `r->next` 必须为 `NULL`，否则后续遍历会触发空/野指针越界。"
         }
       ],
       "examReadyAnswer": "**标准答案：**\n- 空①：`int i = 0; i < n; i++`（或 `int i = 1; i <= n; i++`）\n- 空②：`p->next = NULL; r->next = p`（或 `r->next = p`）",
@@ -5597,14 +6056,28 @@
       },
       "textbookRefs": [
         {
+          "corpusId": "tb-01135",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "初始化 · 带头结点链表",
+          "marginNote": "【带头结点】`head = new Node(); head->next = NULL;` 附设头结点使首个元素与后续元素尾插代码完全一致。"
+        },
+        {
           "corpusId": "tb-01204",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 填3 · 尾插法建表模板】尾插法保持输入原序，必维护尾指针 `r`：`r->next = p; r = p;`（两句缺一不可），结束后务必封尾 `r->next = NULL;`。"
+          "topicTag": "空①② · 尾插法建表核心",
+          "marginNote": "【A卷654 填3 · 满分答案】空①循环读 $n$ 个结点 `int i = 0; i < n; i++`；空②挂接新结点到尾指针 `r->next = p`（随后 `r = p` 后移，并注意新结点 `p->next = NULL` 封尾）。"
         },
         {
           "corpusId": "tb-01201",
           "priorityTag": "★ 易错辨析",
-          "marginNote": "【头插 vs 尾插对比】头插法（`p->next=L->next; L->next=p;`）建表与输入逆序，常用于链表原地逆置；尾插法与输入同序。"
+          "topicTag": "对比 · 头插逆序 vs 尾插同序",
+          "marginNote": "【防写反】头插法 `p->next=head->next; head->next=p;` 与输入逆序；本题维护尾指针 `r`，是与输入同序的尾插法。"
+        },
+        {
+          "corpusId": "tb-01150",
+          "priorityTag": "★ 易错辨析",
+          "topicTag": "判空与尾结点封尾",
+          "marginNote": "【边界避坑】构造单链表完毕后终端结点 `r->next` 必须为 `NULL`，否则后续遍历会触发空/野指针越界。"
         }
       ]
     },
@@ -5669,18 +6142,26 @@
         {
           "id": "exam654-fill-cqueue-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P100 · 3.2 队列",
-          "corpusId": "tb-03988",
-          "searchPrefix": "为了解决假溢出问题并使队列空间得到充分利用，一个巧妙",
-          "note": "【A卷654 填4 · 循环队列出队 Leave()】先判空 `front == rear`，不空则取队头元素并取模推进：`front = (front + 1) % MAXSIZE`（切忌写成 `front++` 越界！）。"
+          "locationLabel": "P101 · 3.2 队列",
+          "corpusId": "tb-03994",
+          "searchPrefix": "在非空循环队列中，队头指针始终指向当前的队头元素，而",
+          "note": "【A卷654 填4 · 空①】循环队列出队先判空：`front == rear`（区分队满 `(rear + 1) % MaxSize == front`）。"
         },
         {
           "id": "exam654-fill-cqueue-tb-2",
           "sourceTag": "教材原文",
-          "locationLabel": "P101 · 3.2 队列",
-          "corpusId": "tb-03994",
-          "searchPrefix": "在非空循环队列中，队头指针始终指向当前的队头元素，而",
-          "note": "【空满条件区分】入队判满 `(rear+1)%M == front`，出队判空 `front == rear`；注意核对题干中 `front` 指向首元素还是首元素前一格。"
+          "locationLabel": "P100 · 3.2 队列",
+          "corpusId": "tb-03988",
+          "searchPrefix": "为了解决假溢出问题并使队列空间得到充分利用，一个巧妙",
+          "note": "【A卷654 填4 · 空②】取出 `QueueList[front]` 后必须取模后移：`front = (front + 1) % MaxSize`（切忌漏写 `% MaxSize`！）。"
+        },
+        {
+          "id": "exam654-fill-cqueue-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P100 · 3.2 队列",
+          "corpusId": "tb-03072",
+          "searchPrefix": "循环队列是队列的一种顺序表示和实现方法。与顺序栈类似",
+          "note": "【顺序核对】本题 `front` 指向当前队头元素，故先 `e = QueueList[front]` 再推进 `front`；若 `front` 指向队头前一格则次序相反。"
         }
       ],
       "examReadyAnswer": "**标准答案：**\n- 空①：`front == rear`\n- 空②：`front = (front + 1) % MaxSize`",
@@ -5691,14 +6172,22 @@
       },
       "textbookRefs": [
         {
-          "corpusId": "tb-03988",
+          "corpusId": "tb-03994",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 填4 · 循环队列出队 Leave()】先判空 `front == rear`，不空则取队头元素并取模推进：`front = (front + 1) % MAXSIZE`（切忌写成 `front++` 越界！）。"
+          "topicTag": "空① · 队空判定条件",
+          "marginNote": "【A卷654 填4 · 空①】循环队列出队先判空：`front == rear`（区分队满 `(rear + 1) % MaxSize == front`）。"
         },
         {
-          "corpusId": "tb-03994",
+          "corpusId": "tb-03988",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "空② · 队头指针取模推进",
+          "marginNote": "【A卷654 填4 · 空②】取出 `QueueList[front]` 后必须取模后移：`front = (front + 1) % MaxSize`（切忌漏写 `% MaxSize`！）。"
+        },
+        {
+          "corpusId": "tb-03072",
           "priorityTag": "★ 易错辨析",
-          "marginNote": "【空满条件区分】入队判满 `(rear+1)%M == front`，出队判空 `front == rear`；注意核对题干中 `front` 指向首元素还是首元素前一格。"
+          "topicTag": "指针语义 · 先取值后推进",
+          "marginNote": "【顺序核对】本题 `front` 指向当前队头元素，故先 `e = QueueList[front]` 再推进 `front`；若 `front` 指向队头前一格则次序相反。"
         }
       ]
     },
@@ -5765,17 +6254,33 @@
           "id": "exam654-comp-1-tb-1",
           "sourceTag": "教材原文",
           "locationLabel": "P131 · 5.3 特殊矩阵的压缩存储",
-          "corpusId": "tb-05099",
-          "searchPrefix": "三角矩阵大体分为三类：下三角矩阵、上三角矩阵和对称矩",
-          "note": "【A卷654 综1 · 下三角矩阵定义】当 $i < j$ 时上三角全为同一常数 $c$，只需额外留 1 个存储单元存放 $c$，总空间 $n(n+1)/2 + 1$。"
+          "corpusId": "tb-05097",
+          "searchPrefix": "元素分布具有一定规律的矩阵称为规律分布的特殊矩阵，如",
+          "note": "【核心思路】为重复常量只分配 1 个单元，构造二维坐标 `(i,j)` 到一维下标 `k` 的显式映射函数。"
         },
         {
           "id": "exam654-comp-1-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P131 · 5.3 特殊矩阵的压缩存储",
+          "corpusId": "tb-05099",
+          "searchPrefix": "三角矩阵大体分为三类：下三角矩阵、上三角矩阵和对称矩",
+          "note": "【A卷654 综1 · 存储规模】$i < j$ 的上三角区全为同一常数 $c$，共用 1 个存储单元，总数组长度为 $n(n+1)/2 + 1$。"
+        },
+        {
+          "id": "exam654-comp-1-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P132 · 5.3 特殊矩阵的压缩存储",
+          "corpusId": "tb-05120",
+          "searchPrefix": "其中，前 $i - 1$ 行非零元素个数 $= 1 ",
+          "note": "【下标换算防错】教材 1-based 公式为 $i(i-1)/2 + j$；本题原卷矩阵为 **0-based（0..n-1）**，第 $i$ 行前有 $1+2+\\dots+i = i(i+1)/2$ 个元素，故 $i\\ge j$ 时 $k = i(i+1)/2 + j$！"
+        },
+        {
+          "id": "exam654-comp-1-tb-4",
+          "sourceTag": "教材原文",
           "locationLabel": "P149 · 5.5 总结与提高",
           "corpusId": "tb-05755",
           "searchPrefix": "① 矩阵的上三角中共有 $n(n + 1)/2$ 个",
-          "note": "【0-based 下三角映射公式】行优先存入 `M[0..n(n+1)/2]`：$i \\ge j$ 时前 $i$ 行共 $0+1+\\dots+i = i(i+1)/2$ 个，故 $k = i(i+1)/2 + j$；$i < j$ 时统一映射至末单元 $k = n(n+1)/2$。"
+          "note": "【末单元映射】数组 `M[0..n(n+1)/2]` 最后一个下标正是 $n(n+1)/2$，故当 $i < j$ 时统一映射至 $k = n(n+1)/2$。"
         }
       ],
       "examReadyAnswer": "**标准解答（分段映射公式）：**\n\n下三角矩阵元素 $a_{ij}$（$0 \\le i, j \\le n-1$）对应一维数组 `M[k]` 的下标为：\n\n$$k = \\begin{cases} \\dfrac{i(i+1)}{2} + j, & i \\ge j \\\\[8pt] \\dfrac{n(n+1)}{2}, & i < j \\end{cases}$$\n\n- **快速检验**：$a_{0,0} \\to M[0]$，$a_{1,0} \\to M[1]$，$a_{1,1} \\to M[2]$，$a_{n-1,n-1} \\to M\\left[\\frac{n(n+1)}{2}-1\\right]$，上三角常量 $c \\to M\\left[\\frac{n(n+1)}{2}\\right]$。",
@@ -5786,14 +6291,28 @@
       },
       "textbookRefs": [
         {
+          "corpusId": "tb-05097",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "压缩存储映射思想",
+          "marginNote": "【核心思路】为重复常量只分配 1 个单元，构造二维坐标 `(i,j)` 到一维下标 `k` 的显式映射函数。"
+        },
+        {
           "corpusId": "tb-05099",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 综1 · 下三角矩阵定义】当 $i < j$ 时上三角全为同一常数 $c$，只需额外留 1 个存储单元存放 $c$，总空间 $n(n+1)/2 + 1$。"
+          "topicTag": "下三角定义与总容量",
+          "marginNote": "【A卷654 综1 · 存储规模】$i < j$ 的上三角区全为同一常数 $c$，共用 1 个存储单元，总数组长度为 $n(n+1)/2 + 1$。"
+        },
+        {
+          "corpusId": "tb-05120",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "情况1 · 0-based 行优先推导",
+          "marginNote": "【下标换算防错】教材 1-based 公式为 $i(i-1)/2 + j$；本题原卷矩阵为 **0-based（0..n-1）**，第 $i$ 行前有 $1+2+\\dots+i = i(i+1)/2$ 个元素，故 $i\\ge j$ 时 $k = i(i+1)/2 + j$！"
         },
         {
           "corpusId": "tb-05755",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【0-based 下三角映射公式】行优先存入 `M[0..n(n+1)/2]`：$i \\ge j$ 时前 $i$ 行共 $0+1+\\dots+i = i(i+1)/2$ 个，故 $k = i(i+1)/2 + j$；$i < j$ 时统一映射至末单元 $k = n(n+1)/2$。"
+          "topicTag": "情况2 · 常量 c 落位末单元",
+          "marginNote": "【末单元映射】数组 `M[0..n(n+1)/2]` 最后一个下标正是 $n(n+1)/2$，故当 $i < j$ 时统一映射至 $k = n(n+1)/2$。"
         }
       ]
     },
@@ -5862,15 +6381,31 @@
           "locationLabel": "P43 · 2.2 线性表的顺序存储",
           "corpusId": "tb-01038",
           "searchPrefix": "**【算法思想】** 用顺序表作为线性表的存储结构时",
-          "note": "【A卷654 综2 · 顺序表 Delete(i) 识别】将第 $i+1\\dots n$ 元素依次前移一位覆盖第 $i$ 个元素，移动次数为 $n-i$；注意核对 0-based 与 1-based 下标。"
+          "note": "【A卷654 综2 · 问1】算法实现「删除顺序表第 `i`（0-based）个元素并返回其值」：`for` 循环将 `i+1 .. size-1` 依次前移 1 位覆盖 `data[i]`。"
         },
         {
           "id": "exam654-comp-2-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P46 · 2.2 线性表的顺序存储",
+          "corpusId": "tb-01100",
+          "searchPrefix": "* ① 插入或删除运算效率低。除表尾外，在表的其他位",
+          "note": "【最好与最坏】删表尾（`i=n-1`）移动 $0$ 次，最好 $O(1)$；删表头（`i=0`）移动 $n-1$ 次，最坏 $O(n)$。"
+        },
+        {
+          "id": "exam654-comp-2-tb-3",
+          "sourceTag": "教材原文",
           "locationLabel": "P44 · 2.2 线性表的顺序存储",
           "corpusId": "tb-01071",
           "searchPrefix": "设 E_{\\text{del}} 为删除一个元素所需",
-          "note": "【最好/最坏/平均三问必答】最好（删表尾）：移动 $0$ 次 $O(1)$；最坏（删表头）：移动 $n-1$ 次 $O(n)$；等概率平均：$E_{\\text{del}} = \\frac{1}{n}\\sum_{i=1}^n(n-i) = \\frac{n-1}{2}$，时间复杂度 $O(n)$。"
+          "note": "【等概率平均推导】删第 `i` 位移动 $n-1-i$ 次（等概率 $1/n$），$E_{\\text{del}} = \\frac{1}{n}\\sum_{i=0}^{n-1}(n-1-i) = \\frac{n-1}{2}$，故平均时间复杂度 $O(n)$。"
+        },
+        {
+          "id": "exam654-comp-2-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P16 · 1.5 算法性能评价",
+          "corpusId": "tb-00389",
+          "searchPrefix": "最坏情况下的时间复杂度称最坏时间复杂度。一般不做特别",
+          "note": "【答题规范】时间复杂度受输入位置影响时，必须分别给出移动次数表达式与渐近大 $O$ 结论，三问一个不漏。"
         }
       ],
       "examReadyAnswer": "**标准解答：**\n\n1. **功能**：实现顺序表的**删除操作**——删除下标为 `i`（$0 \\le i < \\text{size}$）的数据元素，将后续元素依次前移 1 位覆盖空位，表长减 1 并返回被删除的元素（下标非法返回 `nulldata`）。\n2. **时间复杂度分析**（设删除前表长为 $n$，核心操作为元素移动 `data[j] = data[j+1]`，移动次数为 $n - 1 - i$）：\n   - **最好情况**：删除最后一个元素（$i = n - 1$），移动 $0$ 次，时间复杂度为 **$O(1)$**。\n   - **最坏情况**：删除第一个元素（$i = 0$），移动 $n - 1$ 次，时间复杂度为 **$O(n)$**。\n   - **平均情况**：等概率删除时 $p_i = \\frac{1}{n}$，平均移动次数为 $\\frac{1}{n}\\sum_{i=0}^{n-1}(n-1-i) = \\frac{n-1}{2}$，平均时间复杂度为 **$O(n)$**。",
@@ -5883,12 +6418,26 @@
         {
           "corpusId": "tb-01038",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 综2 · 顺序表 Delete(i) 识别】将第 $i+1\\dots n$ 元素依次前移一位覆盖第 $i$ 个元素，移动次数为 $n-i$；注意核对 0-based 与 1-based 下标。"
+          "topicTag": "问1 · 顺序表按位删除识别",
+          "marginNote": "【A卷654 综2 · 问1】算法实现「删除顺序表第 `i`（0-based）个元素并返回其值」：`for` 循环将 `i+1 .. size-1` 依次前移 1 位覆盖 `data[i]`。"
+        },
+        {
+          "corpusId": "tb-01100",
+          "priorityTag": "★ 易错辨析",
+          "topicTag": "问2 · 最好/最坏情况对比",
+          "marginNote": "【最好与最坏】删表尾（`i=n-1`）移动 $0$ 次，最好 $O(1)$；删表头（`i=0`）移动 $n-1$ 次，最坏 $O(n)$。"
         },
         {
           "corpusId": "tb-01071",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【最好/最坏/平均三问必答】最好（删表尾）：移动 $0$ 次 $O(1)$；最坏（删表头）：移动 $n-1$ 次 $O(n)$；等概率平均：$E_{\\text{del}} = \\frac{1}{n}\\sum_{i=1}^n(n-i) = \\frac{n-1}{2}$，时间复杂度 $O(n)$。"
+          "topicTag": "问2 · 平均移动次数严格推导",
+          "marginNote": "【等概率平均推导】删第 `i` 位移动 $n-1-i$ 次（等概率 $1/n$），$E_{\\text{del}} = \\frac{1}{n}\\sum_{i=0}^{n-1}(n-1-i) = \\frac{n-1}{2}$，故平均时间复杂度 $O(n)$。"
+        },
+        {
+          "corpusId": "tb-00389",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "跨章 · 第1章三种情况口径",
+          "marginNote": "【答题规范】时间复杂度受输入位置影响时，必须分别给出移动次数表达式与渐近大 $O$ 结论，三问一个不漏。"
         }
       ]
     },
@@ -5975,26 +6524,42 @@
         {
           "id": "exam654-comp-3-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P136 · 5.3 特殊矩阵的压缩存储",
-          "corpusId": "tb-05271",
-          "searchPrefix": "**【算法思想】**  按照被转置矩阵三元组表 $A",
-          "note": "【A卷654 综3 · 稀疏矩阵转置核心陷阱】三元组转置绝不能只互换 `(row,col)`，必须保证转置后新三元组表 $T$ 仍按行序（即原列序）递增排列。"
+          "locationLabel": "P134 · 5.3 特殊矩阵的压缩存储",
+          "corpusId": "tb-05167",
+          "searchPrefix": "对于稀疏矩阵的压缩存储，采取只存储非零元素的方法。由",
+          "note": "【A卷654 综3 · 问1】每个非零元记为 `(row, col, val)` 三元组，并附表头 `mu=6, nu=5, tu=8`。"
         },
         {
           "id": "exam654-comp-3-tb-2",
           "sourceTag": "教材原文",
-          "locationLabel": "P138 · 5.3 特殊矩阵的压缩存储",
-          "corpusId": "tb-05327",
-          "searchPrefix": "为此，需要设两个数组 $\\mathrm{num}[]",
-          "note": "【快速转置双辅助数组】`num[col]` 统计原矩阵第 `col` 列非零元数；`cpot[1]=1`，递推 `cpot[col] = cpot[col-1] + num[col-1]` 给出该列起始下标，每落位一次 `cpot[col]++`。"
+          "locationLabel": "P134 · 5.3 特殊矩阵的压缩存储",
+          "corpusId": "tb-05179",
+          "searchPrefix": "为处理方便，将稀疏矩阵中非零元素对应的三元组按“行序",
+          "note": "【填表规范】手写 $M$ 的三元组表必须按「行号递增、同行内列号递增」排列，共 8 条非零元，切勿漏行跳列。"
         },
         {
           "id": "exam654-comp-3-tb-3",
           "sourceTag": "教材原文",
+          "locationLabel": "P136 · 5.3 特殊矩阵的压缩存储",
+          "corpusId": "tb-05248",
+          "searchPrefix": "② 转置后矩阵的三元组表 $B$ 中的三元组不是以“",
+          "note": "【原理核心】单纯互换 `(row,col)` 会破坏行序为主序，必须按原列序（新行序）重排，由此引出快速转置法。"
+        },
+        {
+          "id": "exam654-comp-3-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P138 · 5.3 特殊矩阵的压缩存储",
+          "corpusId": "tb-05327",
+          "searchPrefix": "为此，需要设两个数组 $\\mathrm{num}[]",
+          "note": "【A卷654 综3 · 问2核心】① 统计每列非零元数 `num[1..5] = {2,2,2,1,1}`；② 递推起始下标 `cpot[1]=1, cpot[c]=cpot[c-1]+num[c-1]` 得 `{1,3,5,7,8}`；③ 顺序扫 $M$ 直接落位至 `T[cpot[col]]` 并执行 `cpot[col]++`！"
+        },
+        {
+          "id": "exam654-comp-3-tb-5",
+          "sourceTag": "教材原文",
           "locationLabel": "P140 · 5.3 特殊矩阵的压缩存储",
           "corpusId": "tb-05377",
           "searchPrefix": "**【算法分析】**  一次定位快速转置算法的时间主",
-          "note": "【复杂度对比】普通列序递增转置 $O(nu\\cdot tu)$；快速转置由并列单循环组成，时间复杂度降为 $O(nu + tu)$。"
+          "note": "【复杂度加分点】快速转置由并列单循环构成，时间复杂度由普通列序递增转置的 $O(nu\\cdot tu)$ 降至 $O(nu+tu)$。"
         }
       ],
       "examReadyAnswer": "**标准解答：**\n\n### 1）稀疏矩阵 $M$ 的三元组表（`mu=6, nu=5, tu=8`）\n| 序号 | 行 `i` | 列 `j` | 值 `v` |\n| :---: | :---: | :---: | :---: |\n| 1 | 1 | 2 | 12 |\n| 2 | 1 | 3 | 9 |\n| 3 | 3 | 1 | -3 |\n| 4 | 3 | 5 | 14 |\n| 5 | 4 | 3 | 24 |\n| 6 | 5 | 2 | 18 |\n| 7 | 6 | 1 | 15 |\n| 8 | 6 | 4 | -7 |\n\n### 2）快速转置辅助数组与结果表 $T$（`mu=5, nu=6, tu=8`）\n- `num[1..5] = [2, 2, 2, 1, 1]`\n- `cpot[1..5] = [1, 3, 5, 7, 8]`\n- 映射箭路：`M[1]→T[3]`, `M[2]→T[5]`, `M[3]→T[1]`, `M[4]→T[8]`, `M[5]→T[6]`, `M[6]→T[4]`, `M[7]→T[2]`, `M[8]→T[7]`\n\n| 序号 | 行 `i` | 列 `j` | 值 `v` |\n| :---: | :---: | :---: | :---: |\n| 1 | 1 | 3 | -3 |\n| 2 | 1 | 6 | 15 |\n| 3 | 2 | 1 | 12 |\n| 4 | 2 | 5 | 18 |\n| 5 | 3 | 1 | 9 |\n| 6 | 3 | 4 | 24 |\n| 7 | 4 | 6 | -7 |\n| 8 | 5 | 3 | 14 |",
@@ -6006,19 +6571,34 @@
       "diagramType": "sparse_transpose",
       "textbookRefs": [
         {
-          "corpusId": "tb-05271",
+          "corpusId": "tb-05167",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "问1 · 稀疏矩阵三元组定义",
+          "marginNote": "【A卷654 综3 · 问1】每个非零元记为 `(row, col, val)` 三元组，并附表头 `mu=6, nu=5, tu=8`。"
+        },
+        {
+          "corpusId": "tb-05179",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "问1 · 行序为主序铁律",
+          "marginNote": "【填表规范】手写 $M$ 的三元组表必须按「行号递增、同行内列号递增」排列，共 8 条非零元，切勿漏行跳列。"
+        },
+        {
+          "corpusId": "tb-05248",
           "priorityTag": "★ 易错辨析",
-          "marginNote": "【A卷654 综3 · 稀疏矩阵转置核心陷阱】三元组转置绝不能只互换 `(row,col)`，必须保证转置后新三元组表 $T$ 仍按行序（即原列序）递增排列。"
+          "topicTag": "转置前提 · 不可仅互换行列",
+          "marginNote": "【原理核心】单纯互换 `(row,col)` 会破坏行序为主序，必须按原列序（新行序）重排，由此引出快速转置法。"
         },
         {
           "corpusId": "tb-05327",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【快速转置双辅助数组】`num[col]` 统计原矩阵第 `col` 列非零元数；`cpot[1]=1`，递推 `cpot[col] = cpot[col-1] + num[col-1]` 给出该列起始下标，每落位一次 `cpot[col]++`。"
+          "topicTag": "问2 · num[] 与 cpot[] 一次定位",
+          "marginNote": "【A卷654 综3 · 问2核心】① 统计每列非零元数 `num[1..5] = {2,2,2,1,1}`；② 递推起始下标 `cpot[1]=1, cpot[c]=cpot[c-1]+num[c-1]` 得 `{1,3,5,7,8}`；③ 顺序扫 $M$ 直接落位至 `T[cpot[col]]` 并执行 `cpot[col]++`！"
         },
         {
           "corpusId": "tb-05377",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【复杂度对比】普通列序递增转置 $O(nu\\cdot tu)$；快速转置由并列单循环组成，时间复杂度降为 $O(nu + tu)$。"
+          "topicTag": "复杂度 · O(nu+tu) 优势",
+          "marginNote": "【复杂度加分点】快速转置由并列单循环构成，时间复杂度由普通列序递增转置的 $O(nu\\cdot tu)$ 降至 $O(nu+tu)$。"
         }
       ]
     },
@@ -6098,18 +6678,34 @@
         {
           "id": "exam654-comp-4-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P118 · 4.2 串的存储实现",
-          "corpusId": "tb-04699",
-          "searchPrefix": "【算法分析】 该算法思路比较简单，但最坏时间复杂度较",
-          "note": "【A卷654 综4 · KMP 核心优势】BF 算法失配时主串指针 $i$ 回溯导致最坏 $O(n\\cdot m)$；KMP 失配时主串指针 $i$ 绝不回溯，模式串向右滑动至 `j = next[j]`，时间降为 $O(n+m)$。"
+          "locationLabel": "P116 · 4.2 串的存储实现",
+          "corpusId": "tb-04638",
+          "searchPrefix": "【问题分析】 S 为目标串（主串），T 为模式串（子",
+          "note": "【基础定义】模式匹配即在主串 $S$ 中定位模式串 $T$ 首次出现的位置。"
         },
         {
           "id": "exam654-comp-4-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P117 · 4.2 串的存储实现",
+          "corpusId": "tb-04652",
+          "searchPrefix": "* ① i 指向主串 S 中当前比较的字符，起始指向",
+          "note": "【引入 KMP 动机】朴素 BF 算法失配时主串指针 $i$ 回退至该趟起点下一位，导致最坏时间复杂度高达 $O(n\\cdot m)$。"
+        },
+        {
+          "id": "exam654-comp-4-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P118 · 4.2 串的存储实现",
+          "corpusId": "tb-04699",
+          "searchPrefix": "【算法分析】 该算法思路比较简单，但最坏时间复杂度较",
+          "note": "【A卷654 综4 · 问1满分】KMP 预先分析模式串自身前后缀对称性算出 `next[]`，失配时主串指针 $i$ 绝不回溯、仅模式串滑动至 `j=next[j]`，时间复杂度降至 $O(n+m)$。"
+        },
+        {
+          "id": "exam654-comp-4-tb-4",
+          "sourceTag": "教材原文",
           "locationLabel": "P123 · 4.4 总结与提高",
           "corpusId": "tb-04852",
           "searchPrefix": "④ 串的模式匹配算法是本章的重点。简单的模式匹配算法",
-          "note": "【next 手算双口径校验】1-based：`next[1]=0`，`j>1` 时取 `t[1..j-1]` 最长相等真前后缀长度 `+1`；`'abaabcabc'` 得 `0,1,1,2,2,3,1,2,3`（0-based 全体减 1）。"
+          "note": "【A卷654 综4 · 问2】1-based 规则：`next[1]=0`，`j>1` 取 `t[1..j-1]` 最长相等真前后缀长度 `+1`，`'abaabcabc'` 得 `0,1,1,2,2,3,1,2,3`（0-based 全体减 1，考场建议双口径对照写明）。"
         }
       ],
       "examReadyAnswer": "**标准解答：**\n\n1. **KMP 算法描述**：KMP 是一种改进的字符串模式匹配算法。它通过对模式串预处理得到 `next` 数组（记录各位置之前子串的最长相等真前后缀长度），在匹配失配时**主串指针不回溯**，而是令模式串指针跳至 `j = next[j]` 直接向右滑动尽可能远的距离，使总时间复杂度从 BF 的 $O(nm)$ 降为 $O(n+m)$。\n2. **`'abaabcabc'` 的 `next` 数组**：\n\n| 下标 `j` (1-based) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |\n| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| 模式串 `t[j]` | `a` | `b` | `a` | `a` | `b` | `c` | `a` | `b` | `c` |\n| 前缀子串 `t[1..j-1]` | — | `a` | `ab` | `aba` | `abaa` | `abaab` | `abaabc` | `abaabca` | `abaabcab` |\n| 最长相等真前后缀 | — | 无(0) | 无(0) | `a`(1) | `a`(1) | `ab`(2) | 无(0) | `a`(1) | `ab`(2) |\n| **`next[j]` (1-based)** | **0** | **1** | **1** | **2** | **2** | **3** | **1** | **2** | **3** |\n| `next[j]` (0-based 附) | -1 | 0 | 0 | 1 | 1 | 2 | 0 | 1 | 2 |",
@@ -6121,14 +6717,28 @@
       "diagramType": "kmp_next",
       "textbookRefs": [
         {
+          "corpusId": "tb-04638",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "概念 · 串模式匹配任务",
+          "marginNote": "【基础定义】模式匹配即在主串 $S$ 中定位模式串 $T$ 首次出现的位置。"
+        },
+        {
+          "corpusId": "tb-04652",
+          "priorityTag": "★ 易错辨析",
+          "topicTag": "对比 · BF 失配回溯痛点",
+          "marginNote": "【引入 KMP 动机】朴素 BF 算法失配时主串指针 $i$ 回退至该趟起点下一位，导致最坏时间复杂度高达 $O(n\\cdot m)$。"
+        },
+        {
           "corpusId": "tb-04699",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 综4 · KMP 核心优势】BF 算法失配时主串指针 $i$ 回溯导致最坏 $O(n\\cdot m)$；KMP 失配时主串指针 $i$ 绝不回溯，模式串向右滑动至 `j = next[j]`，时间降为 $O(n+m)$。"
+          "topicTag": "问1 · KMP 无回溯核心原理",
+          "marginNote": "【A卷654 综4 · 问1满分】KMP 预先分析模式串自身前后缀对称性算出 `next[]`，失配时主串指针 $i$ 绝不回溯、仅模式串滑动至 `j=next[j]`，时间复杂度降至 $O(n+m)$。"
         },
         {
           "corpusId": "tb-04852",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【next 手算双口径校验】1-based：`next[1]=0`，`j>1` 时取 `t[1..j-1]` 最长相等真前后缀长度 `+1`；`'abaabcabc'` 得 `0,1,1,2,2,3,1,2,3`（0-based 全体减 1）。"
+          "topicTag": "问2 · next 手算双口径",
+          "marginNote": "【A卷654 综4 · 问2】1-based 规则：`next[1]=0`，`j>1` 取 `t[1..j-1]` 最长相等真前后缀长度 `+1`，`'abaabcabc'` 得 `0,1,1,2,2,3,1,2,3`（0-based 全体减 1，考场建议双口径对照写明）。"
         }
       ]
     },
@@ -6194,10 +6804,10 @@
         {
           "id": "exam654-comp-5-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P179 · 6.3 二叉树的遍历与线索化",
-          "corpusId": "tb-06656",
-          "searchPrefix": "【分析】 根据定义，二叉树的先序遍历是先访问根结点，",
-          "note": "【A卷654 综5 · 由先序+中序还原二叉树】先序首字母定根，中序以根分左右子树，递归建树后再写后序（LRD）；画完务必回查先序与中序是否 100% 吻合！"
+          "locationLabel": "P161 · 6.3 二叉树的遍历与线索化",
+          "corpusId": "tb-06235",
+          "searchPrefix": "在以上 6 种遍历方式中，如果规定按先左后右的顺序，",
+          "note": "【基本定义】先序（根左右）、中序（左根右）、后序（左右根）三序互为线索。"
         },
         {
           "id": "exam654-comp-5-tb-2",
@@ -6205,7 +6815,15 @@
           "locationLabel": "P177 · 6.4 树、森林和二叉树的关系",
           "corpusId": "tb-06687",
           "searchPrefix": "显然，只由一种序列是无法确定二叉树的，要根据遍历序列",
-          "note": "【防错复核】先序 `ABDFHCEG` + 中序 `HFDBACEG` 唯一确定该树；画图时务必明确区分单个孩子是左斜还是右斜。"
+          "note": "【唯一性依据】前序 + 中序含中序，可唯一还原该二叉树形态。"
+        },
+        {
+          "id": "exam654-comp-5-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P179 · 6.3 二叉树的遍历与线索化",
+          "corpusId": "tb-06656",
+          "searchPrefix": "【分析】 根据定义，二叉树的先序遍历是先访问根结点，",
+          "note": "【画图避坑】先序 `ABDFHCEG` 定根 `A`，切中序 `HFDBACEG` 得左子树全左斜链 `B-D-F-H`、右子树全右斜链 `C-E-G`；务必画清左右倾斜方向，最终后序 `HFDBGECA`！"
         }
       ],
       "examReadyAnswer": "**标准解答：**\n\n- **二叉树结构**：根为 `A`；左子树是一条纯左斜链 `A →(左) B →(左) D →(左) F →(左) H`；右子树是一条纯右斜链 `A →(右) C →(右) E →(右) G`。\n- **后序遍历序列**：**`HFDBGECA`**",
@@ -6217,14 +6835,22 @@
       "diagramType": "btree_654",
       "textbookRefs": [
         {
-          "corpusId": "tb-06656",
+          "corpusId": "tb-06235",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 综5 · 由先序+中序还原二叉树】先序首字母定根，中序以根分左右子树，递归建树后再写后序（LRD）；画完务必回查先序与中序是否 100% 吻合！"
+          "topicTag": "遍历顺序 · DLR/LDR/LRD",
+          "marginNote": "【基本定义】先序（根左右）、中序（左根右）、后序（左右根）三序互为线索。"
         },
         {
           "corpusId": "tb-06687",
-          "priorityTag": "★ 易错辨析",
-          "marginNote": "【防错复核】先序 `ABDFHCEG` + 中序 `HFDBACEG` 唯一确定该树；画图时务必明确区分单个孩子是左斜还是右斜。"
+          "priorityTag": "★ 必背核心",
+          "topicTag": "唯一确定前提",
+          "marginNote": "【唯一性依据】前序 + 中序含中序，可唯一还原该二叉树形态。"
+        },
+        {
+          "corpusId": "tb-06656",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "A卷654 综5 · 拆根与单枝方向",
+          "marginNote": "【画图避坑】先序 `ABDFHCEG` 定根 `A`，切中序 `HFDBACEG` 得左子树全左斜链 `B-D-F-H`、右子树全右斜链 `C-E-G`；务必画清左右倾斜方向，最终后序 `HFDBGECA`！"
         }
       ]
     },
@@ -6289,26 +6915,50 @@
         {
           "id": "exam654-comp-6-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P190 · 6.5 哈夫曼树及其应用",
-          "corpusId": "tb-06989",
-          "searchPrefix": "② 找最小树:在森林 $F$ 中选择两棵根结点权值最",
-          "note": "【A卷654 综6 · 规范哈夫曼树建树】每步选权值最小两树合并，广工规范「左小右大、同权深度小放左」，左分支标 `0`、右分支标 `1`；8 个叶子必得 $2\\times 8 - 1 = 15$ 个结点。"
+          "locationLabel": "P188 · 6.5 哈夫曼树及其应用",
+          "corpusId": "tb-06943",
+          "searchPrefix": "树的带权路径长度为树中从根到每个叶子结点的带权路径长",
+          "note": "【A卷654 综6 · 双法校验】$\\mathrm{WPL}=\\sum w_i l_i = 2.61$，同时恒等于所有 7 个非叶（分支）结点权值之和，考场两法互验防加法低级错！"
         },
         {
           "id": "exam654-comp-6-tb-2",
           "sourceTag": "教材原文",
-          "locationLabel": "P188 · 6.5 哈夫曼树及其应用",
-          "corpusId": "tb-06943",
-          "searchPrefix": "树的带权路径长度为树中从根到每个叶子结点的带权路径长",
-          "note": "【WPL 双法互验】$\\mathrm{WPL} = \\sum w_i l_i$（本题频率加权 $= 2.61$）= 所有非叶（分支）结点权值之和；两法一算防加法失误！"
+          "locationLabel": "P189 · 6.5 哈夫曼树及其应用",
+          "corpusId": "tb-06984",
+          "searchPrefix": "哈夫曼树是由 $n$ 个带权叶子结点构成的所有二叉树",
+          "note": "【概念】哈夫曼树是给定 8 个带权叶子所能构造的带权路径长度 WPL 最小的二叉树。"
         },
         {
           "id": "exam654-comp-6-tb-3",
           "sourceTag": "教材原文",
+          "locationLabel": "P190 · 6.5 哈夫曼树及其应用",
+          "corpusId": "tb-06989",
+          "searchPrefix": "② 找最小树:在森林 $F$ 中选择两棵根结点权值最",
+          "note": "【建树步骤】每次选权值最小两树合并并放回森林；按广工复习 PPT S90 规范「权小放左、权大放右，同权深度小放左」，共合并 $8-1=7$ 次。"
+        },
+        {
+          "id": "exam654-comp-6-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P190 · 6.5 哈夫曼树及其应用",
+          "corpusId": "tb-07000",
+          "searchPrefix": "哈夫曼树是一种二叉树,当然可以采用前面已经介绍过的通",
+          "note": "【点数核对】哈夫曼树不含度为 1 结点，8 个叶子必含 $2\\times 8 - 1 = 15$ 个总结点（7 个内部合并结点）。"
+        },
+        {
+          "id": "exam654-comp-6-tb-5",
+          "sourceTag": "教材原文",
           "locationLabel": "P193 · 6.5 哈夫曼树及其应用",
           "corpusId": "tb-07097",
           "searchPrefix": "如果在一个编码系统中,任一编码都不是其他任何编码的前",
-          "note": "【前缀编码性质】全部字符落在叶子结点，任一编码绝非另一编码前缀，译码唯一无二义。"
+          "note": "【编码合法性】全部 8 个字母均落在叶子结点，任一编码绝非其他编码前缀，无需分隔符即可唯一译码。"
+        },
+        {
+          "id": "exam654-comp-6-tb-6",
+          "sourceTag": "教材原文",
+          "locationLabel": "P193 · 6.5 哈夫曼树及其应用",
+          "corpusId": "tb-07100",
+          "searchPrefix": "对一棵具有 $n$ 个叶子结点的哈夫曼树,若对树中的",
+          "note": "【最终读码】按广工规范左分支标 `0`、右分支标 `1`，从根到各叶子读出 8 个前缀编码并汇总成表。"
         }
       ],
       "examReadyAnswer": "**标准解答（左小右大、左 0 右 1 规范编码）：**\n\n| 字母 | 频率 | 哈夫曼编码 | 码长 |\n| :---: | :---: | :---: | :---: |\n| `E` | 0.32 | `11` | 2 |\n| `G` | 0.21 | `01` | 2 |\n| `B` | 0.19 | `00` | 2 |\n| `H` | 0.10 | `1011` | 4 |\n| `A` | 0.07 | `1010` | 4 |\n| `D` | 0.06 | `1001` | 4 |\n| `F` | 0.03 | `10001` | 5 |\n| `C` | 0.02 | `10000` | 5 |\n\n- **带权路径长度**：$\\text{WPL} = 2.61$（整数化权值和 $261$），树高 $6$，满足前缀编码无二义性。",
@@ -6320,19 +6970,40 @@
       "diagramType": "huffman_654",
       "textbookRefs": [
         {
-          "corpusId": "tb-06989",
-          "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷654 综6 · 规范哈夫曼树建树】每步选权值最小两树合并，广工规范「左小右大、同权深度小放左」，左分支标 `0`、右分支标 `1`；8 个叶子必得 $2\\times 8 - 1 = 15$ 个结点。"
-        },
-        {
           "corpusId": "tb-06943",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【WPL 双法互验】$\\mathrm{WPL} = \\sum w_i l_i$（本题频率加权 $= 2.61$）= 所有非叶（分支）结点权值之和；两法一算防加法失误！"
+          "topicTag": "公式 · WPL 双法互验",
+          "marginNote": "【A卷654 综6 · 双法校验】$\\mathrm{WPL}=\\sum w_i l_i = 2.61$，同时恒等于所有 7 个非叶（分支）结点权值之和，考场两法互验防加法低级错！"
+        },
+        {
+          "corpusId": "tb-06984",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "定义 · 最优二叉树",
+          "marginNote": "【概念】哈夫曼树是给定 8 个带权叶子所能构造的带权路径长度 WPL 最小的二叉树。"
+        },
+        {
+          "corpusId": "tb-06989",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "建树 · 贪心合并与广工规范",
+          "marginNote": "【建树步骤】每次选权值最小两树合并并放回森林；按广工复习 PPT S90 规范「权小放左、权大放右，同权深度小放左」，共合并 $8-1=7$ 次。"
+        },
+        {
+          "corpusId": "tb-07000",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "结构校验 · 2n-1 与无度1",
+          "marginNote": "【点数核对】哈夫曼树不含度为 1 结点，8 个叶子必含 $2\\times 8 - 1 = 15$ 个总结点（7 个内部合并结点）。"
         },
         {
           "corpusId": "tb-07097",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【前缀编码性质】全部字符落在叶子结点，任一编码绝非另一编码前缀，译码唯一无二义。"
+          "topicTag": "编码性质 · 前缀编码无二义",
+          "marginNote": "【编码合法性】全部 8 个字母均落在叶子结点，任一编码绝非其他编码前缀，无需分隔符即可唯一译码。"
+        },
+        {
+          "corpusId": "tb-07100",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "赋值规则 · 左0右1读码",
+          "marginNote": "【最终读码】按广工规范左分支标 `0`、右分支标 `1`，从根到各叶子读出 8 个前缀编码并汇总成表。"
         }
       ]
     },
@@ -6418,18 +7089,18 @@
         {
           "id": "exam592-fill-bt-glist-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P161 · 6.2 二 叉 树",
-          "corpusId": "tb-06212",
-          "searchPrefix": "若一个二叉树含有 n 个结点，则其二叉链表中必含有 ",
-          "note": "【A卷592 填空串讲 · 叶子与最少结点】$n$ 结点二叉链有 $n+1$ 个空指针；50 个叶子最少结点数令 $n_1=0$，由 $n_0=n_2+1$ 得 $n=2n_0-1=99$。"
+          "locationLabel": "P179 · 6.3 二叉树的遍历与线索化",
+          "corpusId": "tb-06656",
+          "searchPrefix": "【分析】 根据定义，二叉树的先序遍历是先访问根结点，",
+          "note": "【填 9 拆根】先序 `FDCGHEAIBJ` 首字符 `F` 为根，切中序 `GCHDFAIEJB` 得左 `GCHD`、右 `AIEJB`，逐层递归写出后序 `GHCDJIEBAF`。"
         },
         {
           "id": "exam592-fill-bt-glist-tb-2",
           "sourceTag": "教材原文",
-          "locationLabel": "P150 · 5.5 总结与提高",
-          "corpusId": "tb-05765",
-          "searchPrefix": "已知广义表 L = ((x, y, z), a, (",
-          "note": "【广义表原题】`L=((x,y,z), a, (u,t,w))`：`tail` 必返回子表，`head` 取首元素，连剥 `head(head(tail(tail(L)))) = u`。"
+          "locationLabel": "P177 · 6.4 树、森林和二叉树的关系",
+          "corpusId": "tb-06687",
+          "searchPrefix": "显然，只由一种序列是无法确定二叉树的，要根据遍历序列",
+          "note": "【填 9 防错】建完树务必反向默念一遍先序与中序，确认与题干 100% 吻合再填后序。"
         },
         {
           "id": "exam592-fill-bt-glist-tb-3",
@@ -6437,7 +7108,39 @@
           "locationLabel": "P111 · 3.3 总结与提高",
           "corpusId": "tb-04490",
           "searchPrefix": "编写程序，将十进制整数 N 转换为 d 进制数，其转",
-          "note": "【进制转换栈】十进制 $N$ 转 $d$ 进制反复除 $d$ 取余入栈、逆序弹出，2007 转八进制得 `3727`。"
+          "note": "【填 11 除基取余】十进制 `2007` 反复除 8 取余入栈：`2007=250*8+7`、`250=31*8+2`、`31=3*8+7`、`3=0*8+3`，逆序出栈得八进制 `3727`！"
+        },
+        {
+          "id": "exam592-fill-bt-glist-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P157 · 6.2 二 叉 树",
+          "corpusId": "tb-05998",
+          "searchPrefix": "**性质 3**：对任意一棵二叉树 $T$，若终端结",
+          "note": "【填 12 极值公式】由 $n_0=n_2+1$ 得 $n_2=49$；欲使总结点 $n=n_0+n_1+n_2$ 最少必令 $n_1=0$，故最少结点数 $=2n_0-1=99$！"
+        },
+        {
+          "id": "exam592-fill-bt-glist-tb-5",
+          "sourceTag": "教材原文",
+          "locationLabel": "P161 · 6.2 二 叉 树",
+          "corpusId": "tb-06212",
+          "searchPrefix": "若一个二叉树含有 n 个结点，则其二叉链表中必含有 ",
+          "note": "【关联高频】$n$ 个结点二叉链表共有 $2n$ 个指针域、$n+1$ 个空链域，常与叶子数同卷交替考查。"
+        },
+        {
+          "id": "exam592-fill-bt-glist-tb-6",
+          "sourceTag": "教材原文",
+          "locationLabel": "P148 · 5.5 总结与提高",
+          "corpusId": "tb-05738",
+          "searchPrefix": "② 一个非空的广义表 $\\mathrm{GL}$ 可",
+          "note": "【填 13 剥壳原则】`head` 取首元素（原子或子表）；`tail` 去掉首元后**必返回子表**（永远保留外层括号）。"
+        },
+        {
+          "id": "exam592-fill-bt-glist-tb-7",
+          "sourceTag": "教材原文",
+          "locationLabel": "P150 · 5.5 总结与提高",
+          "corpusId": "tb-05765",
+          "searchPrefix": "已知广义表 L = ((x, y, z), a, (",
+          "note": "【填 13 教材原题！】P150 原题 `L=((x,y,z),a,(u,t,w))`：`tail(L)=(a,(u,t,w))` → `tail(tail(L))=((u,t,w))` → `head(...)=(u,t,w)` → `head(...)=u`！"
         }
       ],
       "examReadyAnswer": "**标准答案：**\n1. 填 9：**`GHCDIAJBEF`**\n2. 填 11：**`3727`**\n3. 填 12：**`99`**\n4. 填 13：**`head(head(tail(tail(L))))`**",
@@ -6448,19 +7151,46 @@
       },
       "textbookRefs": [
         {
-          "corpusId": "tb-06212",
-          "priorityTag": "★ 公式速算",
-          "marginNote": "【A卷592 填空串讲 · 叶子与最少结点】$n$ 结点二叉链有 $n+1$ 个空指针；50 个叶子最少结点数令 $n_1=0$，由 $n_0=n_2+1$ 得 $n=2n_0-1=99$。"
+          "corpusId": "tb-06656",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "填9 · Ch6 先+中还原二叉树",
+          "marginNote": "【填 9 拆根】先序 `FDCGHEAIBJ` 首字符 `F` 为根，切中序 `GCHDFAIEJB` 得左 `GCHD`、右 `AIEJB`，逐层递归写出后序 `GHCDJIEBAF`。"
         },
         {
-          "corpusId": "tb-05765",
-          "priorityTag": "★ 必背核心",
-          "marginNote": "【广义表原题】`L=((x,y,z), a, (u,t,w))`：`tail` 必返回子表，`head` 取首元素，连剥 `head(head(tail(tail(L)))) = u`。"
+          "corpusId": "tb-06687",
+          "priorityTag": "★ 易错辨析",
+          "topicTag": "填9 · Ch6 唯一还原复核",
+          "marginNote": "【填 9 防错】建完树务必反向默念一遍先序与中序，确认与题干 100% 吻合再填后序。"
         },
         {
           "corpusId": "tb-04490",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【进制转换栈】十进制 $N$ 转 $d$ 进制反复除 $d$ 取余入栈、逆序弹出，2007 转八进制得 `3727`。"
+          "topicTag": "填11 · Ch3 数制转换栈",
+          "marginNote": "【填 11 除基取余】十进制 `2007` 反复除 8 取余入栈：`2007=250*8+7`、`250=31*8+2`、`31=3*8+7`、`3=0*8+3`，逆序出栈得八进制 `3727`！"
+        },
+        {
+          "corpusId": "tb-05998",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "填12 · Ch6 50叶子最少结点",
+          "marginNote": "【填 12 极值公式】由 $n_0=n_2+1$ 得 $n_2=49$；欲使总结点 $n=n_0+n_1+n_2$ 最少必令 $n_1=0$，故最少结点数 $=2n_0-1=99$！"
+        },
+        {
+          "corpusId": "tb-06212",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "填12 · Ch6 二叉链空链域关联",
+          "marginNote": "【关联高频】$n$ 个结点二叉链表共有 $2n$ 个指针域、$n+1$ 个空链域，常与叶子数同卷交替考查。"
+        },
+        {
+          "corpusId": "tb-05738",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "填13 · Ch5 表头与表尾定义",
+          "marginNote": "【填 13 剥壳原则】`head` 取首元素（原子或子表）；`tail` 去掉首元后**必返回子表**（永远保留外层括号）。"
+        },
+        {
+          "corpusId": "tb-05765",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "填13 · Ch5 教材原题取原子 u",
+          "marginNote": "【填 13 教材原题！】P150 原题 `L=((x,y,z),a,(u,t,w))`：`tail(L)=(a,(u,t,w))` → `tail(tail(L))=((u,t,w))` → `head(...)=(u,t,w)` → `head(...)=u`！"
         }
       ]
     },
@@ -6539,18 +7269,58 @@
         {
           "id": "exam592-fill-stack-mst-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P83 · 3.1 栈",
-          "corpusId": "tb-03436",
-          "searchPrefix": "在图 3.5 中，top 为栈顶指针，始终指向当前栈",
-          "note": "【A卷592 填空 · 链栈结构】链栈以链头作栈顶，`top->next == NULL`（无头结点 `top == NULL`）判空，入栈/出栈均在链头 $O(1)$ 完成。"
+          "locationLabel": "P112 · 4.1 串的基本概念",
+          "corpusId": "tb-04510",
+          "searchPrefix": "子串：串中任意连续的字符组成的子序列称为该串的子串。",
+          "note": "【填 15 审题】`subs(s,i,j)` 取从 1-based 位序 `i` 起的连续 `j` 个字符；切忌按 0-based 数错起始字符！"
         },
         {
           "id": "exam592-fill-stack-mst-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P114 · 4.2 串的存储实现",
+          "corpusId": "tb-04587",
+          "searchPrefix": "串的基本运算除了与线性表类似的插入、删除、修改之外，",
+          "note": "【填 15 速算】`len(s2)=5`，`subs(s1,2,5)=\"BCDEF\"`，`subs(s1,5,2)=\"EF\"`，拼接 `con(...)` 得 `\"BCDEFEF\"`。"
+        },
+        {
+          "id": "exam592-fill-stack-mst-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P83 · 3.1 栈",
+          "corpusId": "tb-03436",
+          "searchPrefix": "在图 3.5 中，top 为栈顶指针，始终指向当前栈",
+          "note": "【填 16 防坑】链栈栈顶在链表表头！图示带头结点 `top -> [头结点] -> [8] -> ... -> [6|∧]`，栈顶元素是紧接头结点的首元 `8`（绝不是表尾 `6`）。"
+        },
+        {
+          "id": "exam592-fill-stack-mst-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P232 · 7.4 图的应用",
+          "corpusId": "tb-10549",
+          "searchPrefix": "设 $N=(V,\\{E\\})$ 是一个连通网，$U$",
+          "note": "【填 17 理论根基】跨割 $(U, V-U)$ 的最轻边必属某棵最小生成树，Prim 与 Kruskal 均基于该性质但选边策略不同。"
+        },
+        {
+          "id": "exam592-fill-stack-mst-tb-5",
+          "sourceTag": "教材原文",
+          "locationLabel": "P232 · 7.4 图的应用",
+          "corpusId": "tb-10560",
+          "searchPrefix": "图 7.18 给出了使用普里姆算法对一个连通网从顶点",
+          "note": "【填 17 Prim 轨迹】Prim 从 `V4` 起第 1 步选 `(V4,V1)=5` 得 $U=\\{V1,V4\\}$；第 2 步只能从跨割边中选最小边 `(V3,V4)=8`，绝不能选与 $U$ 断开的 `(V2,V3)=8`！"
+        },
+        {
+          "id": "exam592-fill-stack-mst-tb-6",
+          "sourceTag": "教材原文",
           "locationLabel": "P234 · 7.4 图的应用",
           "corpusId": "tb-10618",
           "searchPrefix": "可以看出，克鲁斯卡尔算法逐步增加生成树的边（注意加边",
-          "note": "【Prim vs Kruskal 选边差异】Kruskal 按全局边权从小到大选不构成环的边（可不与当前已选顶点相连），Prim 只能从已选顶点集 $U$ 向 $V-U$ 扩展，第二步常在此拉开差异！"
+          "note": "【填 17 Kruskal 轨迹】Kruskal 全局按权升序挑不成环的边：第 1 步选 `5`，第 2 步并列最小权 `8` 有 `(V3,V4)` 与 `(V2,V3)`，均可先选，故差异边为 **`(V2, V3)`**！"
+        },
+        {
+          "id": "exam592-fill-stack-mst-tb-7",
+          "sourceTag": "教材原文",
+          "locationLabel": "P197 · 6.6 并查集",
+          "corpusId": "tb-07212",
+          "searchPrefix": "实际中经常用到一组互不相交的子集,并且经常需要对其进",
+          "note": "【跨章实现】Kruskal 每次选边借助第 6 章并查集判断两端点是否同属一个连通分量，防成环。"
         }
       ],
       "examReadyAnswer": "**标准答案：**\n1. 填 15：**`BCDEFEF`**\n2. 填 16：**`8`**\n3. 填 17：两个端点分别为顶点 **`V2`** 和 **`V3`**（边 `(V2, V3)`）",
@@ -6562,14 +7332,46 @@
       "diagramType": "mst_592",
       "textbookRefs": [
         {
+          "corpusId": "tb-04510",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "填15 · Ch4 子串定义",
+          "marginNote": "【填 15 审题】`subs(s,i,j)` 取从 1-based 位序 `i` 起的连续 `j` 个字符；切忌按 0-based 数错起始字符！"
+        },
+        {
+          "corpusId": "tb-04587",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "填15 · Ch4 子串与连接计算",
+          "marginNote": "【填 15 速算】`len(s2)=5`，`subs(s1,2,5)=\"BCDEF\"`，`subs(s1,5,2)=\"EF\"`，拼接 `con(...)` 得 `\"BCDEFEF\"`。"
+        },
+        {
           "corpusId": "tb-03436",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷592 填空 · 链栈结构】链栈以链头作栈顶，`top->next == NULL`（无头结点 `top == NULL`）判空，入栈/出栈均在链头 $O(1)$ 完成。"
+          "topicTag": "填16 · Ch3 链栈栈顶识图",
+          "marginNote": "【填 16 防坑】链栈栈顶在链表表头！图示带头结点 `top -> [头结点] -> [8] -> ... -> [6|∧]`，栈顶元素是紧接头结点的首元 `8`（绝不是表尾 `6`）。"
+        },
+        {
+          "corpusId": "tb-10549",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "填17 · Ch7 最小生成树安全边",
+          "marginNote": "【填 17 理论根基】跨割 $(U, V-U)$ 的最轻边必属某棵最小生成树，Prim 与 Kruskal 均基于该性质但选边策略不同。"
+        },
+        {
+          "corpusId": "tb-10560",
+          "priorityTag": "★ 易错辨析",
+          "topicTag": "填17 · Ch7 Prim 加点法局限",
+          "marginNote": "【填 17 Prim 轨迹】Prim 从 `V4` 起第 1 步选 `(V4,V1)=5` 得 $U=\\{V1,V4\\}$；第 2 步只能从跨割边中选最小边 `(V3,V4)=8`，绝不能选与 $U$ 断开的 `(V2,V3)=8`！"
         },
         {
           "corpusId": "tb-10618",
           "priorityTag": "★ 易错辨析",
-          "marginNote": "【Prim vs Kruskal 选边差异】Kruskal 按全局边权从小到大选不构成环的边（可不与当前已选顶点相连），Prim 只能从已选顶点集 $U$ 向 $V-U$ 扩展，第二步常在此拉开差异！"
+          "topicTag": "填17 · Ch7 Kruskal 加边法差异",
+          "marginNote": "【填 17 Kruskal 轨迹】Kruskal 全局按权升序挑不成环的边：第 1 步选 `5`，第 2 步并列最小权 `8` 有 `(V3,V4)` 与 `(V2,V3)`，均可先选，故差异边为 **`(V2, V3)`**！"
+        },
+        {
+          "corpusId": "tb-07212",
+          "priorityTag": "★ 算法模板",
+          "topicTag": "填17 · Ch6 并查集判环实现",
+          "marginNote": "【跨章实现】Kruskal 每次选边借助第 6 章并查集判断两端点是否同属一个连通分量，防成环。"
         }
       ]
     },
@@ -6630,7 +7432,7 @@
           "locationLabel": "P75 · 2.6 总结与提高",
           "corpusId": "tb-02308",
           "searchPrefix": "约瑟夫问题的一种描述：编号为 $1, 2, \\cdo",
-          "note": "【A卷592 约瑟夫环代码填空】无头结点循环单链表模拟报数出列：前驱指针 `pre` 走 $m-1$ 步，`rear = pre->next` 出列，摘链 `pre->next = rear->next`，更新密码 `m = rear->key` 并释放。"
+          "note": "【A卷592 填18–20 · 教材 P75 原题】报到 `m` 者出列并以其密码更新上限：`m = rear->key`（空 20），从顺时针下一人继续报数。"
         },
         {
           "id": "exam592-fill-josephus-tb-2",
@@ -6638,7 +7440,23 @@
           "locationLabel": "P56 · 2.3 线性表的链式存储",
           "corpusId": "tb-01731",
           "searchPrefix": "带头结点的循环单链表，其各种操作的实现算法与带头结点",
-          "note": "【循环链表终止条件】单循环链表判绕回一圈或仅剩一人条件是 `p->next == p`（而非 `NULL`），防止空指针误写。"
+          "note": "【空 18 步进】`pre` 走 $m-1$ 步找待删结点前驱：`pre = pre->next`（循环单链表首尾成环，靠计数器 `i < N` 控结束）。"
+        },
+        {
+          "id": "exam592-fill-josephus-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P54 · 2.3 线性表的链式存储",
+          "corpusId": "tb-01635",
+          "searchPrefix": "* ① 查找：通过计数方式找到第 $i-1$ 个结点",
+          "note": "【空 19 出列摘链】`rear = pre->next` 为出列结点，摘除即写 `pre->next = rear->next`，随后维护首元指针并输出 `rear->id`。"
+        },
+        {
+          "id": "exam592-fill-josephus-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P57 · 2.3 线性表的链式存储",
+          "corpusId": "tb-01732",
+          "searchPrefix": "在循环单链表中附设尾指针有时比附设头指针会使操作变得",
+          "note": "【变体拓展】若约瑟夫环采用无头结点单循环链表，只剩最后一人条件为 `p->next == p`（而非 `NULL`）。"
         }
       ],
       "examReadyAnswer": "**标准答案：**\n- 空 18：**`pre->next`**\n- 空 19：**`rear->next`**\n- 空 20：**`rear->key`**",
@@ -6651,12 +7469,26 @@
         {
           "corpusId": "tb-02308",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷592 约瑟夫环代码填空】无头结点循环单链表模拟报数出列：前驱指针 `pre` 走 $m-1$ 步，`rear = pre->next` 出列，摘链 `pre->next = rear->next`，更新密码 `m = rear->key` 并释放。"
+          "topicTag": "教材原题 · 约瑟夫环与空20",
+          "marginNote": "【A卷592 填18–20 · 教材 P75 原题】报到 `m` 者出列并以其密码更新上限：`m = rear->key`（空 20），从顺时针下一人继续报数。"
         },
         {
           "corpusId": "tb-01731",
           "priorityTag": "★ 易错辨析",
-          "marginNote": "【循环链表终止条件】单循环链表判绕回一圈或仅剩一人条件是 `p->next == p`（而非 `NULL`），防止空指针误写。"
+          "topicTag": "空18 · 循环单链表步进",
+          "marginNote": "【空 18 步进】`pre` 走 $m-1$ 步找待删结点前驱：`pre = pre->next`（循环单链表首尾成环，靠计数器 `i < N` 控结束）。"
+        },
+        {
+          "corpusId": "tb-01635",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "空19 · 单链表摘链防断链",
+          "marginNote": "【空 19 出列摘链】`rear = pre->next` 为出列结点，摘除即写 `pre->next = rear->next`，随后维护首元指针并输出 `rear->id`。"
+        },
+        {
+          "corpusId": "tb-01732",
+          "priorityTag": "★ 易错辨析",
+          "topicTag": "关联 · 循环链尾指针优化",
+          "marginNote": "【变体拓展】若约瑟夫环采用无头结点单循环链表，只剩最后一人条件为 `p->next == p`（而非 `NULL`）。"
         }
       ]
     },
@@ -6717,7 +7549,7 @@
           "locationLabel": "P151 · 5.5 总结与提高",
           "corpusId": "tb-05802",
           "searchPrefix": "* 若矩阵 A_{m \\times n} 中的某个元",
-          "note": "【A卷592 矩阵鞍点代码填空】外层枚举第 `i` 行求极值及列号 `col`，内层扫描该 `col` 列验证极值所在行是否等于 `i`；审题确认本题是「行最大且列最小」还是「行最小且列最大」！"
+          "note": "【A卷592 填21–23 · 注意极值方向！】教材 P151 为「行最小列最大」，本题改为「行最大且列最小」：空 21 记录行最大列号 `j`；空 22 固定列扫行 `col`；空 23 校验极小值所在行是否回到原行 `row == i`！"
         },
         {
           "id": "exam592-fill-saddle-tb-2",
@@ -6725,7 +7557,15 @@
           "locationLabel": "P127 · 5.1 数组的定义与运算",
           "corpusId": "tb-04977",
           "searchPrefix": "数组是一组有确定个数的元素的集合。一旦定义了数组的维",
-          "note": "【二维数组存取】数组核心操作为按行/列下标随机存取，双层扫描时间复杂度 $O(m \\cdot n)$。"
+          "note": "【算法框架】利用二维数组 $O(1)$ 随机存取：外层按行找极值并记列下标 `col`，内层沿固定列验证反向极值。"
+        },
+        {
+          "id": "exam592-fill-saddle-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P15 · 1.5 算法性能评价",
+          "corpusId": "tb-00335",
+          "searchPrefix": "当有若干个循环语句时，算法的时间复杂度是由嵌套层数最",
+          "note": "【复杂度】外层枚举 $n$ 行，内层两次 $O(n)$ 扫描，总时间复杂度 $O(n^2)$，空间复杂度 $O(1)$。"
         }
       ],
       "examReadyAnswer": "**标准答案：**\n- 空 21：**`j`**\n- 空 22：**`col`**\n- 空 23：**`row == i`**（或 `max == min`）",
@@ -6738,12 +7578,20 @@
         {
           "corpusId": "tb-05802",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷592 矩阵鞍点代码填空】外层枚举第 `i` 行求极值及列号 `col`，内层扫描该 `col` 列验证极值所在行是否等于 `i`；审题确认本题是「行最大且列最小」还是「行最小且列最大」！"
+          "topicTag": "教材原题 · 鞍点三空核心",
+          "marginNote": "【A卷592 填21–23 · 注意极值方向！】教材 P151 为「行最小列最大」，本题改为「行最大且列最小」：空 21 记录行最大列号 `j`；空 22 固定列扫行 `col`；空 23 校验极小值所在行是否回到原行 `row == i`！"
         },
         {
           "corpusId": "tb-04977",
           "priorityTag": "★ 算法模板",
-          "marginNote": "【二维数组存取】数组核心操作为按行/列下标随机存取，双层扫描时间复杂度 $O(m \\cdot n)$。"
+          "topicTag": "二维数组随机存取扫描",
+          "marginNote": "【算法框架】利用二维数组 $O(1)$ 随机存取：外层按行找极值并记列下标 `col`，内层沿固定列验证反向极值。"
+        },
+        {
+          "corpusId": "tb-00335",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "跨章 · 嵌套循环复杂度",
+          "marginNote": "【复杂度】外层枚举 $n$ 行，内层两次 $O(n)$ 扫描，总时间复杂度 $O(n^2)$，空间复杂度 $O(1)$。"
         }
       ]
     },
@@ -6801,18 +7649,34 @@
         {
           "id": "exam592-fill-btwidth-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P167 · 6.3 二叉树的遍历与线索化",
-          "corpusId": "tb-06352",
-          "searchPrefix": "二叉树的高度（深度）为二叉树中结点层次的最大值，也可",
-          "note": "【A卷592 二叉树最大宽度 `calculatewide`】仿照递归求深度框架，传参当前层号 `w`，每访问一结点执行 `wide[w]++`，递归左右子树传 `w+1`，最后扫描 `wide[]` 取最大值。"
+          "locationLabel": "P161 · 6.3 二叉树的遍历与线索化",
+          "corpusId": "tb-06235",
+          "searchPrefix": "在以上 6 种遍历方式中，如果规定按先左后右的顺序，",
+          "note": "【A卷592 填24】递归体先记当前层宽 `wide[w]++`，再递归左子树 `(bt->LChild, w+1)`，故空 24 填右子树递归参数 `bt->RChild, w + 1`！"
         },
         {
           "id": "exam592-fill-btwidth-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P167 · 6.3 二叉树的遍历与线索化",
+          "corpusId": "tb-06352",
+          "searchPrefix": "二叉树的高度（深度）为二叉树中结点层次的最大值，也可",
+          "note": "【A卷592 填25】仿照递归求深度框架透传层号 `w`，遍历完毕后扫描 `wide[1..H]` 打擂台：`maxwidth = wide[j]`。"
+        },
+        {
+          "id": "exam592-fill-btwidth-tb-3",
+          "sourceTag": "教材原文",
           "locationLabel": "P205 · 第6章 树与二叉树",
           "corpusId": "tb-07425",
           "searchPrefix": "**【问题分析】** 实现层次遍历,需要设置一个队列",
-          "note": "【层序队列替代思路】求最大宽度也可用队列按层遍历统计每层结点数，时间空间均为 $O(n)$。"
+          "note": "【双法掌握】求二叉树最大宽度也可在层序遍历（队列 BFS）中逐层统计队内结点数，时间与空间同样为 $O(n)$。"
+        },
+        {
+          "id": "exam592-fill-btwidth-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P92 · 3.1 栈",
+          "corpusId": "tb-02828",
+          "searchPrefix": "当递归函数调用时，应按照“后调用先返回”的原则处理调",
+          "note": "【空间开销】递归法隐式消耗系统工作栈，空间复杂度等于树高 $O(H)$（最坏退化为斜树 $O(n)$）。"
         }
       ],
       "examReadyAnswer": "**标准答案：**\n- 空 24：**`bt->RChild, w + 1`**\n- 空 25：**`wide[j]`**",
@@ -6823,14 +7687,28 @@
       },
       "textbookRefs": [
         {
+          "corpusId": "tb-06235",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "空24 · 先序递归遍历框架",
+          "marginNote": "【A卷592 填24】递归体先记当前层宽 `wide[w]++`，再递归左子树 `(bt->LChild, w+1)`，故空 24 填右子树递归参数 `bt->RChild, w + 1`！"
+        },
+        {
           "corpusId": "tb-06352",
           "priorityTag": "★ 算法模板",
-          "marginNote": "【A卷592 二叉树最大宽度 `calculatewide`】仿照递归求深度框架，传参当前层号 `w`，每访问一结点执行 `wide[w]++`，递归左右子树传 `w+1`，最后扫描 `wide[]` 取最大值。"
+          "topicTag": "空25 · 层号透传与打擂台",
+          "marginNote": "【A卷592 填25】仿照递归求深度框架透传层号 `w`，遍历完毕后扫描 `wide[1..H]` 打擂台：`maxwidth = wide[j]`。"
         },
         {
           "corpusId": "tb-07425",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【层序队列替代思路】求最大宽度也可用队列按层遍历统计每层结点数，时间空间均为 $O(n)$。"
+          "topicTag": "替代方案 · 层序队列法",
+          "marginNote": "【双法掌握】求二叉树最大宽度也可在层序遍历（队列 BFS）中逐层统计队内结点数，时间与空间同样为 $O(n)$。"
+        },
+        {
+          "corpusId": "tb-02828",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "跨章 · Ch3 递归工作栈空间",
+          "marginNote": "【空间开销】递归法隐式消耗系统工作栈，空间复杂度等于树高 $O(H)$（最坏退化为斜树 $O(n)$）。"
         }
       ]
     },
@@ -6896,26 +7774,58 @@
         {
           "id": "exam592-calc-1-aoe-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P240 · 7.4 图的应用",
-          "corpusId": "tb-10807",
-          "searchPrefix": "在 AOE 网中存在唯一的、入度为 0 的顶点，称为",
-          "note": "【A卷592 计1 · AOE 关键路径】源点到汇点的最长路径决定总工期，关键路径上的活动为关键活动（时间余量 $l-e=0$）。"
+          "locationLabel": "P237 · 7.4 图的应用",
+          "corpusId": "tb-10696",
+          "searchPrefix": "用顶点表示活动，用弧表示活动间的优先关系的有向无环图",
+          "note": "【A卷592 计1 · 拓扑前提】先据紧前工序表理清有向无环依赖并排定拓扑序（A/B/C → D/E/F → G/H → I/J → K/L）。"
         },
         {
           "id": "exam592-calc-1-aoe-tb-2",
           "sourceTag": "教材原文",
-          "locationLabel": "P241 · 7.4 图的应用",
-          "corpusId": "tb-10823",
-          "searchPrefix": "① 事件 $v_i$ 的最早发生时间 $ve(i)$",
-          "note": "【正推 $ve$ 取 max】按拓扑序正推事件最早发生时间：$ve(j) = \\max\\{ve(i) + w(i,j)\\}$，源点 $ve(1)=0$。"
+          "locationLabel": "P240 · 7.4 图的应用",
+          "corpusId": "tb-10807",
+          "searchPrefix": "在 AOE 网中存在唯一的、入度为 0 的顶点，称为",
+          "note": "【关键定义】源点到汇点的**最长**路径长度决定最短总工期，关键路径上的工序没有任何富余时间。"
         },
         {
           "id": "exam592-calc-1-aoe-tb-3",
           "sourceTag": "教材原文",
           "locationLabel": "P241 · 7.4 图的应用",
+          "corpusId": "tb-10823",
+          "searchPrefix": "① 事件 $v_i$ 的最早发生时间 $ve(i)$",
+          "note": "【正推法则】有多项紧前工序汇聚时，最早开始时间必取所有紧前最早完成时间的**最大值**（$ES = \\max EF_{\\text{前}}$）。"
+        },
+        {
+          "id": "exam592-calc-1-aoe-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P241 · 7.4 图的应用",
           "corpusId": "tb-10828",
           "searchPrefix": "② 事件 $v_i$ 的最晚发生时间 $vl(i)$",
-          "note": "【逆推 $vl$ 取 min 与迟滞分析】按逆拓扑序推事件最晚发生时间：$vl(i) = \\min\\{vl(j) - w(i,j)\\}$；非关键活动 $E$ 迟滞天数超过松弛时间 $l(E)-e(E)$ 时，超额部分即总工期延误天数！"
+          "note": "【逆推法则】令终点最晚完成时间等于总工期，有多项紧后工序分叉时，最晚完成时间必取所有紧后最晚开始时间的**最小值**（$LF = \\min LS_{\\text{后}}$）。"
+        },
+        {
+          "id": "exam592-calc-1-aoe-tb-5",
+          "sourceTag": "教材原文",
+          "locationLabel": "P241 · 7.4 图的应用",
+          "corpusId": "tb-10834",
+          "searchPrefix": "③ 活动 $a_i$ 的最早开始时间 $e(i)$：",
+          "note": "【填表对照】工序最早开始 $ES = e(i) = ve(j)$，最早完成 $EF = ES + d$。"
+        },
+        {
+          "id": "exam592-calc-1-aoe-tb-6",
+          "sourceTag": "教材原文",
+          "locationLabel": "P241 · 7.4 图的应用",
+          "corpusId": "tb-10835",
+          "searchPrefix": "④ 活动 $a_i$ 的最晚开始时间 $l(i)$：",
+          "note": "【填表对照】工序最晚开始 $LS = l(i) = vl(k) - d$，最晚完成 $LF = LS + d$。"
+        },
+        {
+          "id": "exam592-calc-1-aoe-tb-7",
+          "sourceTag": "教材原文",
+          "locationLabel": "P241 · 7.4 图的应用",
+          "corpusId": "tb-10836",
+          "searchPrefix": "⑤ 活动 $a_i$ 的松弛时间（时间余量）：$a_",
+          "note": "【破题踩分！】原计划总工期 19 天，E 原时差 $TF=2$ 天；E 迟滞 4 天变为 8 天后超额 2 天，总工期拉长至 **21 天**，且新表关键路径切换为 `B→E→H→L` 与 `B→E→G→J→L`！"
         }
       ],
       "examReadyAnswer": "**结论：整个业务实际需要 `21` 天**（原计划 17 天，因 E 本身为关键工序 $TF=0$，迟滞 4 天导致总工期直接延误 4 天）。\n\n### E 迟滞后（$d_E = 8$）全工序关键路径参数表\n\n| 工序 | 工期 $d$ | 最早开始 $ES$ | 最早完成 $EF$ | 最晚开始 $LS$ | 最晚完成 $LF$ | 总时差 $TF$ | 是否关键 |\n| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| A | 3 | 0 | 3 | 4 | 7 | 4 | 否 |\n| **B** | **4** | **0** | **4** | **0** | **4** | **0** | **是** |\n| C | 2 | 0 | 2 | 2 | 4 | 2 | 否 |\n| D | 5 | 3 | 8 | 7 | 12 | 4 | 否 |\n| **E** | **8** | **4** | **12** | **4** | **12** | **0** | **是** |\n| F | 6 | 4 | 10 | 8 | 14 | 4 | 否 |\n| **G** | **2** | **12** | **14** | **12** | **14** | **0** | **是** |\n| H | 4 | 12 | 16 | 13 | 17 | 1 | 否 |\n| I | 3 | 14 | 17 | 15 | 18 | 1 | 否 |\n| **J** | **3** | **14** | **17** | **14** | **17** | **0** | **是** |\n| K | 3 | 17 | 20 | 18 | 21 | 1 | 否 |\n| **L** | **4** | **17** | **21** | **17** | **21** | **0** | **是** |\n\n- **新关键路径**：`B → E → G → J → L`（总长 $4+8+2+3+4 = 21$ 天）。",
@@ -6927,19 +7837,46 @@
       "diagramType": "aoe_592",
       "textbookRefs": [
         {
+          "corpusId": "tb-10696",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "前提 · AOV 拓扑序排定",
+          "marginNote": "【A卷592 计1 · 拓扑前提】先据紧前工序表理清有向无环依赖并排定拓扑序（A/B/C → D/E/F → G/H → I/J → K/L）。"
+        },
+        {
           "corpusId": "tb-10807",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷592 计1 · AOE 关键路径】源点到汇点的最长路径决定总工期，关键路径上的活动为关键活动（时间余量 $l-e=0$）。"
+          "topicTag": "核心 · 关键路径决定总工期",
+          "marginNote": "【关键定义】源点到汇点的**最长**路径长度决定最短总工期，关键路径上的工序没有任何富余时间。"
         },
         {
           "corpusId": "tb-10823",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【正推 $ve$ 取 max】按拓扑序正推事件最早发生时间：$ve(j) = \\max\\{ve(i) + w(i,j)\\}$，源点 $ve(1)=0$。"
+          "topicTag": "正推 · ve / ES 取 max",
+          "marginNote": "【正推法则】有多项紧前工序汇聚时，最早开始时间必取所有紧前最早完成时间的**最大值**（$ES = \\max EF_{\\text{前}}$）。"
         },
         {
           "corpusId": "tb-10828",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【逆推 $vl$ 取 min 与迟滞分析】按逆拓扑序推事件最晚发生时间：$vl(i) = \\min\\{vl(j) - w(i,j)\\}$；非关键活动 $E$ 迟滞天数超过松弛时间 $l(E)-e(E)$ 时，超额部分即总工期延误天数！"
+          "topicTag": "逆推 · vl / LF 取 min",
+          "marginNote": "【逆推法则】令终点最晚完成时间等于总工期，有多项紧后工序分叉时，最晚完成时间必取所有紧后最晚开始时间的**最小值**（$LF = \\min LS_{\\text{后}}$）。"
+        },
+        {
+          "corpusId": "tb-10834",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "活动最早 · e(i) = ve(j)",
+          "marginNote": "【填表对照】工序最早开始 $ES = e(i) = ve(j)$，最早完成 $EF = ES + d$。"
+        },
+        {
+          "corpusId": "tb-10835",
+          "priorityTag": "★ 公式速算",
+          "topicTag": "活动最晚 · l(i) = vl(k) - d",
+          "marginNote": "【填表对照】工序最晚开始 $LS = l(i) = vl(k) - d$，最晚完成 $LF = LS + d$。"
+        },
+        {
+          "corpusId": "tb-10836",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "松弛判定 · E 迟滞 4 天实算",
+          "marginNote": "【破题踩分！】原计划总工期 19 天，E 原时差 $TF=2$ 天；E 迟滞 4 天变为 8 天后超额 2 天，总工期拉长至 **21 天**，且新表关键路径切换为 `B→E→H→L` 与 `B→E→G→J→L`！"
         }
       ]
     },
@@ -7005,18 +7942,34 @@
         {
           "id": "exam592-calc-2-maze-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P106 · 3.3 总结与提高",
-          "corpusId": "tb-04364",
-          "searchPrefix": "① 利用栈可以保存暂时无法解决的问题，而将注意力转向",
-          "note": "【A卷592 计2 · 迷宫 DFS 栈模拟】栈保存尚待探索的分叉路径并支持原路回溯；按「东→南→西→北」顺序试探时，压栈顺序与回溯弹栈轨迹务必逐格写清。"
+          "locationLabel": "P77 · 3.1 栈",
+          "corpusId": "tb-02326",
+          "searchPrefix": "栈（stack）作为一种限定性线性表，是将线性表的插",
+          "note": "【A卷592 计2 · 满分关键！】每步弹出栈顶走下一步，要求优先按「东→南→西→北」探索；因栈后进先出，压入可行邻格时**必须逆序按「北→西→南→东」压栈**，确保东邻在栈顶最先弹出！"
         },
         {
           "id": "exam592-calc-2-maze-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P106 · 3.3 总结与提高",
+          "corpusId": "tb-04364",
+          "searchPrefix": "① 利用栈可以保存暂时无法解决的问题，而将注意力转向",
+          "note": "【回溯机制】栈暂存当前未走的分叉格，遇到死胡同（如 `H`）时出栈自然退回到上一分叉点继续探索。"
+        },
+        {
+          "id": "exam592-calc-2-maze-tb-3",
+          "sourceTag": "教材原文",
           "locationLabel": "P93 · 3.1 栈",
           "corpusId": "tb-02830",
           "searchPrefix": "退出第 $i$ 层递归应返回至其“上一层”，即第 $",
-          "note": "【递归与工作栈对应】DFS 迷宫探索本质等价于递归调用栈，每步记录 `(坐标, 已试方向)`，死路则弹栈退回上一结点。"
+          "note": "【手算防错】每步严格写出「弹栈出格 + 逆序压入未访问可行邻格」后的完整栈状态（栈底在左、栈顶在右），并标注已访问格防止死循环。"
+        },
+        {
+          "id": "exam592-calc-2-maze-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P224 · 7.3 图的遍历",
+          "corpusId": "tb-10313",
+          "searchPrefix": "深度优先搜索（depth-first search，",
+          "note": "【图论视角】4×4 网格迷宫本质是无向图的深度优先搜索（DFS），`visited[]` 标记是避免格子反复入栈的核心保证。"
         }
       ],
       "examReadyAnswer": "**标准解答（入栈标记已访问，按「北→西→南→东」逆序压栈以确保「东→南→西→北」优先弹出）：**\n\n| 步骤 | 本步弹出 | 压入可行邻格（北→西→南→东） | 栈内元素列表（栈底在左 → 栈顶在右） |\n| :---: | :---: | :---: | :--- |\n| 1 | —（初始） | `A` | `A` |\n| 2 | `A` | `E`(南), `B`(东) | `E, B` |\n| 3 | `B` | `F`(南), `C`(东) | `E, F, C` |\n| 4 | `C` | `G`(南) | `E, F, G` |\n| 5 | `G` | `H`(东)（`F` 已入栈） | `E, F, H` |\n| 6 | `H` | 无 | `E, F` |\n| 7 | `F` | `J`(南)（`E` 已入栈） | `E, J` |\n| 8 | `J` | `N`(南) | `E, N` |\n| 9 | `N` | `O`(东) | `E, O` |\n| 10 | `O` | `P`(东) | `E, P` |\n| 11 | **`P`** | 到达出口，结束！ | `E`（已取出 `P`） |\n\n> 机器人实际探索顺序：`A → B → C → G → H`（死路回溯）`→ F → J → N → O → P`。",
@@ -7028,14 +7981,28 @@
       "diagramType": "maze_592",
       "textbookRefs": [
         {
+          "corpusId": "tb-02326",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "核心陷阱 · LIFO 必逆序压栈",
+          "marginNote": "【A卷592 计2 · 满分关键！】每步弹出栈顶走下一步，要求优先按「东→南→西→北」探索；因栈后进先出，压入可行邻格时**必须逆序按「北→西→南→东」压栈**，确保东邻在栈顶最先弹出！"
+        },
+        {
           "corpusId": "tb-04364",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷592 计2 · 迷宫 DFS 栈模拟】栈保存尚待探索的分叉路径并支持原路回溯；按「东→南→西→北」顺序试探时，压栈顺序与回溯弹栈轨迹务必逐格写清。"
+          "topicTag": "选型 · 栈存待探分叉与回溯",
+          "marginNote": "【回溯机制】栈暂存当前未走的分叉格，遇到死胡同（如 `H`）时出栈自然退回到上一分叉点继续探索。"
         },
         {
           "corpusId": "tb-02830",
           "priorityTag": "★ 算法模板",
-          "marginNote": "【递归与工作栈对应】DFS 迷宫探索本质等价于递归调用栈，每步记录 `(坐标, 已试方向)`，死路则弹栈退回上一结点。"
+          "topicTag": "关联 · 显式栈等价于递归栈",
+          "marginNote": "【手算防错】每步严格写出「弹栈出格 + 逆序压入未访问可行邻格」后的完整栈状态（栈底在左、栈顶在右），并标注已访问格防止死循环。"
+        },
+        {
+          "corpusId": "tb-10313",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "跨章 · Ch7 图的 DFS 本质",
+          "marginNote": "【图论视角】4×4 网格迷宫本质是无向图的深度优先搜索（DFS），`visited[]` 标记是避免格子反复入栈的核心保证。"
         }
       ]
     },
@@ -7103,15 +8070,47 @@
           "locationLabel": "P189 · 6.5 哈夫曼树及其应用",
           "corpusId": "tb-06984",
           "searchPrefix": "哈夫曼树是由 $n$ 个带权叶子结点构成的所有二叉树",
-          "note": "【A卷592 设1 · 哈夫曼文件压缩四步模板】①扫描 `huiyi.data` 统计字符频度；②建哈夫曼树（WPL 最小）；③生成无二义前缀编码表；④按位打包写出编码表头+压缩比特流至 `yasuo.data`。"
+          "note": "【A卷592 设1 · 选型理由】已知报告中所有汉字及频次，以频次作叶子权值建哈夫曼树可使编码后总比特数（WPL）最小，实现最优无损压缩。"
         },
         {
           "id": "exam592-design-1-huffman-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P190 · 6.5 哈夫曼树及其应用",
+          "corpusId": "tb-06989",
+          "searchPrefix": "② 找最小树:在森林 $F$ 中选择两棵根结点权值最",
+          "note": "【建树步骤】初始 $n$ 棵单根树，循环 $n-1$ 次选最小两权合并（可用最小堆 $O(n\\log n)$ 提速）生成新父结点。"
+        },
+        {
+          "id": "exam592-design-1-huffman-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P191 · 6.5 哈夫曼树及其应用",
+          "corpusId": "tb-07019",
+          "searchPrefix": "对于有 n 个叶子结点的哈夫曼树,其结点总数为 2n",
+          "note": "【数据结构踩分！】定义静态数组 `HT[1..2n-1]`（含 `ch, weight, parent, lchild, rchild`）：`1..n` 存 $n$ 个字符叶子，`n+1..2n-1` 存 $n-1$ 个分支结点；另设编码表 `HC[1..n]`。"
+        },
+        {
+          "id": "exam592-design-1-huffman-tb-4",
+          "sourceTag": "教材原文",
           "locationLabel": "P193 · 6.5 哈夫曼树及其应用",
           "corpusId": "tb-07100",
           "searchPrefix": "对一棵具有 $n$ 个叶子结点的哈夫曼树,若对树中的",
-          "note": "【编解码配套】设计题务必同时交代译码/解压还原过程：读表头重建哈夫曼树，逐 bit 走左右分支至叶子输出原字符。"
+          "note": "【生成编码】从每个叶子沿 `parent` 逆推至根（或从根递归遍历），左分支记 `0`、右分支记 `1`，得到各字符二进制前缀码。"
+        },
+        {
+          "id": "exam592-design-1-huffman-tb-5",
+          "sourceTag": "教材原文",
+          "locationLabel": "P193 · 6.5 哈夫曼树及其应用",
+          "corpusId": "tb-07098",
+          "searchPrefix": "若是前缀编码,则在电文中各字符对应的编码之间不需要分",
+          "note": "【压缩写入】前缀编码无二义性、无需分隔符：先向 `yasuo.data` 写入字符频度/码表头，再逐字符查 `HC[]` 按位打包写出压缩比特流。"
+        },
+        {
+          "id": "exam592-design-1-huffman-tb-6",
+          "sourceTag": "教材原文",
+          "locationLabel": "P193 · 6.5 哈夫曼树及其应用",
+          "corpusId": "tb-07104",
+          "searchPrefix": "**定理 6.2:** 哈夫曼编码是最优前缀编码。对",
+          "note": "【高分闭环】依据定理 6.2 保证平均码长最短；设计题结尾补写 3 行解压还原（读表头建树，逐 bit 走左右分支到叶输出汉字）稳拿满分！"
         }
       ],
       "examReadyAnswer": "**标准解答（10 分满分模板）：**\n\n### 1）数据结构设计（3 分）\n```c\ntypedef struct {\n    wchar_t ch;       // 文字字符（仅叶子有效）\n    int weight;       // 字符出现频次\n    int parent, lchild, rchild; // 静态三叉链表下标，0 表示空\n} HTNode;\n\ntypedef struct {\n    wchar_t ch;\n    char code[64];    // 该字符对应的哈夫曼 0/1 变长前缀编码\n} HCode;\n```\n\n### 2）算法伪代码（7 分）\n```text\nAlgorithm CompressFile(inFile=\"huiyi.data\", outFile=\"yasuo.data\", chars[1..n], freq[1..n]):\n  // Step 1: 初始化并构造哈夫曼树 HT[1..2n-1]\n  m = 2 * n - 1\n  for i = 1 to m: HT[i].parent = HT[i].lchild = HT[i].rchild = 0\n  for i = 1 to n: HT[i].ch = chars[i]; HT[i].weight = freq[i]\n  for i = n + 1 to m:\n      SelectTwoMin(HT, i - 1, &s1, &s2)  // 在 parent==0 中选权值最小两结点\n      HT[s1].parent = i; HT[s2].parent = i\n      HT[i].lchild = s1; HT[i].rchild = s2\n      HT[i].weight = HT[s1].weight + HT[s2].weight\n\n  // Step 2: 自叶向根逆推每个文字的前缀编码写入映射表 HC\n  for i = 1 to n:\n      cur = i; p = HT[i].parent; buf = \"\"\n      while p != 0:\n          buf = (HT[p].lchild == cur ? '0' : '1') + buf\n          cur = p; p = HT[p].parent\n      HC[HT[i].ch] = buf\n\n  // Step 3: 流式读取原文并按比特打包输出\n  open inFile (read), outFile (write binary)\n  WriteHeader(outFile, n, chars, freq)   // 写入编码表头以便解压还原\n  bitBuffer = 0; bitCount = 0\n  while (ch = ReadChar(inFile)) != EOF:\n      for each bit b in HC[ch]:\n          bitBuffer = (bitBuffer << 1) | (b - '0')\n          bitCount++\n          if bitCount == 8:\n              WriteByte(outFile, bitBuffer); bitBuffer = 0; bitCount = 0\n  if bitCount > 0: WriteByte(outFile, bitBuffer << (8 - bitCount)) // 补齐末字节\n  close inFile, outFile\n```\n- **复杂度**：建树用最小堆为 $O(n\\log n)$（线性扫描为 $O(n^2)$），压缩全文为 $O(L)$（$L$ 为文章字数）。",
@@ -7124,12 +8123,38 @@
         {
           "corpusId": "tb-06984",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷592 设1 · 哈夫曼文件压缩四步模板】①扫描 `huiyi.data` 统计字符频度；②建哈夫曼树（WPL 最小）；③生成无二义前缀编码表；④按位打包写出编码表头+压缩比特流至 `yasuo.data`。"
+          "topicTag": "原理 · 最优二叉树 WPL 最小",
+          "marginNote": "【A卷592 设1 · 选型理由】已知报告中所有汉字及频次，以频次作叶子权值建哈夫曼树可使编码后总比特数（WPL）最小，实现最优无损压缩。"
+        },
+        {
+          "corpusId": "tb-06989",
+          "priorityTag": "★ 算法模板",
+          "topicTag": "算法Step2 · 贪心选双小建树",
+          "marginNote": "【建树步骤】初始 $n$ 棵单根树，循环 $n-1$ 次选最小两权合并（可用最小堆 $O(n\\log n)$ 提速）生成新父结点。"
+        },
+        {
+          "corpusId": "tb-07019",
+          "priorityTag": "★ 算法模板",
+          "topicTag": "结构3分 · 2n-1 静态三叉链表",
+          "marginNote": "【数据结构踩分！】定义静态数组 `HT[1..2n-1]`（含 `ch, weight, parent, lchild, rchild`）：`1..n` 存 $n$ 个字符叶子，`n+1..2n-1` 存 $n-1$ 个分支结点；另设编码表 `HC[1..n]`。"
         },
         {
           "corpusId": "tb-07100",
           "priorityTag": "★ 算法模板",
-          "marginNote": "【编解码配套】设计题务必同时交代译码/解压还原过程：读表头重建哈夫曼树，逐 bit 走左右分支至叶子输出原字符。"
+          "topicTag": "算法Step3 · 左0右1生成编码表",
+          "marginNote": "【生成编码】从每个叶子沿 `parent` 逆推至根（或从根递归遍历），左分支记 `0`、右分支记 `1`，得到各字符二进制前缀码。"
+        },
+        {
+          "corpusId": "tb-07098",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "算法Step4 · 无分隔符按位写盘",
+          "marginNote": "【压缩写入】前缀编码无二义性、无需分隔符：先向 `yasuo.data` 写入字符频度/码表头，再逐字符查 `HC[]` 按位打包写出压缩比特流。"
+        },
+        {
+          "corpusId": "tb-07104",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "定理6.2 · 最优前缀与解压闭环",
+          "marginNote": "【高分闭环】依据定理 6.2 保证平均码长最短；设计题结尾补写 3 行解压还原（读表头建树，逐 bit 走左右分支到叶输出汉字）稳拿满分！"
         }
       ]
     },
@@ -7208,18 +8233,50 @@
         {
           "id": "exam592-design-2-park-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P247 · 7.4 图的应用",
-          "corpusId": "tb-11022",
-          "searchPrefix": "下面介绍由迪杰斯特拉（Dijkstra）提出的求算从",
-          "note": "【A卷592 设2 · 公园必经 A 点最短路】边权（步行耗时）非负，首选 Dijkstra 单源最短路 $O(n^2)$；将「入口→必经 A→出口」拆为两次独立 Dijkstra 求和：`dist(入口,A) + dist(A,出口)`。"
+          "locationLabel": "P213 · 7.1 图的定义与基本术语",
+          "corpusId": "tb-11432",
+          "searchPrefix": "在实际应用中，图的边或弧往往与具有一定意义的数有关，",
+          "note": "【A卷592 设2 · 抽象建模】24 个景点（含入口、出口与必经点 `A`）作为顶点，连通通道步行耗时（正权）作为边权，构成连通无向网。"
         },
         {
           "id": "exam592-design-2-park-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P216 · 第7章 图",
+          "corpusId": "tb-10105",
+          "searchPrefix": "对于无向图而言，它的邻接矩阵是对称矩阵（若 (v_i",
+          "note": "【数据结构踩分！】顶点数 $n=24$ 较小，用对称邻接矩阵 `G.arcs[24][24]`（直连存耗时、无边置 $\\infty$、主对角线 0）配 `dist[24]`、`path[24]`、`visited[24]` 最清晰。"
+        },
+        {
+          "id": "exam592-design-2-park-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P247 · 7.4 图的应用",
+          "corpusId": "tb-11022",
+          "searchPrefix": "下面介绍由迪杰斯特拉（Dijkstra）提出的求算从",
+          "note": "【破题转化！】因边权全为正，把「入口→必经 A→出口」转化为调用两次 Dijkstra 求和：`dist(入口,A) + dist(A,出口)`（无向图甚至只需以 `A` 为源跑一次 Dijkstra 即同时得出两段最短路！）。"
+        },
+        {
+          "id": "exam592-design-2-park-tb-4",
+          "sourceTag": "教材原文",
+          "locationLabel": "P247 · 7.4 图的应用",
+          "corpusId": "tb-11029",
+          "searchPrefix": "算法中使用了辅助数组 $\\text{dist}[\\ ",
+          "note": "【初始化】置源点入 $S$，`dist[i]=G.arcs[src][i]`，直连邻点置 `path[i]=src`、不直连置 `-1`。"
+        },
+        {
+          "id": "exam592-design-2-park-tb-5",
+          "sourceTag": "教材原文",
           "locationLabel": "P248 · 7.4 图的应用",
-          "corpusId": "tb-11034",
-          "searchPrefix": "原来 $\\text{dist}[i]$ 的值为 $\\",
-          "note": "【松弛更新核心】若 `dist[k] + w(k,i) < dist[i]` 则更新 `dist[i]` 并记录前驱 `path[i]=k`，最后逆向回溯 `path[]` 拼出两段完整游览路线。"
+          "corpusId": "tb-11033",
+          "searchPrefix": "每加入一个新的顶点 $v_k$ 到顶点集 $S$ 中",
+          "note": "【松弛核心】循环 $n-1$ 轮：挑未访问最小 `dist[k]` 并入 $S$，若 `dist[k]+G.arcs[k][j] < dist[j]` 则更新 `dist[j]` 与 `path[j]=k`；最后逆向回溯 `path[]` 拼接两段路线输出（时间 $O(n^2)$）。"
+        },
+        {
+          "id": "exam592-design-2-park-tb-6",
+          "sourceTag": "教材原文",
+          "locationLabel": "P250 · 7.4 图的应用",
+          "corpusId": "tb-11091",
+          "searchPrefix": "上述方法只能求出从源点到其他顶点的最短路径，若求任意",
+          "note": "【对比说明】若多组游客指定不同必经点查询，可预处理 Floyd $O(n^3)$；本题单次求指定 `A` 点，Dijkstra $O(n^2)$ 更优。"
         }
       ],
       "examReadyAnswer": "**标准解答（10 分满分模板）：**\n\n### 1）数据结构设计（3 分）\n```c\n#define N 24\n#define INF 0x3f3f3f3f\ntypedef struct {\n    char vexs[N][20];   // 24 个景点名称（含入口 S、出口 T、必经点 A）\n    int arcs[N][N];     // 带权无向邻接矩阵：arcs[i][j] 为直接步行耗时，无通道为 INF\n} ParkGraph;\n```\n\n### 2）算法伪代码（7 分）\n```text\nAlgorithm BestRouteViaA(G: ParkGraph, S, A, T):\n  // 辅助数组：dist[i] 为 A 到 i 的最短耗时，prev[i] 记录前驱用于还原路径\n  int dist[N], prev[N]; bool visited[N]\n\n  // Step 1: 以必经景点 A 为源点执行 Dijkstra（无向图边权对称，一次求解两段！）\n  for i = 0 to N - 1:\n      dist[i] = G.arcs[A][i]\n      visited[i] = false\n      prev[i] = (G.arcs[A][i] < INF && i != A) ? A : -1\n  dist[A] = 0; visited[A] = true\n\n  for step = 1 to N - 1:\n      u = -1; minD = INF\n      for i = 0 to N - 1:\n          if (!visited[i] && dist[i] < minD): minD = dist[i]; u = i\n      if u == -1: break\n      visited[u] = true\n      for v = 0 to N - 1:\n          if (!visited[v] && G.arcs[u][v] < INF && dist[u] + G.arcs[u][v] < dist[v]):\n              dist[v] = dist[u] + G.arcs[u][v]\n              prev[v] = u\n\n  // Step 2: 还原路径 S -> ... -> A（沿 prev 从 S 回溯至 A）与 A -> ... -> T（逆序回溯 T 至 A）\n  path1 = TraceFromTo(prev, S, A)          // S -> ... -> A\n  path2 = Reverse(TraceFromTo(prev, T, A)) // A -> ... -> T\n  totalTime = dist[S] + dist[T]\n  return Combine(path1, path2[1..end]), totalTime\n```\n- **时间复杂度**：$O(N^2)$（$N=24$ 瞬时完成）；**空间复杂度**：$O(N^2)$。",
@@ -7230,14 +8287,40 @@
       },
       "textbookRefs": [
         {
-          "corpusId": "tb-11022",
+          "corpusId": "tb-11432",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷592 设2 · 公园必经 A 点最短路】边权（步行耗时）非负，首选 Dijkstra 单源最短路 $O(n^2)$；将「入口→必经 A→出口」拆为两次独立 Dijkstra 求和：`dist(入口,A) + dist(A,出口)`。"
+          "topicTag": "建模 · 连通无向带权网",
+          "marginNote": "【A卷592 设2 · 抽象建模】24 个景点（含入口、出口与必经点 `A`）作为顶点，连通通道步行耗时（正权）作为边权，构成连通无向网。"
         },
         {
-          "corpusId": "tb-11034",
+          "corpusId": "tb-10105",
+          "priorityTag": "★ 算法模板",
+          "topicTag": "结构3分 · 24×24 邻接矩阵",
+          "marginNote": "【数据结构踩分！】顶点数 $n=24$ 较小，用对称邻接矩阵 `G.arcs[24][24]`（直连存耗时、无边置 $\\infty$、主对角线 0）配 `dist[24]`、`path[24]`、`visited[24]` 最清晰。"
+        },
+        {
+          "corpusId": "tb-11022",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "算法核心 · 拆解为单源最短路",
+          "marginNote": "【破题转化！】因边权全为正，把「入口→必经 A→出口」转化为调用两次 Dijkstra 求和：`dist(入口,A) + dist(A,出口)`（无向图甚至只需以 `A` 为源跑一次 Dijkstra 即同时得出两段最短路！）。"
+        },
+        {
+          "corpusId": "tb-11029",
+          "priorityTag": "★ 算法模板",
+          "topicTag": "伪代码 · dist[]/path[] 初始化",
+          "marginNote": "【初始化】置源点入 $S$，`dist[i]=G.arcs[src][i]`，直连邻点置 `path[i]=src`、不直连置 `-1`。"
+        },
+        {
+          "corpusId": "tb-11033",
           "priorityTag": "★ 公式速算",
-          "marginNote": "【松弛更新核心】若 `dist[k] + w(k,i) < dist[i]` 则更新 `dist[i]` 并记录前驱 `path[i]=k`，最后逆向回溯 `path[]` 拼出两段完整游览路线。"
+          "topicTag": "伪代码 · 贪心松弛与路径回溯",
+          "marginNote": "【松弛核心】循环 $n-1$ 轮：挑未访问最小 `dist[k]` 并入 $S$，若 `dist[k]+G.arcs[k][j] < dist[j]` 则更新 `dist[j]` 与 `path[j]=k`；最后逆向回溯 `path[]` 拼接两段路线输出（时间 $O(n^2)$）。"
+        },
+        {
+          "corpusId": "tb-11091",
+          "priorityTag": "★ 易错辨析",
+          "topicTag": "对比拓展 · Floyd 全源备选",
+          "marginNote": "【对比说明】若多组游客指定不同必经点查询，可预处理 Floyd $O(n^3)$；本题单次求指定 `A` 点，Dijkstra $O(n^2)$ 更优。"
         }
       ]
     },
@@ -7302,18 +8385,42 @@
         {
           "id": "exam592-design-3-keywords-tb-1",
           "sourceTag": "教材原文",
-          "locationLabel": "P86 · 3.1 栈",
-          "corpusId": "tb-03509",
-          "searchPrefix": "【算法思想】 检验算法中可设置一个栈，每读入一个字符",
-          "note": "【A卷592 设3 · 成对关键词语法校验】括号匹配的推广：扫描到左词（`while`/`for`/`if`）入栈，遇到右词（`end`/`else`）先判栈非空再弹栈检验配对规则，扫描结束必须判栈空！"
+          "locationLabel": "P85 · 3.1 栈",
+          "corpusId": "tb-02596",
+          "searchPrefix": "栈结构具有的“后进先出”特性，使得栈成为程序设计中的",
+          "note": "【A卷592 设3 · 建模本质】成对关键词（`while..end` / `for..end` / `if..else`）满足嵌套「后开先闭」LIFO 规律，是经典括号匹配的工程推广。"
         },
         {
           "id": "exam592-design-3-keywords-tb-2",
           "sourceTag": "教材原文",
+          "locationLabel": "P86 · 3.1 栈",
+          "corpusId": "tb-03509",
+          "searchPrefix": "【算法思想】 检验算法中可设置一个栈，每读入一个字符",
+          "note": "【7分伪代码踩分！】左词入栈；遇右词先判栈空（错①右词多余），非空则弹栈校验配对规则（错②错配，注意 `end` 匹配 `while`/`for`，`else` 匹配 `if`）；扫完文件必判栈空（错③左词未闭合）！"
+        },
+        {
+          "id": "exam592-design-3-keywords-tb-3",
+          "sourceTag": "教材原文",
+          "locationLabel": "P79 · 3.1 栈",
+          "corpusId": "tb-02375",
+          "searchPrefix": "顺序栈是用顺序存储结构实现的栈，即利用一组地址连续的",
+          "note": "【数据结构踩分！】定义栈结点存左关键词类型枚举（及可选行号），配 `InitStack` / `Push` / `Pop` / `StackEmpty` 基本操作。"
+        },
+        {
+          "id": "exam592-design-3-keywords-tb-4",
+          "sourceTag": "教材原文",
           "locationLabel": "P106 · 3.3 总结与提高",
           "corpusId": "tb-04364",
           "searchPrefix": "① 利用栈可以保存暂时无法解决的问题，而将注意力转向",
-          "note": "【三种非法分支必写全】设计题防漏判：①遇右词时栈空（右多）；②栈顶左词与当前右词不配对（错配）；③文件结束栈仍非空（左多未闭合）。"
+          "note": "【设计思想】遇到内层嵌套语句时借助栈保存尚待闭合的外层关键词，优先检验最近开启的内层闭合。"
+        },
+        {
+          "id": "exam592-design-3-keywords-tb-5",
+          "sourceTag": "教材原文",
+          "locationLabel": "P83 · 3.1 栈",
+          "corpusId": "tb-03436",
+          "searchPrefix": "在图 3.5 中，top 为栈顶指针，始终指向当前栈",
+          "note": "【工程加分】若源程序嵌套层数不固定，可说明改用链栈实现，只要内存够用绝无上溢。"
         }
       ],
       "examReadyAnswer": "**标准解答（10 分满分模板）：**\n\n### 1）数据结构设计（3 分）\n```c\n#define MAXSIZE 1024\ntypedef struct {\n    char data[MAXSIZE][16]; // 存放未闭合的起始关键词字符串\n    int top;                // 栈顶下标，空栈为 -1\n} KeyStack;\n\n// 配对关系表：IsOpenKey(k) 判断是否起始词；Match(openKey, closeKey) 判断是否合法配对\n// 如 Match(\"while\",\"end\")=true, Match(\"for\",\"end\")=true, Match(\"if\",\"else\")=true\n```\n\n### 2）算法伪代码（7 分）\n```text\nAlgorithm CheckKeywordPairs(tokens[1..L]):\n  KeyStack S\n  S.top = -1                           // 初始化空栈\n\n  for i = 1 to L:\n      tok = tokens[i]\n      if IsOpenKey(tok):               // 起始关键词：while / for / if ...\n          if S.top == MAXSIZE - 1: return ERROR_OVERFLOW\n          S.data[++S.top] = tok        // 入栈\n      else if IsCloseKey(tok):         // 结束关键词：end / else ...\n          if S.top == -1:              // 错误1：结束词多余（栈空）\n              return FALSE\n          openTok = S.data[S.top--]    // 弹栈\n          if !Match(openTok, tok):     // 错误2：嵌套交叉错配\n              return FALSE\n\n  if S.top != -1:                      // 错误3：起始词未闭合\n      return FALSE\n  return TRUE                          // 全部合法成对匹配\n```\n- **时间复杂度**：$O(L)$（单趟扫描）；**空间复杂度**：$O(L)$（最坏嵌套深度）。",
@@ -7324,14 +8431,34 @@
       },
       "textbookRefs": [
         {
+          "corpusId": "tb-02596",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "选型依据 · 括号匹配推广",
+          "marginNote": "【A卷592 设3 · 建模本质】成对关键词（`while..end` / `for..end` / `if..else`）满足嵌套「后开先闭」LIFO 规律，是经典括号匹配的工程推广。"
+        },
+        {
           "corpusId": "tb-03509",
           "priorityTag": "★ 必背核心",
-          "marginNote": "【A卷592 设3 · 成对关键词语法校验】括号匹配的推广：扫描到左词（`while`/`for`/`if`）入栈，遇到右词（`end`/`else`）先判栈非空再弹栈检验配对规则，扫描结束必须判栈空！"
+          "topicTag": "核心算法 · 左入右弹三错全检",
+          "marginNote": "【7分伪代码踩分！】左词入栈；遇右词先判栈空（错①右词多余），非空则弹栈校验配对规则（错②错配，注意 `end` 匹配 `while`/`for`，`else` 匹配 `if`）；扫完文件必判栈空（错③左词未闭合）！"
+        },
+        {
+          "corpusId": "tb-02375",
+          "priorityTag": "★ 算法模板",
+          "topicTag": "结构3分 · 栈数据结构定义",
+          "marginNote": "【数据结构踩分！】定义栈结点存左关键词类型枚举（及可选行号），配 `InitStack` / `Push` / `Pop` / `StackEmpty` 基本操作。"
         },
         {
           "corpusId": "tb-04364",
+          "priorityTag": "★ 必背核心",
+          "topicTag": "原理 · 暂存挂起外层语法块",
+          "marginNote": "【设计思想】遇到内层嵌套语句时借助栈保存尚待闭合的外层关键词，优先检验最近开启的内层闭合。"
+        },
+        {
+          "corpusId": "tb-03436",
           "priorityTag": "★ 易错辨析",
-          "marginNote": "【三种非法分支必写全】设计题防漏判：①遇右词时栈空（右多）；②栈顶左词与当前右词不配对（错配）；③文件结束栈仍非空（左多未闭合）。"
+          "topicTag": "拓展 · 链栈避免嵌套深度上溢",
+          "marginNote": "【工程加分】若源程序嵌套层数不固定，可说明改用链栈实现，只要内存够用绝无上溢。"
         }
       ]
     }
