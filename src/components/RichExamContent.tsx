@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Check, Copy, X, ZoomIn } from 'lucide-react';
 import katex from 'katex';
+import { splitPlainTextWithAutoMath } from '../utils/autoLatex';
 
 let mermaidInitialized = false;
 
@@ -171,7 +172,13 @@ export function RichInline({ text }: { text: string }) {
 
     while ((m = re.exec(text)) !== null) {
       if (m.index > last) {
-        out.push({ kind: 'text', val: text.slice(last, m.index) });
+        for (const seg of splitPlainTextWithAutoMath(text.slice(last, m.index))) {
+          if (seg.kind === 'math') {
+            out.push({ kind: 'math', val: seg.val, display: false });
+          } else {
+            out.push({ kind: 'text', val: seg.val });
+          }
+        }
       }
       if (m[1] !== undefined) {
         out.push({ kind: 'math', val: m[1], display: true });
@@ -187,7 +194,13 @@ export function RichInline({ text }: { text: string }) {
       last = m.index + m[0].length;
     }
     if (last < text.length) {
-      out.push({ kind: 'text', val: text.slice(last) });
+      for (const seg of splitPlainTextWithAutoMath(text.slice(last))) {
+        if (seg.kind === 'math') {
+          out.push({ kind: 'math', val: seg.val, display: false });
+        } else {
+          out.push({ kind: 'text', val: seg.val });
+        }
+      }
     }
     return out;
   }, [text]);

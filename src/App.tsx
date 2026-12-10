@@ -140,7 +140,7 @@ const NAV_ITEMS: Array<{
     id: 'mockbank',
     label: '在线刷题',
     shortLabel: '刷题',
-    title: '30 套卷共 1,074 题自动判分、错题本与历次正确率曲线',
+    title: '30 套卷共 1,078 题自动判分、错题本与历次正确率曲线',
     icon: Layers,
   },
   {
@@ -1802,7 +1802,7 @@ export default function App() {
               <div className="page-header__main">
                 <h1>检索与资料中心</h1>
                 <p className="page-header__sub">
-                  跨 9 册教材 Word、980 页原版 PPT 与 375 页 PDF 智能检索，并集中提供 41 份原始课程资料预览与下载。
+                  跨 9 册教材 Word、977 页 2026 最新版 PPT 与 375 页 PDF 智能检索，并集中提供 41 份原始课程资料预览与下载。
                 </p>
               </div>
               <div className="page-header__meta">

@@ -30,7 +30,11 @@ import type {
 import type { StudyCardSummary, StudyProblemSummary } from '../data/studyIndex.generated';
 import { MIND_MAP_HOTSPOTS } from '../data/mindMapLinks.generated';
 import type { MindMapHotspot } from '../data/mindMapLinks.generated';
-import { RENDERED_CHAPTER_BLUEPRINTS } from '../data/blueprintHtml.generated';
+import {
+  RENDERED_CHAPTER_BLUEPRINTS,
+  RENDERED_SORT_COMPARE_ROWS,
+  RENDERED_STRUCTURE_COMPARE_ROWS,
+} from '../data/blueprintHtml.generated';
 import { formatRelativeTime } from '../utils/resumeStore';
 import type { ResumeState } from '../utils/resumeStore';
 import { stripMarkdownPlain } from '../utils/markdownPlain';
@@ -111,59 +115,6 @@ const MIND_MAPS: MindMapItem[] = [
     chapterId: 'ch8',
     caption: '教材第 8–9 章：顺序/折半查找、BST/散列表、八大内部排序时间空间复杂度与稳定性速查',
   },
-];
-
-const STRUCTURE_COMPARE_ROWS = [
-  {
-    struct: '顺序表 / 数组',
-    relation: '一对一（线性）',
-    storage: '连续数组（密度 = 1）',
-    access: '随机存取 O(1)',
-    mutate: '插删均摊 O(n)（需移位）',
-    examUse: '查找多、长度稳、矩阵压缩',
-  },
-  {
-    struct: '单/双/循环链表',
-    relation: '一对一（线性）',
-    storage: '离散指针（密度 < 1）',
-    access: '顺序存取 O(n)',
-    mutate: '已知前驱插删 O(1)',
-    examUse: '频繁插删、尾插建表、约瑟夫环',
-  },
-  {
-    struct: '栈 / 队列',
-    relation: '一对一（端点受限）',
-    storage: '顺序栈/链栈 · 循环/链队',
-    access: '仅访问栈顶 / 队头 O(1)',
-    mutate: '入栈出栈 / 入队出队 O(1)',
-    examUse: '出栈序列、递归、迷宫、关键词校验',
-  },
-  {
-    struct: '二叉树 / 哈夫曼树',
-    relation: '一对多（层次有序）',
-    storage: '二叉链表（n+1 空链） / 完全树数组',
-    access: '遍历 O(n) / 顺序找父子 O(1)',
-    mutate: '线索化 / 贪心合并 O(n log n)',
-    examUse: '先中序还原、最大宽度、前缀压缩码',
-  },
-  {
-    struct: '图（有向/无向网）',
-    relation: '多对多（任意）',
-    storage: '邻接矩阵 O(n²) / 邻接表 O(n+e)',
-    access: '矩阵查边 O(1) / 邻接表遍历 O(n+e)',
-    mutate: 'Prim O(n²) · Kruskal O(e log e)',
-    examUse: 'DFS/BFS、MST、Dijkstra、AOE 关键路径',
-  },
-];
-
-const SORT_COMPARE_ROWS = [
-  { name: '直接插入排序', avg: 'O(n²)', best: 'O(n)', worst: 'O(n²)', space: 'O(1)', stable: '稳定', note: '基本有序时最快' },
-  { name: '冒泡排序', avg: 'O(n²)', best: 'O(n)', worst: 'O(n²)', space: 'O(1)', stable: '稳定', note: '每趟确定 1 个极值终位' },
-  { name: '简单选择排序', avg: 'O(n²)', best: 'O(n²)', worst: 'O(n²)', space: 'O(1)', stable: '不稳定', note: '比较次数与初态无关，移动最少 O(n)' },
-  { name: '希尔排序', avg: 'O(n^1.3)', best: 'O(n)', worst: 'O(n²)', space: 'O(1)', stable: '不稳定', note: '缩小增量分组插排' },
-  { name: '快速排序', avg: 'O(n log n)', best: 'O(n log n)', worst: 'O(n²)', space: 'O(log n)', stable: '不稳定', note: '平均最快；基本有序退化 O(n²)' },
-  { name: '堆排序', avg: 'O(n log n)', best: 'O(n log n)', worst: 'O(n log n)', space: 'O(1)', stable: '不稳定', note: '最坏仍 O(n log n)，适合 Top-K' },
-  { name: '二路归并排序', avg: 'O(n log n)', best: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)', stable: '稳定', note: '稳定且最坏 O(n log n)，需 O(n) 空间' },
 ];
 
 interface KnowledgeFrameworkProps {
@@ -388,7 +339,7 @@ export function KnowledgeFramework({
             </div>
             <h1 className="hero-panel__title">导图与考纲总览</h1>
             <p className="hero-panel__lead">
-              一站汇聚课程课件、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 1,074 道在线刷题库（含 9 份本地 PPT 全量例题、原题配图与解答）。
+              一站汇聚 2026 最新版课堂课件、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 1,078 道在线刷题库（含 9 份本地 PPT 全量例题、原题配图与解答）。
             </p>
             <button
               type="button"
@@ -408,7 +359,7 @@ export function KnowledgeFramework({
             </button>
             {showCollectionDetails && (
               <p className="hero-panel__details">
-                完整收录本地全部 30 份课程原件（9 份 2025 课堂与总复习 PPT 共 980 页，已逐页提取全部 225 道例题、思考题、课堂习题与 284 张高清题干/解答配图；2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题（150 分）、全部 8/8 套单元测验 110 题（含官方标答）及 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲与 30 套 1,074 题循环刷题程序。
+                完整收录本地全部 30 份课程原件（已同步至 2026 最新版第 1–7 章与 KMP 课堂课件 + 总复习 PPT 共 977 页，逐页提取全部 229 道例题、思考题、课堂习题与 288 张高清题干/解答配图；2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题（150 分）、全部 8/8 套单元测验 110 题（含官方标答）及 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲、37 条公式与 11 大高频专题及 30 套 1,078 题循环刷题程序。
               </p>
             )}
           </div>
@@ -429,8 +380,8 @@ export function KnowledgeFramework({
               <Layers size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">1,074</span>
-              <span className="kpi-tile__label">题库总题（675 自动判分）</span>
+              <span className="kpi-tile__val num">1,078</span>
+              <span className="kpi-tile__label">题库总题（678 自动判分）</span>
             </div>
           </div>
           <div className="kpi-tile">
@@ -438,8 +389,8 @@ export function KnowledgeFramework({
               <Presentation size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">1,302</span>
-              <span className="kpi-tile__label">页课件与讲义</span>
+              <span className="kpi-tile__val num">1,299</span>
+              <span className="kpi-tile__label">页 2026 课件与讲义</span>
             </div>
           </div>
           <button
@@ -591,7 +542,7 @@ export function KnowledgeFramework({
             <span className="module-card__icon">
               <Layers size={18} aria-hidden="true" />
             </span>
-            <span className="badge num">30 卷 · 1,074 题</span>
+            <span className="badge num">30 卷 · 1,078 题</span>
           </div>
           <h3 className="module-card__title">在线刷题</h3>
           <p className="module-card__desc">即时判分、模考计时、错题间隔复习与走势图</p>
@@ -1081,20 +1032,16 @@ export function KnowledgeFramework({
                 </tr>
               </thead>
               <tbody>
-                {STRUCTURE_COMPARE_ROWS.map((r) => (
+                {RENDERED_STRUCTURE_COMPARE_ROWS.map((r) => (
                   <tr key={r.struct}>
                     <td>
                       <strong>{r.struct}</strong>
                     </td>
-                    <td>{r.relation}</td>
-                    <td>{r.storage}</td>
-                    <td>
-                      <code className="inline-code">{r.access}</code>
-                    </td>
-                    <td>
-                      <code className="inline-code">{r.mutate}</code>
-                    </td>
-                    <td>{r.examUse}</td>
+                    <td dangerouslySetInnerHTML={{ __html: r.relationHtml }} />
+                    <td dangerouslySetInnerHTML={{ __html: r.storageHtml }} />
+                    <td dangerouslySetInnerHTML={{ __html: r.accessHtml }} />
+                    <td dangerouslySetInnerHTML={{ __html: r.mutateHtml }} />
+                    <td dangerouslySetInnerHTML={{ __html: r.examUseHtml }} />
                   </tr>
                 ))}
               </tbody>
@@ -1120,23 +1067,15 @@ export function KnowledgeFramework({
                 </tr>
               </thead>
               <tbody>
-                {SORT_COMPARE_ROWS.map((r) => (
+                {RENDERED_SORT_COMPARE_ROWS.map((r) => (
                   <tr key={r.name}>
                     <td>
                       <strong>{r.name}</strong>
                     </td>
-                    <td>
-                      <code className="inline-code num">{r.avg}</code>
-                    </td>
-                    <td>
-                      <code className="inline-code num">{r.best}</code>
-                    </td>
-                    <td>
-                      <code className="inline-code num">{r.worst}</code>
-                    </td>
-                    <td>
-                      <code className="inline-code num">{r.space}</code>
-                    </td>
+                    <td dangerouslySetInnerHTML={{ __html: r.avgHtml }} />
+                    <td dangerouslySetInnerHTML={{ __html: r.bestHtml }} />
+                    <td dangerouslySetInnerHTML={{ __html: r.worstHtml }} />
+                    <td dangerouslySetInnerHTML={{ __html: r.spaceHtml }} />
                     <td>
                       <span
                         className={
@@ -1146,7 +1085,7 @@ export function KnowledgeFramework({
                         {r.stable}
                       </span>
                     </td>
-                    <td>{r.note}</td>
+                    <td dangerouslySetInnerHTML={{ __html: r.noteHtml }} />
                   </tr>
                 ))}
               </tbody>

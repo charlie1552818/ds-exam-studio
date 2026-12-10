@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import { BookOpen, Check, ChevronDown, Copy, X } from 'lucide-react';
 import type { TextbookLocator, VerbatimCitation } from '../types';
+import { splitPlainTextWithAutoMath } from '../utils/autoLatex';
 
 function safeRenderKatex(expr: string, displayMode: boolean): string {
   try {
@@ -29,7 +30,13 @@ function tokenizeInline(segment: string): InlineToken[] {
   let m: RegExpExecArray | null;
   while ((m = re.exec(segment)) !== null) {
     if (m.index > last) {
-      out.push({ kind: 'text', val: segment.slice(last, m.index) });
+      for (const seg of splitPlainTextWithAutoMath(segment.slice(last, m.index))) {
+        if (seg.kind === 'math') {
+          out.push({ kind: 'math', val: seg.val, display: false });
+        } else {
+          out.push({ kind: 'text', val: seg.val });
+        }
+      }
     }
     if (m[1] !== undefined) {
       out.push({ kind: 'math', val: m[1], display: true });
@@ -45,7 +52,13 @@ function tokenizeInline(segment: string): InlineToken[] {
     last = re.lastIndex;
   }
   if (last < segment.length) {
-    out.push({ kind: 'text', val: segment.slice(last) });
+    for (const seg of splitPlainTextWithAutoMath(segment.slice(last))) {
+      if (seg.kind === 'math') {
+        out.push({ kind: 'math', val: seg.val, display: false });
+      } else {
+        out.push({ kind: 'text', val: seg.val });
+      }
+    }
   }
   return out;
 }

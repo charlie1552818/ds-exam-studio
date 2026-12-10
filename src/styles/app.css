@@ -1432,21 +1432,28 @@
   color: var(--color-text);
 }
 .textbook-quote-body {
-  font-family: var(--font-serif);
-  font-size: 16.5px;
-  line-height: 1.88;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.9;
   color: var(--color-text);
   margin: 0;
 }
 .verbatim-mark {
+  font-family: var(--font-highlight);
+  font-size: 1.08em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   background: linear-gradient(180deg, rgba(251, 189, 76, 0.34) 0%, rgba(245, 158, 36, 0.62) 100%);
   color: var(--color-textbook-mark-ink);
   border-bottom: 2px solid var(--color-textbook-mark-line);
-  padding: 1px 4px;
-  font-weight: 600;
+  padding: 1px 5px;
   border-radius: 0;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+.verbatim-mark .katex {
+  font-size: 1.02em;
+  letter-spacing: 0;
 }
 :root[data-theme="dark"] .verbatim-mark {
   background: rgba(245, 158, 11, 0.32);
@@ -3039,9 +3046,9 @@
   gap: var(--space-2);
 }
 .verbatim-cite-quote {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-14);
-  line-height: 1.75;
+  line-height: 1.78;
   color: var(--color-text);
 }
 
@@ -4524,11 +4531,31 @@
 .katex-inline-wrap {
   display: inline-block;
   vertical-align: baseline;
+  margin-inline: 0.14em;
+  color: var(--color-math-ink);
+}
+.katex-inline-wrap .katex {
+  font-size: 1.09em;
+  color: var(--color-math-ink);
 }
 .katex-display-wrap {
   display: block;
   overflow-x: auto;
-  padding-block: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  color: var(--color-math-ink);
+}
+.katex-display-wrap .katex {
+  font-size: 1.18em;
+  color: var(--color-math-ink);
+}
+.verbatim-mark .katex-inline-wrap {
+  margin-inline: 0.08em;
+}
+.data-table .katex-inline-wrap {
+  margin-inline: 0.06em;
+}
+.data-table .katex-inline-wrap .katex {
+  font-size: 1.05em;
 }
 
 /* =====================================================================

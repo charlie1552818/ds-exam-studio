@@ -584,7 +584,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       },
       {
         label: '手算 `next[]` 1-based / 0-based 双口径零错法',
-        body: '- **1-based（教材/严蔚敏口径）**：`next[1] = 0`，`next[2] = 1`；对 $j\\ge 2$，看前序子串 `t[1..j-1]` 的**最长相等真前后缀长度 $k$**，则 `next[j] = k + 1`。\n- **0-based（C 数组 / `ch04-kmp.ppt` 口径）**：全体直接减 1，`next[0] = -1`，`next[1] = 0`，`next[j] = k`！\n- **广工真题 `"abaabcabc"`（长 9）**：1-based = `0, 1, 1, 2, 2, 3, 1, 2, 3`；0-based = `-1, 0, 0, 1, 1, 2, 0, 1, 2`。',
+        body: '- **1-based（教材/严蔚敏口径）**：`next[1] = 0`，`next[2] = 1`；对 $j\\ge 2$，看前序子串 `t[1..j-1]` 的**最长相等真前后缀长度 $k$**，则 `next[j] = k + 1`。\n- **0-based（C 数组 / `ch04-kmp.ppt` 口径）**：全体直接减 $1$，`next[0] = -1`，`next[1] = 0`，`next[j] = k`！\n- **广工真题 `"abaabcabc"`（长 $9$）**：1-based $= [0, 1, 1, 2, 2, 3, 1, 2, 3]$；0-based $= [-1, 0, 0, 1, 1, 2, 0, 1, 2]$。\n- **2026 新版 `KMP算法.ppt` S22 新增例题 `"ABCDABCDA"`（长 $9$）**：0-based $= [-1, 0, 0, 0, 0, 1, 2, 3, 4]$（1-based $= [0, 1, 1, 1, 1, 2, 3, 4, 5]$）。',
       },
     ],
     tables: [
@@ -623,7 +623,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       '考场答 `next` 数组时，务必在表头写明「下标从 1 开始（`next[1]=0`）」或把 0-based 与 1-based 两行并列写出，稳拿满分不丢口径分。',
     ],
     textbookCorpusIds: ['tb-04638', 'tb-04643', 'tb-04652', 'tb-04699', 'tb-04852'],
-    pptRef: { docFile: 'ch04-kmp.ppt', slideNum: 21, label: 'KMP算法.ppt S21 NEXT推导' },
+    pptRef: { docFile: 'ch04-kmp.ppt', slideNum: 22, label: 'KMP算法 2026版 S22 NEXT推导例题' },
     relatedProblemIds: ['exam654-comp-4'],
     drillRule: {
       label: 'KMP 与 BF 串匹配专练',
@@ -648,7 +648,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       },
       {
         label: '全课程「共用体 `union`」地毯式排查结论（零遗漏！）',
-        body: '核查全书 16,824 段正文与 980 页原版 PPT，数据结构课程中**明确使用 `union`（联合体/共用体）配枚举标志 `tag`** 的核心存储结构共有以下 3+1 处：\n1. **第 5 章 · 广义表「头尾链表」`GLNode`**（教材 P144 / Ch5 PPT S49）：`tag` 区分原子 `ATOM(0)` 与子表 `LIST(1)`，`union { AtomType atom; struct { GList hp, tp; } htp; } atom_htp;`。\n2. **第 5 章 · 广义表「同层结点链」`GLNode`**（教材 P146）：`tp` 移到 `union` 外层，内部仅 `union { AtomType atom; struct GLNode *hp; } atom_hp;`（无论原子还是表结点统一 3 域！）。\n3. **第 6/8 章 · B+ 树结点结构 `BPNode`**（**Ch6 原版 PPT S194 独有考点！**）：`NodeTag tag` 区分分支索引结点 `branch` 与叶子数据结点 `leaf`，`union pointer { struct BTNode *ptr[M+1]; RecType *recptr[M+1]; } ptrType;`（非叶存子树指针数组，叶子存记录指针数组，互斥共用内存！）。\n4. **经典延伸 · 稀疏矩阵带头结点十字链表变体**：部分教材把头结点的值域与链表指针合写为 `union { ElemType e; struct OLNode *next; }`（注：本校耿国华教材 P141 直接用独立 `row_head[] / col_head[]` 数组，未写 `union`）。',
+        body: '核查全书 16,824 段正文与 977 页 2026 最新版 PPT，数据结构课程中**明确使用 `union`（联合体/共用体）配枚举标志 `tag`** 的核心存储结构共有以下 3+1 处：\n1. **第 5 章 · 广义表「头尾链表」`GLNode`**（教材 P144 / Ch5 PPT S49）：`tag` 区分原子 `ATOM(0)` 与子表 `LIST(1)`，`union { AtomType atom; struct { GList hp, tp; } htp; } atom_htp;`。\n2. **第 5 章 · 广义表「同层结点链」`GLNode`**（教材 P146）：`tp` 移到 `union` 外层，内部仅 `union { AtomType atom; struct GLNode *hp; } atom_hp;`（无论原子还是表结点统一 3 域！）。\n3. **第 6/8 章 · B+ 树结点结构 `BPNode`**（**Ch6 2026版 PPT S193 独有考点！**）：`NodeTag tag` 区分分支索引结点 `branch` 与叶子数据结点 `leaf`，`union pointer { struct BTNode *ptr[M+1]; RecType *recptr[M+1]; } ptrType;`（非叶存子树指针数组，叶子存记录指针数组，互斥共用内存！）。\n4. **经典延伸 · 稀疏矩阵带头结点十字链表变体**：部分教材把头结点的值域与链表指针合写为 `union { ElemType e; struct OLNode *next; }`（注：本校耿国华教材 P141 直接用独立 `row_head[] / col_head[]` 数组，未写 `union`）。',
       },
       {
         label: '横向拓展：「标志位 + 复用内存」同类思想辨析',
@@ -662,7 +662,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
         rows: [
           ['广义表 · 头尾链表 `GLNode`', '教材 P144 · Ch5 PPT S49', '`ElemTag tag` (`ATOM=0 / LIST=1`)', '`atom` vs `struct { *hp, *tp } htp`', '原子只存值，表结点只存表头/表尾指针'],
           ['广义表 · 同层结点链 `GLNode`', '教材 P146', '`ElemTag tag` (`ATOM=0 / LIST=1`)', '`atom` vs `struct GLNode *hp`（`tp`在外）', '所有结点外层均 3 域，同层顺 `tp` 链接'],
-          ['B+ 树结点 `BPNode`', '**Ch6 PPT S194**（易漏！）', '`NodeTag tag` (`branch / leaf`)', '`*ptr[M+1]` 子树指针 vs `*recptr[M+1]` 记录指针', '分支结点只存索引子树，叶子只存记录地址'],
+          ['B+ 树结点 `BPNode`', '**Ch6 2026版 PPT S193**（易漏！）', '`NodeTag tag` (`branch / leaf`)', '`*ptr[M+1]` 子树指针 vs `*recptr[M+1]` 记录指针', '分支结点只存索引子树，叶子只存记录地址'],
           ['稀疏矩阵循环十字链表（拓展）', '严版变体（耿版 P141 用头数组）', '头结点 vs 非零元结点', '`ElemType e` vs `struct OLNode *next`', '表头结点与非零元结点复用同一结构'],
         ],
       },
@@ -670,7 +670,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
     codeBlanks: [
       {
         id: 'cb-glist-bplus-union',
-        title: '高频代码挖空 · 广义表头尾链表（P144）& B+ 树 `BPNode`（Ch6 PPT S194）共用体定义',
+        title: '高频代码挖空 · 广义表头尾链表（P144）& B+ 树 `BPNode`（Ch6 2026版 PPT S193）共用体定义',
         caption: '记住访问共用体成员的完整层级路径（如 `L->atom_htp.htp.hp`），这是广义表递归代码的头号挖空点！',
         pieces: [
           { code: '// 1. 广义表头尾链表结构（教材 P144）\ntypedef enum { ATOM, LIST } ElemTag; // ATOM=0, LIST=1\ntypedef struct GLNode {\n    ElemTag tag;\n    ' },
@@ -738,7 +738,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       '还原二叉树画完后，**务必自己按画好的图默读一遍先序和中序**，100% 吻合再写后序答案！',
     ],
     textbookCorpusIds: ['tb-05815', 'tb-05998', 'tb-06024', 'tb-06051', 'tb-06212', 'tb-06687', 'tb-06656'],
-    pptRef: { docFile: 'ch06-tree.ppt', slideNum: 133, label: 'Ch6 PPT S133 两遍历还原二叉树' },
+    pptRef: { docFile: 'ch06-tree.ppt', slideNum: 132, label: 'Ch6 2026版 PPT S132 两遍历还原二叉树' },
     relatedProblemIds: ['exam654-mcq-tree-deg', 'exam654-mcq-bt-trav', 'exam654-comp-5', 'exam592-fill-bt-glist'],
     drillRule: {
       label: '二叉树性质与 3 选 2 还原专练',
@@ -814,7 +814,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       '递归求高度 `PostTreeDepth` 本质是后序分治：空树返 `0`，非空返 `max(hl, hr) + 1`；层序遍历借助**队列**，每层出队同时把左右非空孩子入队。',
     ],
     textbookCorpusIds: ['tb-06235', 'tb-06476', 'tb-06352', 'tb-06531', 'tb-06767', 'tb-06804', 'tb-06840', 'tb-06925', 'tb-07425'],
-    pptRef: { docFile: 'ch06-tree.ppt', slideNum: 90, label: 'Ch6 PPT 树与森林转换遍历' },
+    pptRef: { docFile: 'ch06-tree.ppt', slideNum: 89, label: 'Ch6 2026版 PPT 树与森林转换遍历' },
     relatedProblemIds: ['exam592-fill-btwidth', 'exam654-comp-5'],
     drillRule: {
       label: '树遍历、转换与代码挖空专练',
@@ -882,7 +882,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       '整个 `Inthread(root)` 递归结束后，中序遍历的最后一个结点 `pre` 若无右孩子，别忘在主调函数末尾补设 `pre->Rtag = 1; pre->RChild = NULL;`！',
     ],
     textbookCorpusIds: ['tb-06564', 'tb-06596', 'tb-06633', 'tb-06212'],
-    pptRef: { docFile: 'ch06-tree.ppt', slideNum: 78, label: 'Ch6 PPT 线索二叉树' },
+    pptRef: { docFile: 'ch06-tree.ppt', slideNum: 77, label: 'Ch6 2026版 PPT 线索二叉树' },
     relatedProblemIds: [],
     drillRule: {
       label: '线索二叉树（0/1标志位）专练',
@@ -935,7 +935,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       '哈夫曼编码绝不能从叶子往根倒着写，若是沿 `parent` 逆推，必须把字符先倒存入临时缓冲区再正序拷贝输出！',
     ],
     textbookCorpusIds: ['tb-06943', 'tb-06984', 'tb-06989', 'tb-07000', 'tb-07019', 'tb-07097', 'tb-07098', 'tb-07100', 'tb-07104'],
-    pptRef: { docFile: 'ch06-tree.ppt', slideNum: 127, label: 'Ch6 PPT S127 规范哈夫曼树' },
+    pptRef: { docFile: 'ch06-tree.ppt', slideNum: 126, label: 'Ch6 2026版 PPT S126 规范哈夫曼树' },
     relatedProblemIds: ['exam654-comp-6', 'exam592-design-1-huffman'],
     drillRule: {
       label: '哈夫曼树与前缀编码专练',
@@ -998,7 +998,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       '有向图邻接矩阵口诀：**行出列入**（第 $i$ 行非 0/非 $\\infty$ 元素个数 $=$ 出度，第 $i$ 列 $=$ 入度）。',
     ],
     textbookCorpusIds: ['tb-10105', 'tb-10107', 'tb-10141', 'tb-10182', 'tb-10199', 'tb-10270', 'tb-10313', 'tb-10461', 'tb-10487', 'tb-10518'],
-    pptRef: { docFile: 'ch07-graph.ppt', slideNum: 58, label: 'Ch7 PPT 图的遍历 DFS/BFS' },
+    pptRef: { docFile: 'ch07-graph.ppt', slideNum: 61, label: 'Ch7 2026版 PPT 图的遍历 DFS/BFS' },
     relatedProblemIds: ['exam592-calc-2-maze'],
     drillRule: {
       label: '图存储与 DFS/BFS 复杂度专练',
@@ -1026,8 +1026,8 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
         body: '- **核心思想**：初始 $n$ 个顶点各自成一连通分量，将全部 $e$ 条边按权值**从小到大排序**，依次考察每条边 $(u,v)$：\n  - 若 `Find(u) != Find(v)`（不在同一连通分量，**不构成环**）→ 选入 MST 并执行 `Union(u, v)`；\n  - 若已同属一集合（会构成环）→ 舍弃；集满 **$n-1$ 条边**即结束！\n- **复杂度**：排序/堆取边 + 并查集判环，总时间 **$O(e\\log_2 e)$**（稀疏图首选！）。',
       },
       {
-        label: 'Prim vs Kruskal 选边差异（广工 A卷592 填17 经典考点！）',
-        body: 'Prim 生长过程中始终保持**单棵连通树**，每步只能挑跨越 $(U, V-U)$ 的边；Kruskal 中间过程可以是**多棵互不相连的树（森林）**，可以直接挑选全局权值最小但与已选边暂时不相连的边！',
+        label: 'Prim vs Kruskal 选边差异 + 2026 新版第 7 章课件新增两道必做题',
+        body: '- Prim 生长过程中始终保持**单棵连通树**，每步只能挑跨越 $(U, V-U)$ 的边；Kruskal 中间过程可以是**多棵互不相连的树（森林）**，直接挑选全局最轻安全边！\n- **2026 新版 Ch7 S117 Prim 矩阵大题**：给定 $5 \\times 5$ 对称邻接矩阵（$8$ 条边），从 $v_1$ 出发依次选入 $(v_1,v_2)=1 \\to (v_1,v_4)=6 \\to (v_4,v_5)=4 \\to (v_5,v_3)=2$，总权值 $= 13$。\n- **2026 新版 Ch7 S122 Kruskal + 并查集例题**：$7$ 顶点 $9$ 边网，并查集判环舍弃 $(3,6):18$ 与 $(4,6):24$，选出 $6$ 条边总权值 $= 99$（两题均已收入「在线刷题」第 29 卷！）。',
       },
     ],
     tables: [
@@ -1065,7 +1065,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       '画完 MST 务必数边数：含 $n$ 个顶点的图，最小生成树必恰有 **$n - 1$ 条边**且无环！',
     ],
     textbookCorpusIds: ['tb-10549', 'tb-10560', 'tb-10611', 'tb-10616', 'tb-10618', 'tb-07212'],
-    pptRef: { docFile: 'ch07-graph.ppt', slideNum: 120, label: 'Ch7 PPT 最小生成树 Prim/Kruskal' },
+    pptRef: { docFile: 'ch07-graph.ppt', slideNum: 117, label: 'Ch7 2026版 PPT S117 Prim大题 / S122 并查集' },
     relatedProblemIds: ['exam592-fill-stack-mst'],
     drillRule: {
       label: 'Prim 与 Kruskal 最小生成树专练',
@@ -1131,7 +1131,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       '手算 Dijkstra 填表时，每轮划掉并入 $S$ 的最小列后，只看该点**发出的有向弧**去松弛其余未划掉的列，按最短路长度递增顺序产生！',
     ],
     textbookCorpusIds: ['tb-11022', 'tb-11029', 'tb-11033', 'tb-11034', 'tb-11091', 'tb-11432', 'tb-10105'],
-    pptRef: { docFile: 'ch07-graph.ppt', slideNum: 135, label: 'Ch7 PPT 最短路径 Dijkstra/Floyd' },
+    pptRef: { docFile: 'ch07-graph.ppt', slideNum: 138, label: 'Ch7 2026版 PPT 最短路径 Dijkstra/Floyd' },
     relatedProblemIds: ['exam592-design-2-park'],
     drillRule: {
       label: 'Dijkstra 与 Floyd 最短路径专练',
@@ -1196,7 +1196,7 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
       '算活动最晚开始时间 $l(k)$ 时，务必用**箭头终点**的 $vl(j)$ 减去持续时间 $w_{ij}$，切忌错用箭尾 $vl(i)$！',
     ],
     textbookCorpusIds: ['tb-10696', 'tb-10731', 'tb-10738', 'tb-10807', 'tb-10823', 'tb-10828', 'tb-10834', 'tb-10835', 'tb-10836', 'tb-10995'],
-    pptRef: { docFile: 'ch07-graph.ppt', slideNum: 145, label: 'Ch7 PPT AOV 拓扑与 AOE 关键路径' },
+    pptRef: { docFile: 'ch07-graph.ppt', slideNum: 148, label: 'Ch7 2026版 PPT AOV 拓扑与 AOE 关键路径' },
     relatedProblemIds: ['exam592-calc-1-aoe'],
     drillRule: {
       label: 'AOV 拓扑与 AOE 关键路径专练',

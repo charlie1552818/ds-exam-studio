@@ -1,3 +1,53 @@
+/* Self-hosted 江西拙楷 2.0 subset (100% open-source commercial-use font, covers all site highlights & corpora) */
+@font-face {
+  font-family: "JiangxiZhuokai";
+  src:
+    local("江西拙楷"),
+    local("jiangxizhuokai"),
+    local("jiangxizhuokai Regular"),
+    url("../assets/fonts/jiangxizhuokai-subset.woff") format("woff");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Prefer locally installed PingFang SC (macOS/iOS built-in & Windows user-installed PingFang TTFs) */
+@font-face {
+  font-family: "PingFang SC";
+  src:
+    local("PingFang SC Regular"),
+    local("PingFang SC"),
+    local("苹方 常规"),
+    local("苹方-简 正规体"),
+    local(".PingFang SC Regular");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PingFang SC";
+  src:
+    local("PingFang SC Medium"),
+    local("苹方 中等"),
+    local("苹方-简 中黑体"),
+    local(".PingFang SC Medium");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PingFang SC";
+  src:
+    local("PingFang SC Semibold"),
+    local("PingFang SC Bold"),
+    local("苹方 粗体"),
+    local("苹方-简 中粗体"),
+    local(".PingFang SC Semibold");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 
@@ -47,9 +97,10 @@
   --text-title: var(--text-18);
   --text-lead: var(--text-15);
 
-  /* Fonts */
-  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
-  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+  /* Fonts: PingFang SC for all Chinese prose/UI; 江西拙楷 for golden-orange highlights; JetBrains Mono for code */
+  --font-sans: "PingFang SC", "苹方", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-serif: "PingFang SC", "苹方", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+  --font-highlight: "JiangxiZhuokai", "江西拙楷", "jiangxizhuokai", "STKaiti", "KaiTi", "Kaiti SC", serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
   --font-display: var(--font-sans);
   --font-body: var(--font-sans);
@@ -93,6 +144,8 @@
   --color-textbook-mark-line: #D97706;
   --color-textbook-mark-strong: #C25E00;
   --color-textbook-mark-ink: #1B1A17;
+  --color-math-ink: #11100D;
+  --color-math-inline-bg: rgba(27, 26, 23, 0.045);
   --color-viewer-canvas: #E4DCC9;
   --color-dot-grid: #CBC0AA;
   --color-scrim: rgba(27, 26, 23, 0.48);
@@ -200,6 +253,8 @@
   --color-textbook-mark-line: #F59E0B;
   --color-textbook-mark-strong: #F59E0B;
   --color-textbook-mark-ink: #FFF7E6;
+  --color-math-ink: #FBF7EE;
+  --color-math-inline-bg: rgba(240, 234, 224, 0.08);
   --color-viewer-canvas: #1A1815;
   --color-dot-grid: #CFC6B4;
   --color-scrim: rgba(8, 7, 6, 0.72);

@@ -446,7 +446,7 @@ export function FormulasTopicsHub({
           <div className="ft-weight-banner__info">
             <span className="eyebrow">树与图 65%+ 考前重心专训</span>
             <h2 className="ft-weight-banner__title">
-              树与图占本板块 8 / 11 专题（73%），一键按 65% 树图比重从 1,074 题库抽卷冲刺
+              树与图占本板块 8 / 11 专题（73%），一键按 65% 树图比重从 1,078 题库抽卷冲刺
             </h2>
           </div>
           <div className="ft-weight-banner__actions">

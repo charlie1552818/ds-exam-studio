@@ -18,7 +18,7 @@
     ],
     "verifiedQuotesCount": 279,
     "wordParagraphsIndexed": 16824,
-    "pptSlidesIndexed": 980
+    "pptSlidesIndexed": 977
   },
   "chapters": [
     {
@@ -5105,7 +5105,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 选3（2分）",
       "type": "mcq",
       "typeLabel": "选择题",
-      "pptRef": "final-review.pptx S34 · ch03-stack-queue.ppt S15",
+      "pptRef": "final-review.pptx S34 · ch03-stack-queue.ppt S16",
       "title": "给定当前栈态判定不可能的出栈顺序",
       "stem": "4 个元素 `a1, a2, a3, a4` 依次通过一个栈，在 `a4` 进栈前，栈的状态从栈底到栈顶依次为 `a1, a2, a3`（三者均已在栈中），则**不可能**的出栈顺序是（ ）。",
       "triggers": [
@@ -5274,7 +5274,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 选5（2分）",
       "type": "mcq",
       "typeLabel": "选择题",
-      "pptRef": "final-review.pptx S43–S44 · ch03-stack-queue.ppt S68",
+      "pptRef": "final-review.pptx S43–S44 · ch03-stack-queue.ppt S69",
       "title": "循环队列空满态辨析与入队计数",
       "stem": "设循环队列的存储空间为 `Q(1:50)`，初始状态为 `front = rear = 50`。现经过一系列入队与退队操作后，`front = rear = 1`，此后又正常地插入了两个元素。最后该队列中的元素个数为（ ）。",
       "triggers": [
@@ -5582,7 +5582,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 选9（2分）",
       "type": "mcq",
       "typeLabel": "选择题",
-      "pptRef": "final-review.pptx S78–S79 · ch06-tree.ppt S110",
+      "pptRef": "final-review.pptx S78–S79 · ch06-tree.ppt S109",
       "title": "由先序与中序快速求后序遍历",
       "stem": "对某二叉树进行先序遍历的结果为 `ABDEFC`，中序遍历的结果为 `DBFEAC`，则后序遍历的结果是（ ）。",
       "triggers": [
@@ -5743,7 +5743,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 填空1（5分）",
       "type": "short_answer",
       "typeLabel": "代码填空题",
-      "pptRef": "ch02-linear-list.ppt S18 · final-review.pptx S22",
+      "pptRef": "ch02-linear-list.ppt S7 · final-review.pptx S22",
       "title": "线性表求集合并集 `Union(LA, LB)` 代码填空",
       "stem": "假设利用线性表 `LA` 和 `LB` 分别表示两个集合 $A$ 和 $B$，求新集合 $A \\cup B$ 并用 `LA` 表示结果集合，补全两处空缺：\n\n```cpp\nvoid Union( List LA, List LB ) {\n    int n;\n    for ( int i = 1; i <= LB.size; ) {\n        x = LB.GetElem(i);        // 在 LB 中取一元素\n        k = (     ①     );        // 在 LA 中搜索它\n        if ( k == -1 ) {          // 在 LA 中未找到，则在 LA 中插入它\n            n = LA.size + 1;\n            (     ②     );\n            LA.size++;\n        }\n        i++;\n    }\n}\n```",
       "triggers": [
@@ -5853,7 +5853,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 填空2（5分）",
       "type": "short_answer",
       "typeLabel": "代码填空题",
-      "pptRef": "ch02-linear-list.ppt S28 · final-review.pptx S22",
+      "pptRef": "ch02-linear-list.ppt S18 · final-review.pptx S22",
       "title": "顺序表按值定位 `Locate(DataType e)` 代码填空",
       "stem": "补全顺序表定位操作（返回首次出现元素 `e` 的 0-based 下标，未找到返回 `-1`）：\n\n```cpp\nint Locate (DataType e) {\n    int i = 0;\n    while (     ①     )\n        i++;\n    if ( i >= size )  return (   ②   ); // 没有找到\n    else\n        return i;                       // 找到此元素，返回其下标\n}\n```",
       "triggers": [
@@ -6087,7 +6087,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 填空4（5分）",
       "type": "short_answer",
       "typeLabel": "代码填空题",
-      "pptRef": "final-review.pptx S43–S44 · ch03-stack-queue.ppt S72",
+      "pptRef": "final-review.pptx S43–S44 · ch03-stack-queue.ppt S73",
       "title": "循环队列出队操作 `Leave()` 代码填空",
       "stem": "补全循环队列类的出队算法（队列数组为 `QueueList`，最大容量记为 `MaxSize`）：\n\n```cpp\nDataType Leave() {\n    if (     ①     ) { // 判断是否队空\n        cout << \"队列已空，不能出队\" << endl;\n        return nulldata;\n    }\n    e = QueueList[front];\n    (     ②     );\n    return e;\n}\n```",
       "triggers": [
@@ -6323,7 +6323,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 综合2（10分）",
       "type": "calculation",
       "typeLabel": "算法分析题",
-      "pptRef": "final-review.pptx S23/S30 · ch02-linear-list.ppt S36",
+      "pptRef": "final-review.pptx S23/S30 · ch02-linear-list.ppt S26",
       "title": "顺序表 `Delete(int i)` 功能识别与最好/最坏/平均时间复杂度分析",
       "stem": "请分析下面算法实现何种操作，并按**最好情况、最坏情况和平均情况**分别分析其时间复杂度：\n\n```cpp\nDataType Delete ( int i ) {\n    if (i < 0 || i >= size)\n        return nulldata;\n    else {\n        size--;\n        e = data[i];\n        for ( int j = i; j < size; j++ )\n            data[j] = data[j+1];\n        return e;\n    }\n}\n```",
       "triggers": [
@@ -6609,7 +6609,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 综合4（10分）",
       "type": "calculation",
       "typeLabel": "原理与手算题",
-      "pptRef": "ch04-kmp.ppt S1–S25 · ch04-string.ppt S42",
+      "pptRef": "ch04-kmp.ppt S1–S26 · ch04-string.ppt S42",
       "title": "KMP 算法原理解述与模式串 `'abaabcabc'` 手算 `next` 数组",
       "stem": "请用自己的语言描述字符串匹配中的 **KMP 算法**，并设模式串为 `'abaabcabc'`，请求 `next` 数组的值（写出详细过程）。",
       "triggers": [
@@ -6749,7 +6749,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 综合5（10分）",
       "type": "calculation",
       "typeLabel": "画图与遍历题",
-      "pptRef": "final-review.pptx S78–S79 · ch06-tree.ppt S112",
+      "pptRef": "final-review.pptx S78–S79 · ch06-tree.ppt S111",
       "title": "由前序 `ABDFHCEG` 与中序 `HFDBACEG` 还原二叉树并求后序",
       "stem": "已知某二叉树的前序序列为 `ABDFHCEG`，中序序列为 `HFDBACEG`，请画出该二叉树并写出其后序序列。",
       "triggers": [
@@ -6861,7 +6861,7 @@
       "sourceBadge": "2022–2023 A卷闭卷(654) 综合6（10分）· 教材P207 3-6",
       "type": "calculation",
       "typeLabel": "画图与编码题",
-      "pptRef": "ch06-tree.ppt S118, S124–S132（书面作业 3-6）· final-review.pptx S87–S91",
+      "pptRef": "ch06-tree.ppt S117, S123–S131（书面作业 3-6）· final-review.pptx S87–S91",
       "title": "8 字母频率构造规范哈夫曼树与前缀编码（WPL = 2.61）",
       "stem": "假设用于通讯的电文仅由 8 个字母 `A, B, C, D, E, F, G, H` 组成，字母在电文中出现的频率分别为：`0.07, 0.19, 0.02, 0.06, 0.32, 0.03, 0.21, 0.10`。请为这 8 个字母设计哈夫曼编码。",
       "triggers": [
@@ -7275,7 +7275,7 @@
       "sourceBadge": "2022–2023 A卷开卷(592) 填空15–17（6分）",
       "type": "short_answer",
       "typeLabel": "读图与算法对比题",
-      "pptRef": "final-review.pptx S37/S122–S124 · ch07-graph.ppt S98",
+      "pptRef": "final-review.pptx S37/S122–S124 · ch07-graph.ppt S100",
       "title": "串子串拼接、链栈读图 & Kruskal vs Prim 第二步差异边判定",
       "stem": "1. （填 15）设串 `s1 = \"ABCDEFG\"`, `s2 = \"PQRST\"`，`con(x,y)` 连接两串，`len(s)` 求长度，`subs(s,i,j)` 返回从 1-based 序号 `i` 开始的 `j` 个字符。求 `con(subs(s1, 2, len(s2)), subs(s1, len(s2), 2))`。\n2. （填 16）图示带头结点的链栈 `top → [头结点] → [8] → [4] → ... → [6 | ∧]`，栈顶元素是 `______`。\n3. （填 17）带权无向图 4 个顶点 `V1..V4`，6 条边权分别为 `(V1,V2)=10, (V1,V3)=9, (V1,V4)=5, (V2,V3)=8, (V2,V4)=11, (V3,V4)=8`。求哪一条边可能在 **Kruskal 算法第二步**被选中，但**不会在 Prim 算法（从 `V4` 开始）第二步**被选中？",
       "triggers": [
@@ -7456,7 +7456,7 @@
       "sourceBadge": "2022–2023 A卷开卷(592) 填空18–20（6分）",
       "type": "short_answer",
       "typeLabel": "代码填空题",
-      "pptRef": "final-review.pptx S28–S29 · ch02-linear-list.ppt S75",
+      "pptRef": "final-review.pptx S28–S29 · ch02-linear-list.ppt S71",
       "title": "约瑟夫环循环链表代码填空精讲",
       "stem": "编号 $1..N$ 的人围坐一圈，每人持密码 `key`。初始上限 `m=20`，报到 `m` 出列并以出列者密码更新 `m`，补全空 18–20：\n\n```c\nwhile (i < N) {\n    int k = 0;\n    // 通过不停跳转 pre 找到下一个要出列结点的前驱\n    while (pre->next != NULL && k < m - 1) {\n        pre = ____18____;\n        k++;\n    }\n    rear = pre->next;       // rear 指向准备出列的结点\n    pre->next = ____19____; // 把结点出列\n    if (rear == head->next) head->next = rear->next;\n    m = ____20____;         // 更新 m 密码数值\n    printf(\"%d\\n\", rear->id);\n    i++;\n}\n```",
       "triggers": [
@@ -7676,7 +7676,7 @@
       "sourceBadge": "2022–2023 A卷开卷(592) 填空24–25（4分）",
       "type": "short_answer",
       "typeLabel": "代码填空题",
-      "pptRef": "final-review.pptx S74 · ch06-tree.ppt S128",
+      "pptRef": "final-review.pptx S74 · ch06-tree.ppt S127",
       "title": "递归统计二叉树最大宽度 `calculatewide` 代码填空",
       "stem": "已知高度为 `H < 100` 的二叉树存于 `bt`，数组 `wide[w]` 记录第 `w` 层的结点数，下面程序计算最大宽度 `maxwidth`，补全空 24–25：\n\n```c\nint maxwidth = 0, wide[100] = {0};\nvoid calculatewide(bitree bt, int w) {\n    if (bt != NULL) {\n        wide[w]++;\n        calculatewide(bt->LChild, w + 1);\n        calculatewide(____24____);\n    }\n}\ncalculatewide(bt, 1);\nfor (int j = 1; j <= H; j++)\n    if (wide[j] > maxwidth) maxwidth = ____25____;\n```",
       "triggers": [
@@ -7793,7 +7793,7 @@
       "sourceBadge": "2022–2023 A卷开卷(592) 计算1（10分）",
       "type": "calculation",
       "typeLabel": "计算与填表题",
-      "pptRef": "ch07-graph.ppt S128–S148 · final-review.pptx S92",
+      "pptRef": "ch07-graph.ppt S131–S151 · final-review.pptx S92",
       "title": "12 项工序 AOE 网关键路径计算及 E 工序迟滞 4 天影响分析",
       "stem": "某公司系统集成业务涉及 12 项基本工序（A–L），各工序所需天数及紧前工序如下表：\n\n| 工序 | A | B | C | D | E | F | G | H | I | J | K | L |\n| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| 所需天数 | 3 | 4 | 2 | 5 | 4 | 6 | 2 | 4 | 3 | 3 | 3 | 4 |\n| 前序工序 | — | — | — | A | B,C | B,C | D,E | D,E | G,F | G,F | H,I | H,J |\n\n**问**：当 **E 工序迟滞了 4 天（即实际耗费 8 天）**时，整个业务实际需要多少天？请用表格形式列出所需计算的量（$ES, EF, LS, LF, TF$）并填写表格。",
       "triggers": [
@@ -7961,7 +7961,7 @@
       "sourceBadge": "2022–2023 A卷开卷(592) 计算2（10分）",
       "type": "calculation",
       "typeLabel": "栈追踪填表题",
-      "pptRef": "ch03-stack-queue.ppt S45 · final-review.pptx S34",
+      "pptRef": "ch03-stack-queue.ppt S46 · final-review.pptx S34",
       "title": "4×4 迷宫机器人用栈按「东南西北」顺序从 A 到 P 的栈状态演化表",
       "stem": "迷宫入口 `A`、出口 `P`，4×4 网格如下（黑格为墙：`D, I, K, L, M`；白格为通道）：\n- 第 1 行：`A, B, C, [墙D]`\n- 第 2 行：`E, F, G, H`\n- 第 3 行：`[墙I], J, [墙K], [墙L]`\n- 第 4 行：`[墙M], N, O, P`\n\n程序用栈控制机器人：每步从栈中弹出栈顶元素进入该格，并将当前位置的后续可行相邻格压入栈，使机器人按**东 → 南 → 西 → 北**的优先顺序行走（如 `A→B` 优先于 `A→E`），直至从栈中取出 `P` 结束。试填表描述每一步后的栈内元素（栈底在左）。",
       "triggers": [
@@ -8087,7 +8087,7 @@
       "sourceBadge": "2022–2023 A卷开卷(592) 设计1（10分）",
       "type": "comprehensive",
       "typeLabel": "算法设计题",
-      "pptRef": "final-review.pptx S87–S91 · ch06-tree.ppt S185",
+      "pptRef": "final-review.pptx S87–S91 · ch06-tree.ppt S184",
       "title": "设计题：利用哈夫曼编码将报告文件 `huiyi.data` 压缩为 `yasuo.data`",
       "stem": "给定二十大会议报告文件 `huiyi.data` 及报告中出现过的每个文字及其频次，根据书本所学知识设计算法把 `huiyi.data` 内容压缩成文件 `yasuo.data`。请：\n1. 设计相应数据结构（3 分）；\n2. 用伪代码描述所设计的算法，并体现数据结构的使用方式（7 分）。",
       "triggers": [
@@ -8239,7 +8239,7 @@
       "sourceBadge": "2022–2023 A卷开卷(592) 设计2（10分）",
       "type": "comprehensive",
       "typeLabel": "算法设计题",
-      "pptRef": "final-review.pptx S126 · ch07-graph.ppt S110–S125",
+      "pptRef": "final-review.pptx S126 · ch07-graph.ppt S112–S128",
       "title": "设计题：24 景点公园必经 A 点的最省时路线算法（Dijkstra）",
       "stem": "公园共有 24 个景点（入口和出口分别作为一个景点），通道连接部分景点且全图连通，已知每条通道步行耗时（正权）。张三带朋友游玩只挑选了必去的 `A` 景点，需要求**从入口出发、经过 `A` 景点、最后到达出口**的最省时走法。请设计数据结构（3 分）并用伪代码描述算法（7 分）。",
       "triggers": [
@@ -8405,7 +8405,7 @@
       "sourceBadge": "2022–2023 A卷开卷(592) 设计3（10分）",
       "type": "comprehensive",
       "typeLabel": "算法设计题",
-      "pptRef": "final-review.pptx S34–S37 · ch03-stack-queue.ppt S42",
+      "pptRef": "final-review.pptx S34–S37 · ch03-stack-queue.ppt S43",
       "title": "设计题：编译器成对关键词（`while..end`, `for..end`, `if..else`）语法合法性检查",
       "stem": "日常编程中存在成对关键词（如 `while ... end`、`for ... end`、`if ... else` 等）。编译器需要设计算法对计算机语句中「关键词成对出现」的语法进行合法性判断。请设计数据结构（3 分）并用伪代码描述算法（7 分）。",
       "triggers": [

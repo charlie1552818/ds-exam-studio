@@ -46,7 +46,7 @@ export const STUDY_INDEX: StudyIndex = {
     ],
     "verifiedQuotesCount": 279,
     "wordParagraphsIndexed": 16824,
-    "pptSlidesIndexed": 980
+    "pptSlidesIndexed": 977
   },
   "chapters": [
     {
