@@ -16,6 +16,8 @@ import {
   Presentation,
   Printer,
   Search,
+  Sigma,
+  Target,
   Trash2,
 } from 'lucide-react';
 import type {
@@ -177,7 +179,9 @@ interface KnowledgeFrameworkProps {
   mindMapReturnNonce?: number;
   onClearResume: () => void;
   onExportNotesMd: () => void;
-  onSwitchView: (view: 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader') => void;
+  onSwitchView: (view: 'framework' | 'knowledge' | 'formulas' | 'problems' | 'mockbank' | 'reader') => void;
+  onOpenFormulasView: (sub: 'topics' | 'formulas', topicId?: string) => void;
+  onLaunchTreeGraph65: () => void;
   onJumpToCard: (cardId: string) => void;
   onJumpToProblem: (problemId: string) => void;
   onJumpToChapterCards: (chapterId: string) => void;
@@ -206,6 +210,8 @@ export function KnowledgeFramework({
   onClearResume,
   onExportNotesMd,
   onSwitchView,
+  onOpenFormulasView,
+  onLaunchTreeGraph65,
   onJumpToCard,
   onJumpToProblem,
   onJumpToChapterCards,
@@ -614,6 +620,44 @@ export function KnowledgeFramework({
             打开检索与资料 <ArrowRight size={14} aria-hidden="true" />
           </span>
         </a>
+      </section>
+
+      {/* Featured Formulas & 11 Special Topics Banner (65%+ Tree & Graph Weight) */}
+      <section className="ft-home-banner no-print" aria-label="全书公式与高频专题入口">
+        <div className="ft-home-banner__copy">
+          <span className="eyebrow">全新板块 · 树与图占 65%+ 核心比重</span>
+          <h2 className="ft-home-banner__title">
+            全书 37 条核心公式大全 · 11 大独立专题 · C 指针代码挖空自测
+          </h2>
+          <p className="ft-home-banner__desc">
+            独立梳理结构/操作/算法全书公式，设 8 大树与图独立专题（二叉树 3 选 2、树后根=二叉树中序、统一 0/1 线索化、哈夫曼、DFS/BFS 辅助空间、Prim/Kruskal、Dijkstra/Floyd、AOV/AOE）与假溢出、KMP/BF 趟数、矩阵行列偏移及全课程共用体汇总。
+          </p>
+        </div>
+        <div className="ft-home-banner__actions">
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            onClick={() => onOpenFormulasView('topics')}
+          >
+            <Sigma size={14} aria-hidden="true" />
+            <span>进入 11 大专题</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onOpenFormulasView('formulas')}
+          >
+            <span>查看 37 条公式总览</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={onLaunchTreeGraph65}
+          >
+            <Target size={14} aria-hidden="true" />
+            <span>树与图 65% 重心专练</span>
+          </button>
+        </div>
       </section>
 
       {/* Quick Start Shortcuts + Resource Links */}

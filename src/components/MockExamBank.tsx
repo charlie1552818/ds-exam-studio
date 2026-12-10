@@ -296,6 +296,7 @@ interface MockExamBankProps {
   initialQuestionIdx?: number;
   initialTab?: BankTab;
   initialJumpNonce?: number;
+  externalDrill?: { nonce: number; title: string; questionIds: string[] } | null;
   practiceState: MockPracticeState;
   srsState: SrsStateMap;
   resumeState: ResumeState;
@@ -355,6 +356,7 @@ export function MockExamBank({
   initialQuestionIdx,
   initialTab,
   initialJumpNonce,
+  externalDrill,
   practiceState,
   srsState,
   resumeState,
@@ -430,11 +432,40 @@ export function MockExamBank({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const quizAreaRef = useRef<HTMLDivElement | null>(null);
+  const lastExternalDrillNonceRef = useRef<number>(0);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
     window.setTimeout(() => setToastMsg(null), 2200);
   };
+
+  // React to custom sprint drills launched from 「公式与专题」 (65% Tree+Graph / per-topic)
+  useEffect(() => {
+    if (!externalDrill || !dataset) return;
+    if (externalDrill.nonce === lastExternalDrillNonceRef.current) return;
+    lastExternalDrillNonceRef.current = externalDrill.nonce;
+
+    const byId = new Map<string, MockQuestion>();
+    dataset.questions.forEach((q) => byId.set(q.id, q));
+    const picked = externalDrill.questionIds
+      .map((id) => byId.get(id))
+      .filter((x): x is MockQuestion => Boolean(x));
+    if (picked.length === 0) return;
+
+    const nextSid = 2000 + (externalDrill.nonce % 9000);
+    onStartNewRound(nextSid, picked.map((q) => q.dedupeKey));
+    setCustomSessionId(nextSid);
+    setCustomSessionIds(picked.map((q) => q.id));
+    setCustomSessionTitle(externalDrill.title);
+    setBankTab('custom');
+    setCurIndex(0);
+    setLastSubmission(null);
+    setShowAnswerMap({});
+    showToast(`已载入：${externalDrill.title}`);
+    window.setTimeout(() => {
+      quizAreaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }, [externalDrill, dataset, onStartNewRound]);
 
   // React to deep jumps from KnowledgeFramework / Topbar SRS badge / Resume
   useEffect(() => {

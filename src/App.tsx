@@ -10,6 +10,7 @@ import {
   Network,
   RefreshCw,
   Search,
+  Sigma,
   Sun,
   X,
 } from 'lucide-react';
@@ -32,6 +33,7 @@ import type {
   UserAnnotationState,
 } from './types';
 import { SkeletonCards, ToastNotice, UsageTipPopover } from './components/UiPrimitives';
+import type { FormulasSubTab, TopicDrillSpec } from './components/FormulasTopicsHub';
 import { WeChatNoticeBanner } from './components/WeChatNoticeBanner';
 import { ExamCountdownPopover } from './components/ExamCountdownWidget';
 import { fetchJsonCached } from './utils/corpusCache';
@@ -57,6 +59,9 @@ const KnowledgeFramework = lazy(() =>
 const KnowledgeStudio = lazy(() =>
   import('./components/KnowledgeStudio').then((m) => ({ default: m.KnowledgeStudio })),
 );
+const FormulasTopicsHub = lazy(() =>
+  import('./components/FormulasTopicsHub').then((m) => ({ default: m.FormulasTopicsHub })),
+);
 const ProblemWalkthrough = lazy(() =>
   import('./components/ProblemWalkthrough').then((m) => ({ default: m.ProblemWalkthrough })),
 );
@@ -80,7 +85,7 @@ const STORAGE_KEY = 'ds-exam-studio-annotations-v1';
 const MOCK_STORAGE_KEY = 'ds-exam-studio-quiz-v1';
 const THEME_STORAGE_KEY = 'ds-exam-studio-theme-v1';
 
-type WorkspaceView = 'framework' | 'knowledge' | 'problems' | 'mockbank' | 'reader';
+type WorkspaceView = 'framework' | 'knowledge' | 'formulas' | 'problems' | 'mockbank' | 'reader';
 type ThemeMode = 'light' | 'dark';
 
 function detectInitialTheme(): ThemeMode {
@@ -118,6 +123,13 @@ const NAV_ITEMS: Array<{
     icon: BookOpen,
   },
   {
+    id: 'formulas',
+    label: '公式专题',
+    shortLabel: '专题',
+    title: '全书 37 条公式总览与 11 大高频专题（树与图 65% 重心 + C 指针代码挖空自测）',
+    icon: Sigma,
+  },
+  {
     id: 'problems',
     label: '真题精讲',
     shortLabel: '真题',
@@ -146,6 +158,7 @@ function readUrlParams() {
   const view: WorkspaceView =
     rawView === 'framework' ||
     rawView === 'knowledge' ||
+    rawView === 'formulas' ||
     rawView === 'problems' ||
     rawView === 'mockbank' ||
     rawView === 'reader'
@@ -159,6 +172,9 @@ function readUrlParams() {
     rawMode === 'practice' || rawMode === 'blind' ? rawMode : 'guided';
   const rawTopic = params.get('topic') || '';
   const topic = rawTopic && MIND_MAP_HOTSPOT_BY_ID[rawTopic] ? rawTopic : null;
+  const spec = params.get('spec') || 'topic-bt-props-unique';
+  const rawSub = params.get('sub');
+  const formulasSub: FormulasSubTab = rawSub === 'formulas' ? 'formulas' : 'topics';
   const rawTab = params.get('tab');
   const readerTab: 'search' | 'ppt' | 'notesPdf' | 'materials' | 'notes' | undefined =
     rawTab === 'search' ||
@@ -168,7 +184,7 @@ function readUrlParams() {
     rawTab === 'notes'
       ? rawTab
       : undefined;
-  return { view, chapter, card, problem, mode, topic, readerTab };
+  return { view, chapter, card, problem, mode, topic, spec, formulasSub, readerTab };
 }
 
 function loadUserState(): UserAnnotationState {
@@ -263,10 +279,11 @@ export default function App() {
     return loaded;
   }, [fullStudyData]);
 
-  // Lazy-load full studyData.json for views that render textbook highlights, cards, problems, or quiz answer folios
+  // Lazy-load full studyData.json for views that render textbook highlights, cards, formulas/topics, problems, or quiz answer folios
   useEffect(() => {
     if (
       (activeView === 'knowledge' ||
+        activeView === 'formulas' ||
         activeView === 'problems' ||
         activeView === 'mockbank' ||
         activeView === 'reader') &&
@@ -305,6 +322,13 @@ export default function App() {
 
   // Cross-view deep links
   const [focusedTopicId, setFocusedTopicId] = useState<string | null>(initial.topic);
+  const [selectedSpecialTopicId, setSelectedSpecialTopicId] = useState<string>(initial.spec);
+  const [formulasSubTab, setFormulasSubTab] = useState<FormulasSubTab>(initial.formulasSub);
+  const [externalDrill, setExternalDrill] = useState<{
+    nonce: number;
+    title: string;
+    questionIds: string[];
+  } | null>(null);
   const [mindMapReturnId, setMindMapReturnId] = useState<string | undefined>(undefined);
   const [mindMapReturnNonce, setMindMapReturnNonce] = useState<number>(0);
   const [readerSeedQuery, setReaderSeedQuery] = useState<string>('');
@@ -422,13 +446,28 @@ export default function App() {
       if (focusedTopicId) params.set('topic', focusedTopicId);
       else if (selectedCardId) params.set('card', selectedCardId);
     }
+    if (activeView === 'formulas') {
+      params.set('sub', formulasSubTab);
+      if (formulasSubTab === 'topics' && selectedSpecialTopicId) {
+        params.set('spec', selectedSpecialTopicId);
+      }
+    }
     if (activeView === 'problems' && selectedProblemId) {
       params.set('problem', selectedProblemId);
       params.set('mode', studyMode);
     }
     const nextUrl = `${window.location.pathname}?${params.toString()}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [activeView, selectedChapter, selectedCardId, focusedTopicId, selectedProblemId, studyMode]);
+  }, [
+    activeView,
+    selectedChapter,
+    selectedCardId,
+    focusedTopicId,
+    formulasSubTab,
+    selectedSpecialTopicId,
+    selectedProblemId,
+    studyMode,
+  ]);
 
   // Persist localStorage keys (exact formats preserved)
   useEffect(() => {
@@ -642,7 +681,12 @@ export default function App() {
   }, [activeView, manifest, manifestLoading, manifestError, fetchManifest]);
 
   useEffect(() => {
-    if (activeView === 'mockbank' && !mockDataset && !mockLoading && !mockError) {
+    if (
+      (activeView === 'mockbank' || activeView === 'formulas') &&
+      !mockDataset &&
+      !mockLoading &&
+      !mockError
+    ) {
       void fetchMockExams();
     }
   }, [activeView, mockDataset, mockLoading, mockError, fetchMockExams]);
@@ -1308,6 +1352,7 @@ export default function App() {
   }, []);
 
   const handleJumpToChapterQuiz = useCallback((chapterId: string) => {
+    setExternalDrill(null);
     setMockSeedPaperId(undefined);
     setMockSeedQuestionIdx(undefined);
     setMockSeedTab(undefined);
@@ -1318,6 +1363,7 @@ export default function App() {
   }, []);
 
   const handleJumpToPaper = useCallback((paperId: number, questionIdx?: number) => {
+    setExternalDrill(null);
     setMockSeedChapter(undefined);
     setMockSeedTab('paper');
     setMockSeedPaperId(paperId);
@@ -1328,6 +1374,7 @@ export default function App() {
   }, []);
 
   const handleJumpToSrsReview = useCallback(() => {
+    setExternalDrill(null);
     setMockSeedChapter(undefined);
     setMockSeedPaperId(undefined);
     setMockSeedQuestionIdx(undefined);
@@ -1336,6 +1383,115 @@ export default function App() {
     setActiveView('mockbank');
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  const handleOpenFormulasView = useCallback((sub: FormulasSubTab, topicId?: string) => {
+    setFormulasSubTab(sub);
+    if (topicId) setSelectedSpecialTopicId(topicId);
+    setActiveView('formulas');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleLaunchTopicDrill = useCallback(
+    async (spec: TopicDrillSpec) => {
+      let ds = mockDataset;
+      if (!ds) {
+        try {
+          ds = await fetchJsonCached<MockExamDataset>(
+            'mock-exams',
+            `${import.meta.env.BASE_URL}mock-exams.json`,
+          );
+          setMockDataset(ds);
+        } catch {
+          flashToast('题库加载失败，请稍后重试');
+          return;
+        }
+      }
+
+      const pickShuffled = <T,>(arr: T[], limit: number): T[] => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, limit);
+      };
+
+      let picked: MockQuestion[] = [];
+      let title = '';
+
+      if (spec.mode === 'tree_graph_65') {
+        // 66.7% Tree + Graph (13 Ch6 + 7 Ch7 = 20 qs) + 33.3% Linear/String/Matrix/Sort (10 qs)
+        const ch6Pool = ds.questions.filter((q) => q.chapterId === 'ch6');
+        const ch7Pool = ds.questions.filter((q) => q.chapterId === 'ch7');
+        const otherPool = ds.questions.filter(
+          (q) => q.chapterId !== 'ch6' && q.chapterId !== 'ch7',
+        );
+        const pickBalanced = (pool: MockQuestion[], count: number) => {
+          const obj = pool.filter((q) => Boolean(q.answerKeys?.length));
+          const subj = pool.filter((q) => !q.answerKeys?.length);
+          const objCount = Math.min(obj.length, Math.round(count * 0.75));
+          const subjCount = Math.min(subj.length, count - objCount);
+          const selected = [...pickShuffled(obj, objCount), ...pickShuffled(subj, subjCount)];
+          if (selected.length < count) {
+            const used = new Set(selected.map((q) => q.id));
+            const extra = pickShuffled(
+              pool.filter((q) => !used.has(q.id)),
+              count - selected.length,
+            );
+            selected.push(...extra);
+          }
+          return selected;
+        };
+        const tg20 = [...pickBalanced(ch6Pool, 13), ...pickBalanced(ch7Pool, 7)];
+        const rest10 = pickBalanced(otherPool, 10);
+        picked = pickShuffled([...tg20, ...rest10], 30);
+        title = `树与图 65% 重心综合专练（树图 ${tg20.length} 题 + 基础 ${rest10.length} 题）`;
+      } else if (spec.mode === 'tree_graph_100') {
+        const ch6Pool = ds.questions.filter((q) => q.chapterId === 'ch6');
+        const ch7Pool = ds.questions.filter((q) => q.chapterId === 'ch7');
+        picked = pickShuffled([...pickShuffled(ch6Pool, 18), ...pickShuffled(ch7Pool, 12)], 30);
+        title = `树与图 100% 专项猛攻（${picked.length} 题）`;
+      } else {
+        const mod = await import('./data/formulasTopicsData');
+        const topic = mod.SPECIAL_TOPICS.find((t) => t.id === spec.topicId);
+        if (!topic) return;
+        const chSet = new Set(topic.drillRule.chapters);
+        let rx: RegExp | null = null;
+        try {
+          rx = new RegExp(topic.drillRule.pattern, 'i');
+        } catch {
+          rx = null;
+        }
+        const pool = ds.questions.filter((q) => {
+          if (!chSet.has(q.chapterId)) return false;
+          if (!rx) return true;
+          const hay = `${q.stemMarkdown} ${q.answerMarkdown} ${q.options.map((o) => o.text).join(' ')}`;
+          return rx.test(hay);
+        });
+        picked = pickShuffled(pool, topic.drillRule.maxCount);
+        title = `专题专练 · ${topic.shortTitle}（${picked.length} 题）`;
+      }
+
+      if (picked.length === 0) {
+        flashToast('未匹配到该专题配套题，请切换其他专题');
+        return;
+      }
+
+      setMockSeedChapter(undefined);
+      setMockSeedPaperId(undefined);
+      setMockSeedQuestionIdx(undefined);
+      setMockSeedTab(undefined);
+      setMockJumpNonce(0);
+      setExternalDrill({
+        nonce: Date.now(),
+        title,
+        questionIds: picked.map((q) => q.id),
+      });
+      setActiveView('mockbank');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [mockDataset, flashToast],
+  );
 
   const solvedCount = useMemo(
     () => Object.values(userState.solvedProblems).filter(Boolean).length,
@@ -1682,6 +1838,8 @@ export default function App() {
                 onClearResume={handleClearResume}
                 onExportNotesMd={handleExportNotesMd}
                 onSwitchView={setActiveView}
+                onOpenFormulasView={handleOpenFormulasView}
+                onLaunchTreeGraph65={() => void handleLaunchTopicDrill({ mode: 'tree_graph_65' })}
                 onJumpToCard={handleJumpToCard}
                 onJumpToProblem={handleJumpToProblem}
                 onJumpToChapterCards={handleJumpToChapterCards}
@@ -1720,6 +1878,25 @@ export default function App() {
               ) : (
                 <SkeletonCards count={4} label="正在载入 24 张考纲精读卡片…" />
               ))}
+
+            {activeView === 'formulas' && (
+              <FormulasTopicsHub
+                cards={fullStudyData?.knowledgeCards ?? []}
+                problemIndex={STUDY_INDEX.problemIndex}
+                userState={userState}
+                mockDataset={mockDataset}
+                activeSubTab={formulasSubTab}
+                selectedTopicId={selectedSpecialTopicId}
+                onChangeSubTab={setFormulasSubTab}
+                onSelectTopic={setSelectedSpecialTopicId}
+                onToggleChecked={handleToggleChecked}
+                onUpdateCustomNote={handleUpdateCustomNote}
+                onOpenContext={handleOpenContext}
+                onOpenPptRef={handleOpenPptRef}
+                onJumpToProblem={handleJumpToProblem}
+                onLaunchDrill={(spec) => void handleLaunchTopicDrill(spec)}
+              />
+            )}
 
             {activeView === 'problems' &&
               (fullStudyData ? (
@@ -1762,6 +1939,7 @@ export default function App() {
                 initialQuestionIdx={mockSeedQuestionIdx}
                 initialTab={mockSeedTab}
                 initialJumpNonce={mockJumpNonce}
+                externalDrill={externalDrill}
                 practiceState={mockPractice}
                 srsState={srsState}
                 resumeState={resumeState}
