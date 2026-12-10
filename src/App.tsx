@@ -889,6 +889,7 @@ export default function App() {
         return {
           ...prev,
           selfRatings: { ...prev.selfRatings, [dedupeKey]: rating },
+          submittedKeys: { ...prev.submittedKeys, [dedupeKey]: true },
           doneKeys: { ...prev.doneKeys, [dedupeKey]: true },
           attemptHistory: {
             ...prev.attemptHistory,
@@ -905,19 +906,33 @@ export default function App() {
     [],
   );
 
+  const handleMarkSubjectiveDone = useCallback((dedupeKey: string) => {
+    setMockPractice((prev) => {
+      if (prev.doneKeys[dedupeKey] && prev.submittedKeys[dedupeKey]) return prev;
+      return {
+        ...prev,
+        doneKeys: { ...prev.doneKeys, [dedupeKey]: true },
+        submittedKeys: { ...prev.submittedKeys, [dedupeKey]: true },
+      };
+    });
+  }, []);
+
   const handleResetQuestionRound = useCallback((dedupeKey: string) => {
     setMockPractice((prev) => {
       const nextSel = { ...prev.selectedOptions };
       const nextSub = { ...prev.submittedKeys };
       const nextRate = { ...prev.selfRatings };
+      const nextDone = { ...prev.doneKeys };
       delete nextSel[dedupeKey];
       delete nextSub[dedupeKey];
       delete nextRate[dedupeKey];
+      delete nextDone[dedupeKey];
       return {
         ...prev,
         selectedOptions: nextSel,
         submittedKeys: nextSub,
         selfRatings: nextRate,
+        doneKeys: nextDone,
       };
     });
   }, []);
@@ -1008,6 +1023,12 @@ export default function App() {
               };
               nextHistory[q.dedupeKey] = [rec, ...(nextHistory[q.dedupeKey] ?? [])].slice(0, 30);
             }
+          } else if (!hasObj) {
+            const noteTxt = prev.selfNotes[q.dedupeKey]?.trim() ?? '';
+            if (prev.selfRatings[q.dedupeKey] || noteTxt.length > 0) {
+              nextSubmitted[q.dedupeKey] = true;
+              nextDone[q.dedupeKey] = true;
+            }
           }
         }
 
@@ -1040,10 +1061,12 @@ export default function App() {
       const nextSel = { ...prev.selectedOptions };
       const nextSub = { ...prev.submittedKeys };
       const nextRate = { ...prev.selfRatings };
+      const nextDone = { ...prev.doneKeys };
       for (const dk of dedupeKeys) {
         delete nextSel[dk];
         delete nextSub[dk];
         delete nextRate[dk];
+        delete nextDone[dk];
       }
       const nextRound = (prev.paperRounds[paperId] ?? 1) + 1;
       return {
@@ -1051,16 +1074,28 @@ export default function App() {
         selectedOptions: nextSel,
         submittedKeys: nextSub,
         selfRatings: nextRate,
+        doneKeys: nextDone,
         paperRounds: { ...prev.paperRounds, [paperId]: nextRound },
       };
     });
   }, []);
 
   const handleUpdateMockSelfNote = useCallback((dedupeKey: string, note: string) => {
-    setMockPractice((prev) => ({
-      ...prev,
-      selfNotes: { ...prev.selfNotes, [dedupeKey]: note },
-    }));
+    setMockPractice((prev) => {
+      const trimmed = note.trim();
+      const nextDone = { ...prev.doneKeys };
+      const nextSub = { ...prev.submittedKeys };
+      if (trimmed.length > 0) {
+        nextDone[dedupeKey] = true;
+        nextSub[dedupeKey] = true;
+      }
+      return {
+        ...prev,
+        selfNotes: { ...prev.selfNotes, [dedupeKey]: note },
+        doneKeys: nextDone,
+        submittedKeys: nextSub,
+      };
+    });
   }, []);
 
   const handleExportUnifiedBackup = useCallback(() => {
@@ -1739,6 +1774,7 @@ export default function App() {
                 onRecordOptionSelect={handleRecordOptionSelect}
                 onSubmitMultiOption={handleSubmitMultiOption}
                 onRecordSubjective={handleRecordSubjective}
+                onMarkSubjectiveDone={handleMarkSubjectiveDone}
                 onResetQuestionRound={handleResetQuestionRound}
                 onSubmitExamRound={handleSubmitExamRound}
                 onStartNewRound={handleStartNewRound}

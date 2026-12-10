@@ -441,9 +441,9 @@ export const STUDY_INDEX: StudyIndex = {
       "id": "exam654-comp-6",
       "chapterId": "ch6",
       "title": "8 字母频率构造规范哈夫曼树与前缀编码（WPL = 2.61）",
-      "sourceBadge": "2022–2023 A卷闭卷(654) 综合6（10分）",
+      "sourceBadge": "2022–2023 A卷闭卷(654) 综合6（10分）· 教材P207 3-6",
       "typeLabel": "画图与编码题",
-      "searchText": "8 字母频率构造规范哈夫曼树与前缀编码（WPL = 2.61） 2022–2023 A卷闭卷(654) 综合6（10分） 画图与编码题"
+      "searchText": "8 字母频率构造规范哈夫曼树与前缀编码（WPL = 2.61） 2022–2023 A卷闭卷(654) 综合6（10分）· 教材P207 3-6 画图与编码题"
     },
     {
       "id": "exam592-fill-bt-glist",

@@ -1,25 +1,353 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { ExternalLink, Image as ImageIcon, Layers } from 'lucide-react';
 import type { DiagramType } from '../types';
+
+const BASE_URL = import.meta.env.BASE_URL || '/';
+const matUrl = (rel: string) => `${BASE_URL}${rel.replace(/^\/+/, '')}`;
+
+interface OriginalSlideAsset {
+  id: string;
+  tabLabel: string;
+  src: string;
+  caption: string;
+  alt: string;
+}
+
+interface OriginalDiagramShellProps {
+  title: string;
+  badge?: string;
+  originals: OriginalSlideAsset[];
+  defaultMode: 'original' | 'interactive';
+  interactiveLabel?: string;
+  interactiveNode?: ReactNode;
+}
+
+function OriginalDiagramShell({
+  title,
+  badge,
+  originals,
+  defaultMode,
+  interactiveLabel = '交互图解',
+  interactiveNode,
+}: OriginalDiagramShellProps) {
+  const hasInteractive = Boolean(interactiveNode);
+  const [mode, setMode] = useState<'original' | 'interactive'>(
+    defaultMode === 'original' || !hasInteractive ? 'original' : 'interactive',
+  );
+  const [origIdx, setOrigIdx] = useState(0);
+  const activeOrig = originals[Math.min(origIdx, originals.length - 1)];
+
+  return (
+    <figure className="diagram-card diagram-card--dual">
+      <div className="diagram-card__head">
+        <div className="diagram-card__title-wrap">
+          <span>{title}</span>
+          {badge && <span className="tag tag--accent">{badge}</span>}
+        </div>
+        <div className="diagram-mode-switch" role="tablist" aria-label="图解切换">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'original'}
+            className={mode === 'original' ? 'btn btn--primary btn--xs' : 'btn btn--secondary btn--xs'}
+            onClick={() => setMode('original')}
+          >
+            <ImageIcon size={13} aria-hidden="true" />
+            <span>{originals.length > 1 ? `原卷 / 原PPT原图（${originals.length}）` : '原卷 / 原PPT原图'}</span>
+          </button>
+          {hasInteractive && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'interactive'}
+              className={mode === 'interactive' ? 'btn btn--primary btn--xs' : 'btn btn--secondary btn--xs'}
+              onClick={() => setMode('interactive')}
+            >
+              <Layers size={13} aria-hidden="true" />
+              <span>{interactiveLabel}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {mode === 'original' && activeOrig ? (
+        <div className="diagram-orig-body">
+          {originals.length > 1 && (
+            <div className="diagram-orig-tabs" role="tablist" aria-label="选择原图页">
+              {originals.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === origIdx}
+                  className={idx === origIdx ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                  onClick={() => setOrigIdx(idx)}
+                >
+                  {item.tabLabel}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="diagram-orig-frame">
+            <a
+              href={matUrl(activeOrig.src)}
+              target="_blank"
+              rel="noreferrer"
+              className="diagram-orig-link"
+              title="点击新窗口查看高清原图"
+            >
+              <img
+                src={matUrl(activeOrig.src)}
+                alt={activeOrig.alt}
+                className="diagram-orig-img"
+                loading="lazy"
+              />
+            </a>
+          </div>
+          <figcaption className="diagram-orig-caption">
+            <span>{activeOrig.caption}</span>
+            <a
+              href={matUrl(activeOrig.src)}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn--ghost btn--xs"
+            >
+              <ExternalLink size={12} aria-hidden="true" />
+              <span>新窗口看原图</span>
+            </a>
+          </figcaption>
+        </div>
+      ) : (
+        <div className="diagram-interactive-slot">{interactiveNode}</div>
+      )}
+    </figure>
+  );
+}
 
 export function DiagramRenderer({ type }: { type?: DiagramType }) {
   if (!type) return null;
   switch (type) {
+    case 'lower_tri_654':
+      return (
+        <OriginalDiagramShell
+          title="原卷与原PPT图示 · A卷654 综1：0-based 下三角矩阵压缩映射"
+          badge="原卷P5 + 课件P23"
+          defaultMode="original"
+          originals={[
+            {
+              id: 'exam654-p5',
+              tabLabel: 'A卷654 第5页原卷图',
+              src: 'materials/exam-crops/exam654-p5-lower-tri.png',
+              alt: 'A卷654 第5页 0-based 下三角矩阵原卷图示',
+              caption: '出处：2022–2023 A卷闭卷(654) 原卷第 5 页（下标明确从 a0,0 起至 an-1,n-1）',
+            },
+            {
+              id: 'ppt-ch05-p23',
+              tabLabel: 'Ch5 PPT 第23页映射公式',
+              src: 'materials/exam-crops/ppt-ch05-p23-lower-tri.png',
+              alt: '第5章原版 PPT 第23页 下三角矩阵压缩公式',
+              caption: '出处：课堂原版 PPT ch05-array-glist.ppt 第 23 页（0-based 下三角压缩映射与末单元存常量 c）',
+            },
+          ]}
+        />
+      );
+    case 'chain_stack_592':
+      return (
+        <OriginalDiagramShell
+          title="原卷与原PPT图示 · A卷592 填16：带头结点链栈栈顶识图"
+          badge="A卷592 原卷实拍"
+          defaultMode="original"
+          originals={[
+            {
+              id: 'exam592-p3-stack',
+              tabLabel: 'A卷592 第3页原卷图',
+              src: 'materials/exam-592-imgs/p03-fill-q15-17.png',
+              alt: 'A卷592 第3页 填16带头结点链栈原卷图',
+              caption: '出处：2022–2023 A卷开卷(592) 原卷第 3 页（填 16 带头结点链栈：栈顶在表头首元结点 8）',
+            },
+            {
+              id: 'ppt-rev-p37',
+              tabLabel: '总复习 PPT P37 链栈定义',
+              src: 'materials/exam-crops/ppt-rev-p37-chain-stack.png',
+              alt: '总复习 PPT 第37页 链栈的存储结构定义',
+              caption: '出处：总复习课件 final-review.pptx 第 37 页（链栈以链头作栈顶，入出栈 O(1)）',
+            },
+          ]}
+        />
+      );
     case 'stack_pop':
-      return <StackPopDiagram />;
+      return (
+        <OriginalDiagramShell
+          title="图示对照 · A卷654 选3：栈态快照与 LIFO 出栈序锁定"
+          badge="含复习PPT原图"
+          defaultMode="interactive"
+          interactiveLabel="本题栈态快照"
+          originals={[
+            {
+              id: 'ppt-rev-p34',
+              tabLabel: '总复习 PPT P34 栈 LIFO 原图',
+              src: 'materials/exam-crops/ppt-rev-p34-stack-lifo.png',
+              alt: '总复习 PPT 第34页 栈的后进先出操作特性原图',
+              caption: '出处：总复习课件 final-review.pptx 第 34 页（栈的操作特性：后进先出 LIFO）',
+            },
+          ]}
+          interactiveNode={<StackPopDiagram />}
+        />
+      );
     case 'sparse_transpose':
-      return <SparseTransposeDiagram />;
+      return (
+        <OriginalDiagramShell
+          title="原卷 & 课堂同题PPT原图 · A卷654 综3：稀疏矩阵快速转置"
+          badge="原卷P6 + Ch5 PPT P71–72 原图"
+          defaultMode="original"
+          interactiveLabel="交互分步追踪 (8步)"
+          originals={[
+            {
+              id: 'exam654-p6',
+              tabLabel: 'A卷654 第6页原卷矩阵 M',
+              src: 'materials/exam-crops/exam654-p6-sparse-m.png',
+              alt: 'A卷654 第6页 6x5 稀疏矩阵 M 原卷图示',
+              caption: '出处：2022–2023 A卷闭卷(654) 原卷第 6 页综合第 3 题原图',
+            },
+            {
+              id: 'ppt-ch05-p71',
+              tabLabel: 'Ch5 PPT P71 同题 num/cpot 原图',
+              src: 'materials/exam-crops/ppt-ch05-p71-fast-transpose.png',
+              alt: '第5章原版 PPT 第71页 完全同数字稀疏矩阵 num 与 cpot 原图',
+              caption: '出处：课堂原版 PPT ch05-array-glist.ppt 第 71 页（与 A卷654 综3 数字完全一致！）',
+            },
+            {
+              id: 'ppt-ch05-p72',
+              tabLabel: 'Ch5 PPT P72 同题箭头落位原图',
+              src: 'materials/exam-crops/ppt-ch05-p72-fast-transpose-arrows.png',
+              alt: '第5章原版 PPT 第72页 稀疏矩阵快速转置箭头落位图',
+              caption: '出处：课堂原版 PPT ch05-array-glist.ppt 第 72 页（一次定位快速转置箭头落位标准示图）',
+            },
+          ]}
+          interactiveNode={<SparseTransposeDiagram />}
+        />
+      );
     case 'kmp_next':
-      return <KmpNextDiagram />;
+      return (
+        <OriginalDiagramShell
+          title="图解与原PPT对照 · A卷654 综4：KMP 模式串 next 推导"
+          badge="含 KMP PPT 原图"
+          defaultMode="interactive"
+          interactiveLabel="本题交互手算 ('abaabcabc')"
+          originals={[
+            {
+              id: 'ppt-kmp-p21',
+              tabLabel: 'KMP PPT P21 NEXT 推导原图',
+              src: 'materials/exam-crops/ppt-kmp-p21-next.png',
+              alt: 'KMP算法.ppt 第21页 NEXT值表推导规则原图',
+              caption: '出处：课堂原版 PPT ch04-kmp.ppt 第 21 页（0-based NEXT 值表逐位推导标准规则）',
+            },
+          ]}
+          interactiveNode={<KmpNextDiagram />}
+        />
+      );
     case 'btree_654':
-      return <BTree654Diagram />;
+      return (
+        <OriginalDiagramShell
+          title="图解与原PPT对照 · A卷654 综5：由先序与中序还原二叉树"
+          badge="含 Ch6 PPT 原图"
+          defaultMode="interactive"
+          interactiveLabel="本题交互还原树 (ABDFHCEG)"
+          originals={[
+            {
+              id: 'ppt-ch06-p133',
+              tabLabel: 'Ch6 PPT P133 遍历还原示图',
+              src: 'materials/exam-crops/ppt-ch06-p133-btree.png',
+              alt: '第6章原版 PPT 第133页 由两遍历序列还原二叉树原图',
+              caption: '出处：课堂原版 PPT ch06-tree.ppt 第 133 页（拆根切分还原二叉树同类范例原图）',
+            },
+          ]}
+          interactiveNode={<BTree654Diagram />}
+        />
+      );
     case 'huffman_654':
-      return <Huffman654Diagram />;
+      return (
+        <OriginalDiagramShell
+          title="原PPT规范与本题树图 · A卷654 综6 / 教材P207 3-6 规范哈夫曼树"
+          badge="Ch6 PPT P127–128 + WPL=2.61"
+          defaultMode="interactive"
+          interactiveLabel="本题答案树 (A..H · 15结点)"
+          originals={[
+            {
+              id: 'ppt-ch06-p127',
+              tabLabel: 'Ch6 PPT P127 五步建树与左0右1原图',
+              src: 'materials/exam-crops/ppt-ch06-p127-huffman-steps.png',
+              alt: '第6章原版 PPT 第127页 哈夫曼树五步构建与左0右1编码原图',
+              caption: '出处：课堂原版 PPT ch06-tree.ppt 第 127 页（构建哈夫曼树 5 步演示 + 左 0 右 1 标码规范）',
+            },
+            {
+              id: 'ppt-ch06-p128',
+              tabLabel: 'Ch6 PPT P128 规范哈夫曼树约定原图',
+              src: 'materials/exam-crops/ppt-ch06-p128-huffman-canonical.png',
+              alt: '第6章原版 PPT 第128页 规范哈夫曼树左小右大、浅左深右规定',
+              caption: '出处：课堂原版 PPT ch06-tree.ppt 第 128 页（总复习 P90 同页：左小右大、同权浅左深右铁律）',
+            },
+          ]}
+          interactiveNode={<Huffman654Diagram />}
+        />
+      );
     case 'mst_592':
-      return <Mst592Diagram />;
+      return (
+        <OriginalDiagramShell
+          title="原卷实拍与算法对照 · A卷592 填16–17：链栈图与 Kruskal/Prim 无向网"
+          badge="A卷592 第3页原卷实拍"
+          defaultMode="original"
+          interactiveLabel="交互算法对照 (Kruskal vs Prim)"
+          originals={[
+            {
+              id: 'exam592-p3',
+              tabLabel: 'A卷592 第3页原卷实图',
+              src: 'materials/exam-592-imgs/p03-fill-q15-17.png',
+              alt: 'A卷592 第3页 填15-17 原卷实拍图（含链栈与4顶点带权无向图）',
+              caption: '出处：2022–2023 A卷开卷(592) 原卷第 3 页实拍原图（含填 16 链栈图与填 17 带权无向图）',
+            },
+          ]}
+          interactiveNode={<Mst592Diagram />}
+        />
+      );
     case 'aoe_592':
-      return <Aoe592Diagram />;
+      return (
+        <OriginalDiagramShell
+          title="原卷实拍与关键路径 · A卷592 计算1：12 项工序 AOE 网"
+          badge="A卷592 第6页原卷实拍"
+          defaultMode="original"
+          interactiveLabel="交互关键路径图 (E=4 vs E=8)"
+          originals={[
+            {
+              id: 'exam592-p6',
+              tabLabel: 'A卷592 第6页原卷实图',
+              src: 'materials/exam-592-imgs/p06-calc-q1-aoe.png',
+              alt: 'A卷592 第6页 12项工序 AOE 关键路径原卷实拍图',
+              caption: '出处：2022–2023 A卷开卷(592) 原卷第 6 页计算第 1 题原卷表格实拍',
+            },
+          ]}
+          interactiveNode={<Aoe592Diagram />}
+        />
+      );
     case 'maze_592':
-      return <Maze592Diagram />;
+      return (
+        <OriginalDiagramShell
+          title="原卷实拍与栈追踪 · A卷592 计算2：4×4 迷宫机器人"
+          badge="A卷592 第7页原卷实拍"
+          defaultMode="original"
+          interactiveLabel="交互栈步进追踪 (11步)"
+          originals={[
+            {
+              id: 'exam592-p7',
+              tabLabel: 'A卷592 第7页原卷实图',
+              src: 'materials/exam-592-imgs/p07-calc-q2-maze.png',
+              alt: 'A卷592 第7页 4x4 黑白迷宫网格与栈状态表原卷实拍图',
+              caption: '出处：2022–2023 A卷开卷(592) 原卷第 7 页计算第 2 题迷宫网格原卷实拍',
+            },
+          ]}
+          interactiveNode={<Maze592Diagram />}
+        />
+      );
     default:
       return null;
   }

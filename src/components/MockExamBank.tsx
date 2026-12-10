@@ -324,6 +324,7 @@ interface MockExamBankProps {
     mode: 'exam' | 'instant',
     round: number,
   ) => void;
+  onMarkSubjectiveDone: (dedupeKey: string) => void;
   onResetQuestionRound: (dedupeKey: string) => void;
   onSubmitExamRound: (
     paperId: number,
@@ -365,6 +366,7 @@ export function MockExamBank({
   onRecordOptionSelect,
   onSubmitMultiOption,
   onRecordSubjective,
+  onMarkSubjectiveDone,
   onResetQuestionRound,
   onSubmitExamRound,
   onStartNewRound,
@@ -685,6 +687,11 @@ export function MockExamBank({
     let deckObjTotal = 0;
     let deckObjDone = 0;
     let deckObjCorrect = 0;
+    let deckSubjTotal = 0;
+    let deckSubjDone = 0;
+    let deckSubjMastered = 0;
+    let deckSubjFuzzy = 0;
+    let deckSubjMissed = 0;
     for (const q of activeQuestions) {
       if (q.answerKeys && q.answerKeys.length > 0) {
         deckObjTotal += 1;
@@ -695,10 +702,39 @@ export function MockExamBank({
         } else if (g === 'wrong') {
           deckObjDone += 1;
         }
+      } else {
+        deckSubjTotal += 1;
+        const r = practiceState.selfRatings[q.dedupeKey];
+        const hasNote = (practiceState.selfNotes[q.dedupeKey]?.trim().length ?? 0) > 0;
+        const markedDone =
+          Boolean(r) ||
+          Boolean(practiceState.doneKeys[q.dedupeKey]) ||
+          Boolean(practiceState.submittedKeys[q.dedupeKey]) ||
+          hasNote ||
+          Boolean(showAnswerMap[q.dedupeKey]);
+        if (markedDone) deckSubjDone += 1;
+        if (r === 'mastered') deckSubjMastered += 1;
+        else if (r === 'fuzzy') deckSubjFuzzy += 1;
+        else if (r === 'missed') deckSubjMissed += 1;
       }
     }
-    return { totalRounds, avgAcc, bestAcc, latestAcc, deckObjTotal, deckObjDone, deckObjCorrect };
-  }, [practiceState, activeQuestions]);
+    const deckTotalDone = deckObjDone + deckSubjDone;
+    return {
+      totalRounds,
+      avgAcc,
+      bestAcc,
+      latestAcc,
+      deckObjTotal,
+      deckObjDone,
+      deckObjCorrect,
+      deckSubjTotal,
+      deckSubjDone,
+      deckSubjMastered,
+      deckSubjFuzzy,
+      deckSubjMissed,
+      deckTotalDone,
+    };
+  }, [practiceState, activeQuestions, showAnswerMap]);
 
   // Weak-spot analysis by question type & chapter (with 「专练这一类」)
   const weakSpotStats = useMemo(() => {
@@ -888,9 +924,9 @@ export function MockExamBank({
   };
 
   const renderAnswerSheet = (onSelectCell?: () => void) => {
-    const objPct =
-      dashboardStats.deckObjTotal > 0
-        ? Math.round((dashboardStats.deckObjDone / dashboardStats.deckObjTotal) * 100)
+    const totalPct =
+      activeQuestions.length > 0
+        ? Math.round((dashboardStats.deckTotalDone / activeQuestions.length) * 100)
         : 0;
     return (
       <div className="sheet-card">
@@ -901,44 +937,89 @@ export function MockExamBank({
               {activeQuestions.length} 题 · 第 {currentRound} 轮
             </span>
           </div>
-          {dashboardStats.deckObjTotal > 0 && (
+          {activeQuestions.length > 0 && (
             <span className="badge badge--accent num">
-              已判 {dashboardStats.deckObjDone}/{dashboardStats.deckObjTotal}
+              已做 {dashboardStats.deckTotalDone}/{activeQuestions.length}
             </span>
           )}
         </div>
 
-        {dashboardStats.deckObjTotal > 0 && (
+        {activeQuestions.length > 0 && (
           <div className="sheet-progress">
             <div className="mini-progress mini-progress--md">
-              <span className="mini-progress__fill" style={{ width: `${objPct}%` }} />
+              <span className="mini-progress__fill" style={{ width: `${totalPct}%` }} />
             </div>
             <span className="sheet-progress__meta num">
-              对 {dashboardStats.deckObjCorrect} 题
-              {dashboardStats.deckObjDone > 0
-                ? ` · 实时 ${Math.round((dashboardStats.deckObjCorrect / dashboardStats.deckObjDone) * 100)}%`
-                : ''}
+              {dashboardStats.deckObjTotal > 0 && (
+                <>
+                  客观对 {dashboardStats.deckObjCorrect}/{dashboardStats.deckObjDone}
+                  {dashboardStats.deckObjDone > 0
+                    ? `（${Math.round((dashboardStats.deckObjCorrect / dashboardStats.deckObjDone) * 100)}%）`
+                    : ''}
+                </>
+              )}
+              {dashboardStats.deckObjTotal > 0 && dashboardStats.deckSubjTotal > 0 ? ' · ' : ''}
+              {dashboardStats.deckSubjTotal > 0 && (
+                <>
+                  主观已做 {dashboardStats.deckSubjDone}/{dashboardStats.deckSubjTotal}
+                  {dashboardStats.deckSubjMastered > 0 ||
+                  dashboardStats.deckSubjFuzzy > 0 ||
+                  dashboardStats.deckSubjMissed > 0
+                    ? `（掌握${dashboardStats.deckSubjMastered} 模糊${dashboardStats.deckSubjFuzzy} 不会${dashboardStats.deckSubjMissed}）`
+                    : ''}
+                </>
+              )}
             </span>
           </div>
         )}
 
         <div className="sheet-grid">
           {activeQuestions.map((q, idx) => {
+            const isObj = q.options.length > 0;
             const grade = getGradeResult(q, practiceState);
             const picked = (practiceState.selectedOptions[q.dedupeKey]?.length ?? 0) > 0;
             const rating = practiceState.selfRatings[q.dedupeKey];
+            const hasNote = (practiceState.selfNotes[q.dedupeKey]?.trim().length ?? 0) > 0;
+            const isViewed = Boolean(showAnswerMap[q.dedupeKey]);
+            const isSubjDoneRaw =
+              !isObj &&
+              (Boolean(practiceState.doneKeys[q.dedupeKey]) ||
+                Boolean(practiceState.submittedKeys[q.dedupeKey]) ||
+                hasNote ||
+                isViewed);
+
             const isOk = grade === 'correct' || rating === 'mastered';
             const isWrong = grade === 'wrong' || rating === 'missed';
-            const isPending = !isOk && !isWrong && (picked || rating === 'fuzzy');
+            const isFuzzy = !isOk && !isWrong && rating === 'fuzzy';
+            const isSubjDone = !isOk && !isWrong && !isFuzzy && isSubjDoneRaw;
+            const isPending = !isOk && !isWrong && !isFuzzy && !isSubjDone && picked;
             const isCurrent = idx === safeIndex;
 
             let cls = 'sheet-cell num';
             if (isCurrent) cls += ' sheet-cell--active';
             if (isOk) cls += ' sheet-cell--ok';
             else if (isWrong) cls += ' sheet-cell--wrong';
+            else if (isFuzzy) cls += ' sheet-cell--fuzzy';
+            else if (isSubjDone) cls += ' sheet-cell--done';
             else if (isPending) cls += ' sheet-cell--picked';
 
-            const statusLabel = isOk ? '正确' : isWrong ? '错误' : isPending ? '已选待交' : '未作答';
+            const statusLabel = isOk
+              ? isObj
+                ? '正确'
+                : '主观已掌握'
+              : isWrong
+                ? isObj
+                  ? '错误'
+                  : '主观不会'
+                : isFuzzy
+                  ? '主观模糊'
+                  : isSubjDone
+                    ? hasNote
+                      ? '主观已作答（已写草稿）'
+                      : '主观已看解析（待自评）'
+                    : isPending
+                      ? '已选待交'
+                      : '未作答';
 
             return (
               <button
@@ -950,11 +1031,21 @@ export function MockExamBank({
                   onSelectCell?.();
                 }}
                 aria-label={`第 ${idx + 1} 题（${q.type}，${statusLabel}）`}
-                title={`第 ${idx + 1} 题 · ${statusLabel}`}
+                title={`第 ${idx + 1} 题（${q.type}）· ${statusLabel}`}
               >
                 <span className="sheet-cell__num">{idx + 1}</span>
                 {isOk && <Check size={10} className="sheet-cell__mark" aria-hidden="true" />}
                 {isWrong && <X size={10} className="sheet-cell__mark" aria-hidden="true" />}
+                {isFuzzy && (
+                  <span className="sheet-cell__glyph" aria-hidden="true">
+                    ~
+                  </span>
+                )}
+                {isSubjDone && (
+                  <span className="sheet-cell__glyph sheet-cell__glyph--done" aria-hidden="true">
+                    ✎
+                  </span>
+                )}
                 {isPending && <span className="sheet-cell__dot" aria-hidden="true" />}
               </button>
             );
@@ -963,10 +1054,16 @@ export function MockExamBank({
 
         <div className="sheet-legend" aria-label="答题卡状态图例">
           <span className="sheet-legend__item">
-            <span className="sheet-legend__dot sheet-legend__dot--ok">✓</span>正确
+            <span className="sheet-legend__dot sheet-legend__dot--ok">✓</span>正确/掌握
           </span>
           <span className="sheet-legend__item">
-            <span className="sheet-legend__dot sheet-legend__dot--wrong">✕</span>错误
+            <span className="sheet-legend__dot sheet-legend__dot--wrong">✕</span>错误/不会
+          </span>
+          <span className="sheet-legend__item">
+            <span className="sheet-legend__dot sheet-legend__dot--fuzzy">~</span>模糊
+          </span>
+          <span className="sheet-legend__item">
+            <span className="sheet-legend__dot sheet-legend__dot--done">✎</span>已作答
           </span>
           <span className="sheet-legend__item">
             <span className="sheet-legend__dot sheet-legend__dot--picked">•</span>待交
@@ -1884,52 +1981,78 @@ export function MockExamBank({
                   })()}
 
                   {/* Subjective / Fill-in-the-blank Input */}
-                  {currentQ.options.length === 0 && (
-                    <div className="practice-draft-wrap">
-                      <textarea
-                        className="textarea"
-                        rows={3}
-                        placeholder="可先写下你的填空答案或解题步骤，再点「查看标准答案与解析」自评掌握度…"
-                        value={practiceState.selfNotes[currentQ.dedupeKey] ?? ''}
-                        onChange={(e) => onUpdateSelfNote(currentQ.dedupeKey, e.target.value)}
-                      />
-                      <div className="practice-draft-actions">
-                        <button
-                          type="button"
-                          className="btn btn--primary btn--sm"
-                          onClick={() =>
-                            setShowAnswerMap((m) => ({
-                              ...m,
-                              [currentQ.dedupeKey]: !m[currentQ.dedupeKey],
-                            }))
-                          }
-                        >
-                          <Eye size={14} aria-hidden="true" />
-                          <span>
-                            {showAnswerMap[currentQ.dedupeKey] ? '隐藏标准答案' : '查看标准答案与解析'}
-                          </span>
-                        </button>
-                        <div className="btn-group">
-                          {(['mastered', 'fuzzy', 'missed'] as SelfRating[]).map((r) => (
-                            <button
-                              key={r}
-                              type="button"
-                              className={
-                                practiceState.selfRatings[currentQ.dedupeKey] === r
-                                  ? 'chip chip--active chip--sm'
-                                  : 'chip chip--sm'
+                  {currentQ.options.length === 0 && (() => {
+                    const subjRating = practiceState.selfRatings[currentQ.dedupeKey];
+                    const subjHasNote = (practiceState.selfNotes[currentQ.dedupeKey]?.trim().length ?? 0) > 0;
+                    const subjDone =
+                      Boolean(subjRating) ||
+                      Boolean(practiceState.doneKeys[currentQ.dedupeKey]) ||
+                      Boolean(practiceState.submittedKeys[currentQ.dedupeKey]) ||
+                      subjHasNote ||
+                      Boolean(showAnswerMap[currentQ.dedupeKey]);
+                    return (
+                      <div className="practice-draft-wrap">
+                        <div className="practice-draft-head">
+                          <span className="section-hint">主观题作答区（输入即自动在右侧答题卡标注「✎ 已作答」）</span>
+                          {subjRating === 'mastered' ? (
+                            <span className="badge badge--success">✓ 已掌握（答题卡已标绿）</span>
+                          ) : subjRating === 'fuzzy' ? (
+                            <span className="badge badge--warning">~ 有点模糊（答题卡已标黄）</span>
+                          ) : subjRating === 'missed' ? (
+                            <span className="badge badge--error">✕ 不会（已标红并入错题本）</span>
+                          ) : subjDone ? (
+                            <span className="badge badge--accent">✎ 已作答（答题卡已标灰 · 可点下方自评）</span>
+                          ) : null}
+                        </div>
+                        <textarea
+                          className="textarea"
+                          rows={3}
+                          placeholder="可先写下你的填空答案或解题步骤，再点「查看标准答案与解析」自评掌握度…"
+                          value={practiceState.selfNotes[currentQ.dedupeKey] ?? ''}
+                          onChange={(e) => onUpdateSelfNote(currentQ.dedupeKey, e.target.value)}
+                        />
+                        <div className="practice-draft-actions">
+                          <button
+                            type="button"
+                            className="btn btn--primary btn--sm"
+                            onClick={() => {
+                              const willOpen = !showAnswerMap[currentQ.dedupeKey];
+                              setShowAnswerMap((m) => ({
+                                ...m,
+                                [currentQ.dedupeKey]: willOpen,
+                              }));
+                              if (willOpen) {
+                                onMarkSubjectiveDone(currentQ.dedupeKey);
                               }
-                              onClick={() =>
-                                onRecordSubjective(currentQ.dedupeKey, r, quizRuleMode, currentRound)
-                              }
-                            >
-                              {RATING_LABELS[r]}
-                            </button>
-                          ))}
+                            }}
+                          >
+                            <Eye size={14} aria-hidden="true" />
+                            <span>
+                              {showAnswerMap[currentQ.dedupeKey] ? '隐藏标准答案' : '查看标准答案与解析'}
+                            </span>
+                          </button>
+                          <div className="btn-group">
+                            {(['mastered', 'fuzzy', 'missed'] as SelfRating[]).map((r) => (
+                              <button
+                                key={r}
+                                type="button"
+                                className={
+                                  practiceState.selfRatings[currentQ.dedupeKey] === r
+                                    ? 'chip chip--active chip--sm'
+                                    : 'chip chip--sm'
+                                }
+                                onClick={() =>
+                                  onRecordSubjective(currentQ.dedupeKey, r, quizRuleMode, currentRound)
+                                }
+                              >
+                                {RATING_LABELS[r]}
+                              </button>
+                            ))}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {/* Peek Answer Ghost Button */}
                   {currentQ.options.length > 0 &&

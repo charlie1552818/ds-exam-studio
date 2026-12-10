@@ -302,6 +302,11 @@ export function ProblemWalkthrough({
         <ul className="rail-list">
           {visibleProblems.map((p) => {
             const solved = Boolean(userState.solvedProblems[p.id]);
+            const rating = userState.problemRatings[p.id];
+            const hasDraft =
+              (userState.problemDrafts[p.id]?.trim().length ?? 0) > 0 ||
+              Boolean(practiceSubmittedMap[p.id]) ||
+              Boolean(userState.problemMcqPicks[p.id]);
             const active = activeProblem?.id === p.id;
             const paperTag = p.id.startsWith('exam654-') ? 'A卷654' : p.id.startsWith('exam592-') ? 'A卷592' : p.sourceBadge.split(' ')[0];
             return (
@@ -318,13 +323,19 @@ export function ProblemWalkthrough({
                   <div className="rail-item__badges">
                     <span className="badge badge--xs">{p.typeLabel}</span>
                     <span className="badge badge--xs badge--accent">{paperTag}</span>
-                    {solved && (
+                    {solved || rating === 'mastered' ? (
                       <CheckCircle2
                         size={14}
                         className="rail-item__check"
                         aria-label="已掌握"
                       />
-                    )}
+                    ) : rating === 'fuzzy' ? (
+                      <span className="rail-item__status rail-item__status--fuzzy">~ 模糊</span>
+                    ) : rating === 'missed' ? (
+                      <span className="rail-item__status rail-item__status--missed">✕ 不会</span>
+                    ) : hasDraft ? (
+                      <span className="rail-item__status rail-item__status--done">✎ 已作答</span>
+                    ) : null}
                   </div>
                   <span className="rail-item__title">
                     <RichInline text={p.title} />

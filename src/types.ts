@@ -2,10 +2,12 @@ export type SourceKind = 'word_textbook' | 'ppt';
 
 export type DiagramType =
   | 'stack_pop'
+  | 'lower_tri_654'
   | 'sparse_transpose'
   | 'kmp_next'
   | 'btree_654'
   | 'huffman_654'
+  | 'chain_stack_592'
   | 'mst_592'
   | 'aoe_592'
   | 'maze_592';

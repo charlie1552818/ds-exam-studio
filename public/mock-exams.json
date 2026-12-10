@@ -2897,7 +2897,8 @@
           "topicTag": "情况2 · 常量 c 落位末单元",
           "marginNote": "【末单元映射】数组 `M[0..n(n+1)/2]` 最后一个下标正是 $n(n+1)/2$，故当 $i < j$ 时统一映射至 $k = n(n+1)/2$。"
         }
-      ]
+      ],
+      "diagramType": "lower_tri_654"
     },
     {
       "id": "P01-Q016",
@@ -3310,7 +3311,7 @@
       "score": "10分",
       "stemMarkdown": "【综合 6】8 个字母 `A..H` 频率分别为 `0.07, 0.19, 0.02, 0.06, 0.32, 0.03, 0.21, 0.10`，设计哈夫曼编码。",
       "options": [],
-      "answerMarkdown": "**答案（左小右大、左0右1）**：`E:11, G:01, B:00, H:1011, A:1010, D:1001, F:10001, C:10000`，WPL = **2.61**。",
+      "answerMarkdown": "**出处定位**：原题出自教材 **P207 习题 6 · 3. 综合应用(6)** & 课堂 **Ch6 PPT P132 书面作业 `3-6`**，对应 6.5 Huffman 树与应用（Ch6 PPT P118、P124～131，总复习 P87～91）。\n\n**1. 考场规范约定与化整排队**\n先声明：**建树按左小右大（同权浅左深右），编码按左分支为 `0`、右分支为 `1`**（避开教材例题左 1 右 0 差异！）。将频率统一乘 $100$ 化整排序：\n`C(2), F(3), D(6), A(7), H(10), B(19), G(21), E(32)`\n\n**2. 7 次合并过程（重点盯紧第 2、4 步放回重排两大拐点！）**\n1. `C(2)+F(3) → (5)` ⇒ `(5), D(6), A(7), H(10), B(19), G(21), E(32)`\n2. `(5)+D(6) → (11)` ⇒ `A(7), H(10), (11), B(19), G(21), E(32)` *（⚠️ 拐点 1：`11` 后移到 `A,H` 后面）*\n3. `A(7)+H(10) → (17)` ⇒ `(11), (17), B(19), G(21), E(32)`\n4. `(11)+(17) → (28)` ⇒ `B(19), G(21), (28), E(32)` *（⚠️ 拐点 2：`28` 后移到 `B,G` 后面）*\n5. `B(19)+G(21) → (40)` ⇒ `(28), E(32), (40)`\n6. `(28)+E(32) → (60)` ⇒ `(40), (60)`\n7. `(40)+(60) → 根(100)`\n\n**3. 8 字母哈夫曼编码与 10 秒考场自检**\n- `A(0.07): 1010` · `B(0.19): 00` · `C(0.02): 10000` · `D(0.06): 1001`\n- `E(0.32): 11` · `F(0.03): 10001` · `G(0.21): 01` · `H(0.10): 1011`\n- **三项自检**：总结点数 $2n-1 = \\mathbf{15}$（无度 1 结点）；最长码长 5 ⇒ 树高 $h = 5+1 = \\mathbf{6}$；\n$$\\mathrm{WPL} = (0.19+0.21+0.32)\\times 2 + (0.07+0.06+0.10)\\times 4 + (0.02+0.03)\\times 5 = 1.44 + 0.92 + 0.25 = \\mathbf{2.61}$$",
       "hasMermaid": false,
       "hasDiagram": true,
       "hasTable": false,
@@ -3378,7 +3379,7 @@
           "materialUrl": "materials/ppt/final-review.pptx"
         }
       ],
-      "sourceLabel": "广工 A卷闭卷(654)",
+      "sourceLabel": "A卷654 综6 · 教材P207 3-6 · Ch6 PPT P118/P124–132",
       "sourcePdf": {
         "pdfUrl": "materials/exams/exam-2022-a-closed-654.pdf",
         "pageNum": 7,
@@ -3396,38 +3397,38 @@
         {
           "corpusId": "tb-06943",
           "priorityTag": "★ 公式速算",
-          "topicTag": "公式 · WPL 双法互验",
-          "marginNote": "【A卷654 综6 · 双法校验】$\\mathrm{WPL}=\\sum w_i l_i = 2.61$，同时恒等于所有 7 个非叶（分支）结点权值之和，考场两法互验防加法低级错！"
+          "topicTag": "批注卡1 · WPL / 平均码长 / 树高",
+          "marginNote": "【A卷654 综6 / 教材P207 3-6 · 融合 PPT P118】① WPL 只算叶子结点（分支中间和绝不重复计入），$w_i$ 为频率、$l_i$ 为编码位数；② 当 $\\sum w_i=1$ 时平均码长 $\\bar{L}=\\mathrm{WPL}=2.61$（亦等于 7 个非叶结点权和，双法互验）；③ 最长编码 C/F 为 5 位 $\\Rightarrow$ 树高 $h=\\max(l_i)+1=6$！"
         },
         {
           "corpusId": "tb-06984",
           "priorityTag": "★ 必背核心",
-          "topicTag": "定义 · 最优二叉树",
-          "marginNote": "【概念】哈夫曼树是给定 8 个带权叶子所能构造的带权路径长度 WPL 最小的二叉树。"
+          "topicTag": "定义 · 最优二叉树（定理6.2）",
+          "marginNote": "【概念锚点】以 8 个字符出现频率作为叶子权值构造出的哈夫曼树（最优二叉树）能使电文编码的平均码长（即 $\\mathrm{WPL}$）达到理论最小值。"
         },
         {
           "corpusId": "tb-06989",
           "priorityTag": "★ 必背核心",
-          "topicTag": "建树 · 贪心合并与广工规范",
-          "marginNote": "【建树步骤】每次选权值最小两树合并并放回森林；按广工复习 PPT S90 规范「权小放左、权大放右，同权深度小放左」，共合并 $8-1=7$ 次。"
+          "topicTag": "批注卡2 · PPT P127 规范建树与重排拐点",
+          "marginNote": "【大题判图铁律 / 融合 PPT P124–P127】书本未规定左右序，试卷必按 PPT P127「左小右大、同权浅左深右」判图！防错两招：① 频率统一 $\\times 100$ 化整建树；② 每次合并放回必重排（本题两大拐点：第2步合成 `11` 须排到 `A(7),H(10)` 后；第4步合成 `28` 须排到 `B(19),G(21)` 后，严防顺着旧树斜挂！）。"
         },
         {
           "corpusId": "tb-07000",
           "priorityTag": "★ 公式速算",
-          "topicTag": "结构校验 · 2n-1 与无度1",
-          "marginNote": "【点数核对】哈夫曼树不含度为 1 结点，8 个叶子必含 $2\\times 8 - 1 = 15$ 个总结点（7 个内部合并结点）。"
+          "topicTag": "批注卡3 · 2n-1 点数与正则二叉树验算",
+          "marginNote": "【10秒考场验算 / 融合 PPT P34, P128–P129】无度为 1 结点（$n_1=0$，正则二叉树），$n=8$ 个叶子必合并 $n-1=7$ 次，总结点数 $m=2n-1=15$（8 叶 + 7 内部圆圈：5,11,17,28,40,60,100），画完图数点数防漏字母！"
         },
         {
           "corpusId": "tb-07097",
           "priorityTag": "★ 必背核心",
-          "topicTag": "编码性质 · 前缀编码无二义",
-          "marginNote": "【编码合法性】全部 8 个字母均落在叶子结点，任一编码绝非其他编码前缀，无需分隔符即可唯一译码。"
+          "topicTag": "批注卡4 · 前缀编码无分隔符",
+          "marginNote": "【编码自检】全部 8 个字母均落于叶子结点，任一编码绝非其他编码的最左子串，电文拼接传输无需分隔符且译码唯一无二义。"
         },
         {
           "corpusId": "tb-07100",
           "priorityTag": "★ 必背核心",
-          "topicTag": "赋值规则 · 左0右1读码",
-          "marginNote": "【最终读码】按广工规范左分支标 `0`、右分支标 `1`，从根到各叶子读出 8 个前缀编码并汇总成表。"
+          "topicTag": "批注卡4 · 考场左0右1约定避坑",
+          "marginNote": "【书本 vs PPT 差异避坑 / PPT P126】教材例题习惯「左 1 右 0」，但 PPT P126 与广工 A卷654 标答统一用「左 0 右 1」！大题第一行务必声明 `规定：左小右大（相等时浅左深右），左分支为 0、右分支为 1`，并始终从根向叶子顺读编码！"
         }
       ]
     },
@@ -4739,7 +4740,8 @@
           "topicTag": "GetTop 读取栈顶",
           "marginNote": "【补充】读取栈顶元素 `GetTop` 只返回 `top->next->data`（即 `8`），不修改栈顶指针。"
         }
-      ]
+      ],
+      "diagramType": "chain_stack_592"
     },
     {
       "id": "P02-Q017",
@@ -61694,7 +61696,7 @@
       "num": 23,
       "type": "单选题",
       "score": "2分",
-      "stemMarkdown": "如图所示的二叉树BT是由森林T1转换而来的二叉树，那么森林T1中有（ ）叶子结点。\n \n\n![二叉树（根A，左B（左C->右D），右E（左F->右G, 右H（左I,右J）））](materials/mooc-imgs/mooc-tree-cid212.svg)",
+      "stemMarkdown": "如图所示的二叉树BT是由森林T1转换而来的二叉树，那么森林T1中有（ ）叶子结点。\n \n\n![二叉树（根A，左B（左C->右D），右E（左F->右G, 右H（左I,右J）））](materials/mooc-imgs/mooc-tree-cid212.jpg)",
       "options": [
         {
           "key": "A",
@@ -65793,7 +65795,7 @@
       "num": 13,
       "type": "单选题",
       "score": "2分",
-      "stemMarkdown": "如图所示的二叉排序树，其查找成功时的平均查找长度是        。\n\n \n\n![二叉排序树（根62，左30（左15, 右56->左48），右74）](materials/mooc-imgs/mooc-bst-cid274.svg)",
+      "stemMarkdown": "如图所示的二叉排序树，其查找成功时的平均查找长度是        。\n\n \n\n![二叉排序树（根62，左30（左15, 右56->左48），右74）](materials/mooc-imgs/mooc-bst-cid274.png)",
       "options": [
         {
           "key": "A",
@@ -68934,7 +68936,7 @@
       "num": 2,
       "type": "单选题",
       "score": "5分",
-      "stemMarkdown": "如图所示的二叉树BT是由森林T1转换而来的二叉树，那么森林T1中有（ ）叶子结点。\n\n![二叉树（根A，左B（左C→右D），右E（左F→右G, 右H（左I,右J）））](materials/mooc-imgs/mooc-tree-cid212.svg)",
+      "stemMarkdown": "如图所示的二叉树BT是由森林T1转换而来的二叉树，那么森林T1中有（ ）叶子结点。\n\n![二叉树（根A，左B（左C→右D），右E（左F→右G, 右H（左I,右J）））](materials/mooc-imgs/mooc-tree-cid212.jpg)",
       "options": [
         {
           "key": "A",
@@ -69756,7 +69758,7 @@
       "num": 10,
       "type": "单选题",
       "score": "5分",
-      "stemMarkdown": "如图所示的二叉排序树，每个元素查找概率相等的情况下，查找成功的平均查找长度是（      ） 。\n\n![二叉排序树（根62，左30（左15, 右56→左48），右74）](materials/mooc-imgs/mooc-bst-cid274.svg)",
+      "stemMarkdown": "如图所示的二叉排序树，每个元素查找概率相等的情况下，查找成功的平均查找长度是（      ） 。\n\n![二叉排序树（根62，左30（左15, 右56→左48），右74）](materials/mooc-imgs/mooc-bst-cid274.png)",
       "options": [
         {
           "key": "A",
@@ -71142,7 +71144,7 @@
       "num": 24,
       "type": "单选题",
       "score": "5分",
-      "stemMarkdown": "某有向图存储结构如图所示，则顶点C的入度为（ ）。\n\n![有向图邻接表（1:A→2→4→3, 2:B→4, 3:C→4, 4:D→^, 5:E→3）](materials/mooc-imgs/mooc-exam-q24-adjlist.svg)",
+      "stemMarkdown": "某有向图存储结构如图所示，则顶点C的入度为（ ）。\n\n![有向图邻接表（1:A→2→4→3, 2:B→4, 3:C→4, 4:D→^, 5:E→3）](materials/mooc-imgs/mooc-exam-q24-adjlist.png)",
       "options": [
         {
           "key": "A",
@@ -71566,7 +71568,7 @@
       "num": 28,
       "type": "单选题",
       "score": "5分",
-      "stemMarkdown": "当采用Kruskal算法构造下图的最小生成树时，第二条加入的边是（ ）。\n\n![带权无向图（A-C:8, D-E:10, B-C:15, C-E:18, B-D:35, A-D:50）](materials/mooc-imgs/mooc-exam-q28-kruskal.svg)",
+      "stemMarkdown": "当采用Kruskal算法构造下图的最小生成树时，第二条加入的边是（ ）。\n\n![带权无向图（A-C:8, D-E:10, B-C:15, C-E:18, B-D:35, A-D:50）](materials/mooc-imgs/mooc-exam-q28-kruskal.png)",
       "options": [
         {
           "key": "A",
@@ -78602,7 +78604,7 @@
       "num": 7,
       "type": "单选题",
       "score": "5分",
-      "stemMarkdown": "某图的邻接表存储结构如下图所示， 则从6号点出发，深度优先遍历的序列是（    ）\n\n\n![有向图邻接表（1:^, 2:4→1, 3:6→2, 4:6→5→3, 5:1, 6:5→2→1）](materials/mooc-imgs/mooc-ut-ch7-q7-adjlist.svg)",
+      "stemMarkdown": "某图的邻接表存储结构如下图所示， 则从6号点出发，深度优先遍历的序列是（    ）\n\n\n![有向图邻接表（1:^, 2:4→1, 3:6→2, 4:6→5→3, 5:1, 6:5→2→1）](materials/mooc-imgs/mooc-ut-ch7-q7-adjlist.png)",
       "options": [
         {
           "key": "A",
@@ -78708,7 +78710,7 @@
       "num": 8,
       "type": "单选题",
       "score": "5分",
-      "stemMarkdown": "某图的邻接矩阵存储结构如下图所示， 则从6号点出发，广度优先遍历的序列是（    ）\n \n\n![6×6 有向图邻接矩阵（行6含1,2,5；行2含1,4；行4含3,5,6）](materials/mooc-imgs/mooc-ut-ch7-q8-adjmat.svg)",
+      "stemMarkdown": "某图的邻接矩阵存储结构如下图所示， 则从6号点出发，广度优先遍历的序列是（    ）\n \n\n![6×6 有向图邻接矩阵（行6含1,2,5；行2含1,4；行4含3,5,6）](materials/mooc-imgs/mooc-ut-ch7-q8-adjmat.png)",
       "options": [
         {
           "key": "A",
