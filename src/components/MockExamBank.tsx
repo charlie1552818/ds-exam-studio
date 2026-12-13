@@ -104,6 +104,15 @@ interface DisplaySlot {
 }
 
 const SHUFFLE_STORAGE_KEY = 'ds-exam-studio-shuffle-v1';
+const MARKDOWN_IMAGE_RE = /!\[[^\]]*\]\([^)]+\)/;
+
+function hasQuestionVisual(q: MockQuestion): boolean {
+  return (
+    Boolean(q.diagramType) ||
+    MARKDOWN_IMAGE_RE.test(q.stemMarkdown) ||
+    MARKDOWN_IMAGE_RE.test(q.answerMarkdown)
+  );
+}
 
 function formatCountdown(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -1257,7 +1266,7 @@ export function MockExamBank({
     for (const q of dataset.questions) {
       if (isCurrentlyWrong(q, practiceState)) wrong += 1;
       if (q.errata) errata += 1;
-      if (q.diagramType) diagram += 1;
+      if (hasQuestionVisual(q)) diagram += 1;
       if (practiceState.bookmarkedKeys[q.dedupeKey]) bookmarked += 1;
       if (q.relatedProblemId) deep += 1;
     }
@@ -1274,7 +1283,7 @@ export function MockExamBank({
       if (browseType !== 'all' && item.type !== browseType) continue;
       if (browseOnlyWrong && !isCurrentlyWrong(item, practiceState)) continue;
       if (browseOnlyErrata && !item.errata) continue;
-      if (browseOnlyDiagram && !item.diagramType) continue;
+      if (browseOnlyDiagram && !hasQuestionVisual(item)) continue;
       if (browseOnlyBookmarked && !practiceState.bookmarkedKeys[item.dedupeKey]) continue;
       if (browseOnlyDeep && !item.relatedProblemId) continue;
       const sc = scoreSmartText(
@@ -3446,7 +3455,7 @@ export function MockExamBank({
                         <span className="badge badge--success">标答 {q.answerKeys.join('')}</span>
                       )}
                       {q.errata && <span className="badge badge--warning">勘误核对</span>}
-                      {q.diagramType && <span className="badge">含图</span>}
+                      {hasQuestionVisual(q) && <span className="badge">含图</span>}
                       {isCurrentlyWrong(q, practiceState) && (
                         <span className="badge badge--error">错题</span>
                       )}

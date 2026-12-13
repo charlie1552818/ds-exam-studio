@@ -6838,17 +6838,28 @@
     border-left: 0;
     border-top: 1px solid var(--color-border);
   }
+  .paper-picker-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
   .paper-picker-nav {
+    flex: none;
     width: 100%;
     flex-wrap: wrap;
   }
   .paper-picker-nav .paper-picker-bar__combo {
     order: -1;
-    flex-basis: 100%;
+    flex: 1 1 100%;
+    min-width: 0;
     max-width: none;
   }
   .paper-picker-nav__step {
     flex: 1;
+    justify-content: center;
+  }
+  .paper-picker-bar > .btn {
+    width: 100%;
     justify-content: center;
   }
 }
