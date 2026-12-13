@@ -1,5 +1,6 @@
 import type { MockPracticeState, UserAnnotationState } from '../types';
 import type { SrsStateMap } from './srsStore';
+import type { CramProgressState } from './cramStore';
 
 export const BACKUP_SCHEMA_VERSION = 2;
 const BACKUP_META_KEY = 'ds-exam-studio-backup-meta-v1';
@@ -67,6 +68,7 @@ export interface ValidatedBackupPayload {
   practiceState?: MockPracticeState;
   userState?: Partial<UserAnnotationState>;
   srsState?: SrsStateMap;
+  cramState?: CramProgressState;
   examDate?: string | null;
 }
 
@@ -137,9 +139,14 @@ export function validateBackupJson(
       ? (obj.srsState as SrsStateMap)
       : undefined;
 
+  const cramState =
+    obj.cramState && typeof obj.cramState === 'object' && !Array.isArray(obj.cramState)
+      ? (obj.cramState as CramProgressState)
+      : undefined;
+
   const examDate = typeof obj.examDate === 'string' ? obj.examDate : undefined;
 
-  if (!practiceState && !userState && !srsState) {
+  if (!practiceState && !userState && !srsState && !cramState) {
     return {
       ok: false,
       error: '未在文件中检测到刷题进度、考点笔记或错题复习记录，请确认未选错文件。',
@@ -153,6 +160,7 @@ export function validateBackupJson(
       practiceState,
       userState,
       srsState,
+      cramState,
       examDate,
     },
   };

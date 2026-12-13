@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   Download,
   FileText,
+  Flame,
   Keyboard,
   Layers,
   Moon,
@@ -34,6 +35,9 @@ import type {
 } from './types';
 import { SkeletonCards, ToastNotice, UsageTipPopover } from './components/UiPrimitives';
 import type { FormulasSubTab, TopicDrillSpec } from './components/FormulasTopicsHub';
+import type { CramCategoryId } from './data/examCramData';
+import { loadCramProgress, saveCramProgress } from './utils/cramStore';
+import type { CramProgressState } from './utils/cramStore';
 import { WeChatNoticeBanner } from './components/WeChatNoticeBanner';
 import { ExamCountdownPopover } from './components/ExamCountdownWidget';
 import { fetchJsonCached } from './utils/corpusCache';
@@ -62,6 +66,9 @@ const KnowledgeStudio = lazy(() =>
 const FormulasTopicsHub = lazy(() =>
   import('./components/FormulasTopicsHub').then((m) => ({ default: m.FormulasTopicsHub })),
 );
+const ExamCramVault = lazy(() =>
+  import('./components/ExamCramVault').then((m) => ({ default: m.ExamCramVault })),
+);
 const ProblemWalkthrough = lazy(() =>
   import('./components/ProblemWalkthrough').then((m) => ({ default: m.ProblemWalkthrough })),
 );
@@ -85,7 +92,14 @@ const STORAGE_KEY = 'ds-exam-studio-annotations-v1';
 const MOCK_STORAGE_KEY = 'ds-exam-studio-quiz-v1';
 const THEME_STORAGE_KEY = 'ds-exam-studio-theme-v1';
 
-type WorkspaceView = 'framework' | 'knowledge' | 'formulas' | 'problems' | 'mockbank' | 'reader';
+type WorkspaceView =
+  | 'framework'
+  | 'knowledge'
+  | 'formulas'
+  | 'cram'
+  | 'problems'
+  | 'mockbank'
+  | 'reader';
 type ThemeMode = 'light' | 'dark';
 
 function detectInitialTheme(): ThemeMode {
@@ -130,6 +144,13 @@ const NAV_ITEMS: Array<{
     icon: Sigma,
   },
   {
+    id: 'cram',
+    label: '考前速背',
+    shortLabel: '速背',
+    title: '97 条高回报考前必背总库：公式、单位换算、二级结论、结论表、C 模板与大题套路',
+    icon: Flame,
+  },
+  {
     id: 'problems',
     label: '真题精讲',
     shortLabel: '真题',
@@ -159,11 +180,22 @@ function readUrlParams() {
     rawView === 'framework' ||
     rawView === 'knowledge' ||
     rawView === 'formulas' ||
+    rawView === 'cram' ||
     rawView === 'problems' ||
     rawView === 'mockbank' ||
     rawView === 'reader'
       ? rawView
       : 'framework';
+  const rawCramCat = params.get('cat');
+  const cramCat: 'all' | CramCategoryId =
+    rawCramCat === 'formulas' ||
+    rawCramCat === 'units' ||
+    rawCramCat === 'corollaries' ||
+    rawCramCat === 'conclusions' ||
+    rawCramCat === 'templates' ||
+    rawCramCat === 'playbooks'
+      ? rawCramCat
+      : 'all';
   const chapter = params.get('chapter') || 'all';
   const card = params.get('card') || STUDY_INDEX.cardIndex[0]?.id || '';
   const problem = params.get('problem') || STUDY_INDEX.problemIndex[0]?.id || '';
@@ -184,7 +216,7 @@ function readUrlParams() {
     rawTab === 'notes'
       ? rawTab
       : undefined;
-  return { view, chapter, card, problem, mode, topic, spec, formulasSub, readerTab };
+  return { view, chapter, card, problem, mode, topic, spec, formulasSub, cramCat, readerTab };
 }
 
 function loadUserState(): UserAnnotationState {
@@ -259,6 +291,8 @@ export default function App() {
     loadMockPracticeState(),
   );
   const [srsState, setSrsState] = useState<SrsStateMap>(() => loadSrsState());
+  const [cramState, setCramState] = useState<CramProgressState>(() => loadCramProgress());
+  const [cramCategory, setCramCategory] = useState<'all' | CramCategoryId>(initial.cramCat);
   const [resumeState, setResumeState] = useState<ResumeState>(() => loadResumeState());
   const [backupMeta, setBackupMeta] = useState<BackupMetaState>(() => loadBackupMeta());
   const [examDate, setExamDate] = useState<string>(() => loadExamDate());
@@ -452,6 +486,9 @@ export default function App() {
         params.set('spec', selectedSpecialTopicId);
       }
     }
+    if (activeView === 'cram' && cramCategory !== 'all') {
+      params.set('cat', cramCategory);
+    }
     if (activeView === 'problems' && selectedProblemId) {
       params.set('problem', selectedProblemId);
       params.set('mode', studyMode);
@@ -465,6 +502,7 @@ export default function App() {
     focusedTopicId,
     formulasSubTab,
     selectedSpecialTopicId,
+    cramCategory,
     selectedProblemId,
     studyMode,
   ]);
@@ -489,6 +527,10 @@ export default function App() {
   useEffect(() => {
     saveSrsState(srsState);
   }, [srsState]);
+
+  useEffect(() => {
+    saveCramProgress(cramState);
+  }, [cramState]);
 
   useEffect(() => {
     saveResumeState(resumeState);
@@ -1150,6 +1192,7 @@ export default function App() {
       practiceState: mockPractice,
       userState,
       srsState,
+      cramState,
       examDate: examDate || null,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1166,7 +1209,7 @@ export default function App() {
       dismissedUntil: null,
     }));
     flashToast('已导出全站进度与笔记备份（v2 JSON）');
-  }, [mockPractice, userState, srsState, examDate, flashToast]);
+  }, [mockPractice, userState, srsState, cramState, examDate, flashToast]);
 
   const handleImportUnifiedBackup = useCallback(
     (rawText: string): { ok: boolean; message: string } => {
@@ -1174,8 +1217,13 @@ export default function App() {
       if (!res.ok) {
         return { ok: false, message: res.error };
       }
-      const { practiceState: nextPractice, userState: nextUser, srsState: nextSrs, examDate: nextExam } =
-        res.data;
+      const {
+        practiceState: nextPractice,
+        userState: nextUser,
+        srsState: nextSrs,
+        cramState: nextCram,
+        examDate: nextExam,
+      } = res.data;
       if (nextPractice) {
         setMockPractice((prev) => ({
           ...prev,
@@ -1195,6 +1243,12 @@ export default function App() {
         }));
       }
       if (nextSrs) setSrsState(nextSrs);
+      if (nextCram) {
+        setCramState((prev) => ({
+          memorizedIds: { ...prev.memorizedIds, ...(nextCram.memorizedIds ?? {}) },
+          starredIds: { ...prev.starredIds, ...(nextCram.starredIds ?? {}) },
+        }));
+      }
       if (typeof nextExam === 'string') handleChangeExamDate(nextExam);
       setBackupMeta((prev) => ({
         ...prev,
@@ -1389,6 +1443,30 @@ export default function App() {
     if (topicId) setSelectedSpecialTopicId(topicId);
     setActiveView('formulas');
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleOpenCramView = useCallback((cat: 'all' | CramCategoryId = 'all') => {
+    setCramCategory(cat);
+    setActiveView('cram');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleToggleCramMemorized = useCallback((id: string) => {
+    setCramState((prev) => ({
+      ...prev,
+      memorizedIds: { ...prev.memorizedIds, [id]: !prev.memorizedIds[id] },
+    }));
+  }, []);
+
+  const handleToggleCramStarred = useCallback((id: string) => {
+    setCramState((prev) => ({
+      ...prev,
+      starredIds: { ...prev.starredIds, [id]: !prev.starredIds[id] },
+    }));
+  }, []);
+
+  const handleResetCramProgress = useCallback(() => {
+    setCramState((prev) => ({ ...prev, memorizedIds: {} }));
   }, []);
 
   const handleLaunchTopicDrill = useCallback(
@@ -1839,6 +1917,9 @@ export default function App() {
                 onExportNotesMd={handleExportNotesMd}
                 onSwitchView={setActiveView}
                 onOpenFormulasView={handleOpenFormulasView}
+                onOpenCramView={handleOpenCramView}
+                cramMemorizedCount={Object.values(cramState.memorizedIds).filter(Boolean).length}
+                cramTotalCount={97}
                 onLaunchTreeGraph65={() => void handleLaunchTopicDrill({ mode: 'tree_graph_65' })}
                 onJumpToCard={handleJumpToCard}
                 onJumpToProblem={handleJumpToProblem}
@@ -1895,6 +1976,19 @@ export default function App() {
                 onOpenPptRef={handleOpenPptRef}
                 onJumpToProblem={handleJumpToProblem}
                 onLaunchDrill={(spec) => void handleLaunchTopicDrill(spec)}
+              />
+            )}
+
+            {activeView === 'cram' && (
+              <ExamCramVault
+                initialCategory={cramCategory}
+                cramState={cramState}
+                onToggleMemorized={handleToggleCramMemorized}
+                onToggleStarred={handleToggleCramStarred}
+                onResetCramProgress={handleResetCramProgress}
+                onOpenContext={handleOpenContext}
+                onJumpToProblem={handleJumpToProblem}
+                onJumpToTopic={(tid) => handleOpenFormulasView('topics', tid)}
               />
             )}
 
@@ -2059,6 +2153,7 @@ export default function App() {
             onSelectCard={handleJumpToCard}
             onSelectProblem={handleJumpToProblem}
             onSelectPaper={(pid) => handleJumpToPaper(pid)}
+            onSelectCram={(cat) => handleOpenCramView(cat)}
             onSearchReader={handleJumpToReaderQuery}
           />
         </Suspense>

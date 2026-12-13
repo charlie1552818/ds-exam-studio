@@ -10,6 +10,7 @@ import {
   Download,
   FileArchive,
   FileText,
+  Flame,
   Layers,
   Network,
   Play,
@@ -29,6 +30,7 @@ import type {
 } from '../types';
 import type { StudyCardSummary, StudyProblemSummary } from '../data/studyIndex.generated';
 import { MIND_MAP_HOTSPOTS } from '../data/mindMapLinks.generated';
+import type { CramCategoryId } from '../data/examCramData';
 import type { MindMapHotspot } from '../data/mindMapLinks.generated';
 import {
   RENDERED_CHAPTER_BLUEPRINTS,
@@ -130,8 +132,13 @@ interface KnowledgeFrameworkProps {
   mindMapReturnNonce?: number;
   onClearResume: () => void;
   onExportNotesMd: () => void;
-  onSwitchView: (view: 'framework' | 'knowledge' | 'formulas' | 'problems' | 'mockbank' | 'reader') => void;
+  onSwitchView: (
+    view: 'framework' | 'knowledge' | 'formulas' | 'cram' | 'problems' | 'mockbank' | 'reader',
+  ) => void;
   onOpenFormulasView: (sub: 'topics' | 'formulas', topicId?: string) => void;
+  onOpenCramView: (cat?: 'all' | CramCategoryId) => void;
+  cramMemorizedCount: number;
+  cramTotalCount: number;
   onLaunchTreeGraph65: () => void;
   onJumpToCard: (cardId: string) => void;
   onJumpToProblem: (problemId: string) => void;
@@ -162,6 +169,9 @@ export function KnowledgeFramework({
   onExportNotesMd,
   onSwitchView,
   onOpenFormulasView,
+  onOpenCramView,
+  cramMemorizedCount,
+  cramTotalCount,
   onLaunchTreeGraph65,
   onJumpToCard,
   onJumpToProblem,
@@ -571,6 +581,62 @@ export function KnowledgeFramework({
             打开检索与资料 <ArrowRight size={14} aria-hidden="true" />
           </span>
         </a>
+      </section>
+
+      {/* High-ROI Pre-Exam Cram Vault Banner (考前速背总库) */}
+      <section className="cram-home-banner no-print" aria-label="考前高回报速背总库入口">
+        <div className="cram-home-banner__copy">
+          <div className="badge-row">
+            <span className="eyebrow">考前突击 · 死记硬背最高回报率</span>
+            <span className="badge badge--accent num">
+              已背会 {cramMemorizedCount} / {cramTotalCount} 条
+            </span>
+          </div>
+          <h2 className="cram-home-banner__title">
+            考前速背总库：公式 · 单位与换算 · 秒杀二级结论 · 结论表 · C 模板 · 大题套路
+          </h2>
+          <p className="cram-home-banner__desc">
+            专门汇总所有背下来就能直接换分的硬核内容（共 {cramTotalCount} 条），支持一键「盲背遮挡自测」、已背会/易忘标星打卡、S 级必背筛选、A4 打印与 Markdown 导出。
+          </p>
+        </div>
+        <div className="cram-home-banner__actions">
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            onClick={() => onOpenCramView('all')}
+          >
+            <Flame size={14} aria-hidden="true" />
+            <span>进入考前速背总库</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onOpenCramView('units')}
+          >
+            <span>单位与 0/1 换算</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onOpenCramView('corollaries')}
+          >
+            <span>18 条秒杀二级结论</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onOpenCramView('templates')}
+          >
+            <span>12 套 C 模板</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onOpenCramView('playbooks')}
+          >
+            <span>10 套大题套路</span>
+          </button>
+        </div>
       </section>
 
       {/* Featured Formulas & 11 Special Topics Banner (65%+ Tree & Graph Weight) */}

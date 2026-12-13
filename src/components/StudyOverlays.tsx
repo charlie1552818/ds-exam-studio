@@ -3,12 +3,14 @@ import {
   ArrowRight,
   BookOpen,
   ClipboardCheck,
+  Flame,
   Keyboard,
   Layers,
   Search,
   X,
 } from 'lucide-react';
 import type { MockPaper } from '../types';
+import type { CramCategoryId } from '../data/examCramData';
 import type { StudyCardSummary, StudyProblemSummary } from '../data/studyIndex.generated';
 import { expandSearchQuery, scoreSmartText } from '../utils/smartSearch';
 import { stripMarkdownPlain } from '../utils/markdownPlain';
@@ -27,8 +29,53 @@ const STATIC_PAPER_SHORTCUTS: Array<{ id: number; title: string }> = [
   { id: 22, title: '西北大学 MOOC 第15次开课 · 第九章单元测验（10题·官方标答）' },
 ];
 
+const STATIC_CRAM_SHORTCUTS: Array<{
+  cat: 'all' | CramCategoryId;
+  title: string;
+  meta: string;
+  keywords: string;
+}> = [
+  {
+    cat: 'all',
+    title: '考前速背 · 高回报必背总库（97 条全收）',
+    meta: '考前速背 · 盲背自测 + 口诀 + A4 打印',
+    keywords: '考前 速背 死记硬背 必背 口诀 汇总 冲刺 盲背 cram',
+  },
+  {
+    cat: 'units',
+    title: '单位、字节与 0/1 起始下标换算总表（10 组）',
+    meta: '考前速背 · 单位与换算',
+    keywords: '单位 换算 字节 sizeof union struct 0-based 1-based 下标 十六进制 2的幂 log2',
+  },
+  {
+    cat: 'corollaries',
+    title: '考场 3 秒秒杀二级结论大全（18 条）',
+    meta: '考前速背 · 二级结论',
+    keywords: '二级结论 秒杀 奇偶定n1 降序禁区 卡特兰 确保连通 森林空指针 折半判定树 AVL最少结点 排序最终位置',
+  },
+  {
+    cat: 'conclusions',
+    title: '核心概念结论与全维对照表（10 张）',
+    meta: '考前速背 · 概念结论表',
+    keywords: '结论 八大排序 稳定性 图存储 十字链表 查找总表 线索二叉树 选型 共用体',
+  },
+  {
+    cat: 'templates',
+    title: 'C 语言考场必背代码模板（12 套）',
+    meta: '考前速背 · 代码模板',
+    keywords: '模板 代码 骨架 单链表 双链表 循环队列 KMP 快速转置 线索化 DFS BFS Prim Dijkstra 拓扑 折半 快排',
+  },
+  {
+    cat: 'playbooks',
+    title: '综合大题满分步骤套路与 10 秒验算（10 套）',
+    meta: '考前速背 · 大题套路',
+    keywords: '套路 大题 步骤 满分 验算 3选2 哈夫曼 AOE 关键路径 旋转 哈希ASL 算法设计',
+  },
+];
+
 type PaletteItem =
   | { kind: 'reader'; id: string; title: string; meta: string }
+  | { kind: 'cram'; id: 'all' | CramCategoryId; title: string; meta: string }
   | { kind: 'card'; id: string; title: string; meta: string }
   | { kind: 'problem'; id: string; title: string; meta: string }
   | { kind: 'paper'; id: number; title: string; meta: string };
@@ -42,6 +89,7 @@ export function CommandPaletteModal({
   onSelectCard,
   onSelectProblem,
   onSelectPaper,
+  onSelectCram,
   onSearchReader,
 }: {
   open: boolean;
@@ -52,6 +100,7 @@ export function CommandPaletteModal({
   onSelectCard: (cardId: string) => void;
   onSelectProblem: (problemId: string) => void;
   onSelectPaper: (paperId: number) => void;
+  onSelectCram?: (cat: 'all' | CramCategoryId) => void;
   onSearchReader: (query: string) => void;
 }) {
   const [query, setQuery] = useState('');
@@ -91,6 +140,24 @@ export function CommandPaletteModal({
     }
 
     const paperList = papers && papers.length > 0 ? papers : STATIC_PAPER_SHORTCUTS;
+
+    if (onSelectCram) {
+      STATIC_CRAM_SHORTCUTS.map((scItem) => ({
+        scItem,
+        sc: q ? scoreSmartText(`${scItem.title} ${scItem.meta} ${scItem.keywords}`, expanded) : 1,
+      }))
+        .filter((x) => x.sc > 0)
+        .sort((a, b) => b.sc - a.sc)
+        .slice(0, q ? 3 : 1)
+        .forEach(({ scItem }) => {
+          out.push({
+            kind: 'cram',
+            id: scItem.cat,
+            title: scItem.title,
+            meta: scItem.meta,
+          });
+        });
+    }
 
     cards
       .map((c) => ({ c, sc: scoreSmartText(c.searchText, expanded) }))
@@ -138,6 +205,7 @@ export function CommandPaletteModal({
 
   const runItem = (item: PaletteItem) => {
     if (item.kind === 'reader') onSearchReader(item.id);
+    else if (item.kind === 'cram') onSelectCram?.(item.id);
     else if (item.kind === 'card') onSelectCard(item.id);
     else if (item.kind === 'problem') onSelectProblem(item.id);
     else onSelectPaper(item.id);
@@ -239,6 +307,8 @@ export function CommandPaletteModal({
                   <span className="palette-item__icon" aria-hidden="true">
                     {item.kind === 'reader' ? (
                       <Search size={15} />
+                    ) : item.kind === 'cram' ? (
+                      <Flame size={15} />
                     ) : item.kind === 'card' ? (
                       <BookOpen size={15} />
                     ) : item.kind === 'problem' ? (
