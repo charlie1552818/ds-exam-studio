@@ -415,8 +415,8 @@ export function TextbookReader({
             aria-selected={subTab === 'notesPdf'}
             onClick={() => setSubTab('notesPdf')}
           >
-            <span>真题·作业·MOOC PDF</span>
-            <span className="underline-tab__count num">{notesCorpus?.length ?? 375} 页</span>
+            <span>真题·作业·随堂·MOOC PDF</span>
+            <span className="underline-tab__count num">{notesCorpus?.length ?? 470} 页</span>
           </button>
           <button
             type="button"
@@ -427,7 +427,7 @@ export function TextbookReader({
           >
             <span>资料中心</span>
             <span className="underline-tab__count num">
-              {manifest ? `${manifest.totalFiles} 份 · ${manifest.totalSizeMB} MB` : '41 份'}
+              {manifest ? `${manifest.totalFiles} 份 · ${manifest.totalSizeMB} MB` : '43 份'}
             </span>
           </button>
           <button
@@ -662,7 +662,8 @@ export function TextbookReader({
         <div className="reader-pane">
           <ScrollStrip role="group" ariaLabel="按 PDF 文档筛选" className="book-filter-strip">
             {[
-              ['all', `全部 PDF（${notesCorpus?.length ?? 375} 页）`],
+              ['all', `全部 PDF（${notesCorpus?.length ?? 470} 页）`],
+              ['gdut-notes-2026', '广工2026随堂笔记（95页）'],
               ['exam654', 'A卷闭卷 654'],
               ['exam592', 'A卷开卷 592'],
               ['hw1', '第一次作业'],
@@ -775,7 +776,7 @@ export function TextbookReader({
             <div>
               <h2 className="fw-section__title">资料中心</h2>
               <p className="fw-section__sub">
-                全部课件、真题、作业、教材 Word 与 MOOC 讲义均支持站内预览与原件下载；分类条支持点击左右箭头或滚轮横向滑动。
+                全部课件、广工 2026 随堂笔记、真题、作业、教材 Word 与 MOOC 讲义均支持站内预览与原件下载；分类条支持点击左右箭头或滚轮横向滑动。
               </p>
             </div>
             {manifest && (
@@ -874,13 +875,14 @@ export function TextbookReader({
                     const isImg = f.ext === 'png' || f.ext === 'jpg';
                     const isPpt = f.ext === 'ppt' || f.ext === 'pptx';
                     const isDocx = f.ext === 'docx';
+                    const isMd = f.ext === 'md';
                     const isPdf = f.ext === 'pdf';
                     const isEncrypted = /密码|加密/.test(`${f.title} ${f.note}`);
                     const ftClass = isPdf
                       ? 'ft-badge--pdf'
                       : isPpt
                         ? 'ft-badge--ppt'
-                        : isDocx
+                        : isDocx || isMd
                           ? 'ft-badge--docx'
                           : 'ft-badge--img';
                     const docKeyMap: Record<string, string> = {
@@ -888,6 +890,7 @@ export function TextbookReader({
                       'exam-592-pdf': 'exam592',
                       'hw1-pdf': 'hw1',
                       'hw2-pdf': 'hw2',
+                      'gdut-notes-2026-pdf': 'gdut-notes-2026',
                       'mooc-ch01': 'mooc-ch01',
                       'mooc-ch02': 'mooc-ch02',
                       'mooc-ch03': 'mooc-ch03',

@@ -1733,10 +1733,10 @@ export function MockExamBank({
         <header className="page-header">
           <div className="page-header__main">
             <h1>在线刷题</h1>
-            <p className="page-header__sub">正在载入 30 套试卷与 1,078 道题库…</p>
+            <p className="page-header__sub">正在载入 31 套试卷与 1,084 道题库…</p>
           </div>
         </header>
-        <SkeletonCards count={4} label="正在加载 1,078 道数据结构完整刷题题库" />
+        <SkeletonCards count={4} label="正在加载 1,084 道数据结构完整刷题题库" />
       </div>
     );
   }

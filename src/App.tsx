@@ -147,7 +147,7 @@ const NAV_ITEMS: Array<{
     id: 'cram',
     label: '考前速背',
     shortLabel: '速背',
-    title: '97 条高回报考前必背总库：公式、单位换算、二级结论、结论表、C 模板与大题套路',
+    title: '109 条高回报考前必背总库：2026 老师考情、公式、单位换算、二级结论、结论表、C 模板与大题套路',
     icon: Flame,
   },
   {
@@ -161,14 +161,14 @@ const NAV_ITEMS: Array<{
     id: 'mockbank',
     label: '在线刷题',
     shortLabel: '刷题',
-    title: '30 套卷共 1,078 题自动判分、错题本与历次正确率曲线',
+    title: '31 套卷共 1,084 题自动判分、错题本与历次正确率曲线',
     icon: Layers,
   },
   {
     id: 'reader',
     label: '检索与资料',
     shortLabel: '检索',
-    title: '秒搜教材 Word、原版 PPT 与 PDF，并一站预览下载 41 份资料中心原件',
+    title: '秒搜教材 Word、原版 PPT、2026 随堂笔记与 PDF，并一站预览下载 43 份资料中心原件',
     icon: Search,
   },
 ];
@@ -188,6 +188,7 @@ function readUrlParams() {
       : 'framework';
   const rawCramCat = params.get('cat');
   const cramCat: 'all' | CramCategoryId =
+    rawCramCat === 'instructor' ||
     rawCramCat === 'formulas' ||
     rawCramCat === 'units' ||
     rawCramCat === 'corollaries' ||
@@ -1880,7 +1881,7 @@ export default function App() {
               <div className="page-header__main">
                 <h1>检索与资料中心</h1>
                 <p className="page-header__sub">
-                  跨 9 册教材 Word、977 页 2026 最新版 PPT 与 375 页 PDF 智能检索，并集中提供 41 份原始课程资料预览与下载。
+                  跨 9 册教材 Word、977 页 2026 最新版 PPT 与 {notesCorpus?.length ?? 470} 页 PDF（含 95 页广工 2026 随堂笔记与考情）智能检索，并集中提供 {manifest?.totalFiles ?? 43} 份原始课程资料预览与下载。
                 </p>
               </div>
               <div className="page-header__meta">
@@ -1888,12 +1889,12 @@ export default function App() {
                   {(
                     STUDY_INDEX.meta.wordParagraphsIndexed +
                     STUDY_INDEX.meta.pptSlidesIndexed +
-                    375
+                    (notesCorpus?.length ?? 470)
                   ).toLocaleString()}{' '}
-                  检索单元 · {manifest?.totalFiles ?? 41} 份原件
+                  检索单元 · {manifest?.totalFiles ?? 43} 份原件
                 </span>
                 <UsageTipPopover
-                  summary="支持同义词与缩写（快排→快速排序、BST→二叉排序树、MST→最小生成树）、拼音首字母（hfm / gjlj）与拼写容错；点击「资料中心」标签可按分类筛选并预览下载全部 41 份原件。"
+                  summary="支持同义词与缩写（快排→快速排序、BST→二叉排序树、MST→最小生成树）、拼音首字母（hfm / gjlj）与拼写容错；点击「资料中心」标签可按分类筛选并预览下载全部 43 份原件（含广工 2026 随堂笔记合集）。"
                   showRoleLegend={false}
                 />
               </div>

@@ -18,6 +18,7 @@ import { stripMarkdownPlain } from '../utils/markdownPlain';
 const STATIC_PAPER_SHORTCUTS: Array<{ id: number; title: string }> = [
   { id: 1, title: '广工 2022–2023 A 卷真题（闭卷·编号654）' },
   { id: 2, title: '广工 2022–2023 A 卷真题（开卷·编号592）' },
+  { id: 31, title: '广工 2026 课堂实拍随堂考题与高频辨析（6 题·含原图）' },
   { id: 14, title: '西北大学 MOOC 第15次开课 · 期末考试真题（30题·150分）' },
   { id: 15, title: '西北大学 MOOC 第15次开课 · 第一章单元测验（20题·官方标答）' },
   { id: 16, title: '西北大学 MOOC 第15次开课 · 第二章单元测试（15题·官方标答）' },
@@ -37,9 +38,15 @@ const STATIC_CRAM_SHORTCUTS: Array<{
 }> = [
   {
     cat: 'all',
-    title: '考前速背 · 高回报必背总库（97 条全收）',
+    title: '考前速背 · 高回报必背总库（109 条全收）',
     meta: '考前速背 · 盲背自测 + 口诀 + A4 打印',
     keywords: '考前 速背 死记硬背 必背 口诀 汇总 冲刺 盲背 cram',
+  },
+  {
+    cat: 'instructor',
+    title: '广工 2026 任课老师考情红黑榜与划重点（12 条）',
+    meta: '考前速背 · 2026 老师考情',
+    keywords: '2026 考情 老师 划重点 不考 过程分 判断题 取消 随堂笔记 双链表 线索化 森林转换',
   },
   {
     cat: 'units',
@@ -135,7 +142,7 @@ export function CommandPaletteModal({
         meta:
           expanded.expandedAliases.length > 0
             ? `已自动扩展：${expanded.expandedAliases.slice(0, 4).join(' / ')}`
-            : '跨 16,824 段教材 Word、980 页 PPT 与 375 页 PDF',
+            : '跨 16,824 段教材 Word、977 页 PPT 与 470 页 PDF（含 2026 随堂笔记）',
       });
     }
 

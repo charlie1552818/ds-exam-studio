@@ -127,6 +127,7 @@ export function ExamCramVault({
   const categoryCounts = useMemo(() => {
     const map: Record<'all' | CramCategoryId, number> = {
       all: ALL_CRAM_ITEMS.length,
+      instructor: 0,
       formulas: 0,
       units: 0,
       corollaries: 0,
@@ -234,7 +235,7 @@ export function ExamCramVault({
       activeCategory === 'all'
         ? onlyTierS
           ? '全库 S 级必背'
-          : '全库 6 大分类'
+          : '全库 7 大分类'
         : CRAM_CATEGORY_META.find((c) => c.id === activeCategory)?.label ?? activeCategory;
     const md = buildCramMarkdownExport(filteredItems, scopeLabel);
     const today = new Date().toISOString().slice(0, 10);
@@ -259,7 +260,7 @@ export function ExamCramVault({
       <header className="print-only-header">
         <h1>广工《算法与数据结构》考前高回报速背总单（A4 打印版）</h1>
         <p>
-          涵盖必背公式 · 单位与下标换算 · 秒杀二级结论 · 概念对照表 · C 代码模板 · 大题满分套路（共{' '}
+          涵盖 2026 老师考情 · 必背公式 · 单位与下标换算 · 秒杀二级结论 · 概念对照表 · C 代码模板 · 大题满分套路（共{' '}
           {filteredItems.length} 条）
         </p>
       </header>
@@ -269,7 +270,7 @@ export function ExamCramVault({
         <div className="page-header__main">
           <h1>考前速背 · 高回报必背总库</h1>
           <p className="page-header__sub">
-            把全课程死记硬背回报率最高的内容一站打包：37 条公式 · 10 组单位与换算 · 18 条秒杀二级结论 · 10 张概念结论表 · 12 套 C 代码模板 · 10 套大题满分套路。
+            把全课程死记硬背回报率最高的内容一站打包：12 条 2026 老师考情红黑榜 · 37 条公式 · 10 组单位与换算 · 18 条秒杀二级结论 · 10 张概念结论表 · 12 套 C 代码模板 · 10 套大题满分套路。
           </p>
         </div>
         <div className="page-header__meta">
@@ -374,9 +375,9 @@ export function ExamCramVault({
         </div>
       </section>
 
-      {/* 6 High-ROI Category Tabs */}
+      {/* 7 High-ROI Category Tabs */}
       <div className="cram-cat-bar no-print">
-        <ScrollStrip role="tablist" ariaLabel="考前速背六大高回报分类" className="underline-tabs-strip">
+        <ScrollStrip role="tablist" ariaLabel="考前速背七大高回报分类" className="underline-tabs-strip">
           <button
             type="button"
             role="tab"
@@ -503,7 +504,7 @@ export function ExamCramVault({
           }
           action={
             <button type="button" className="btn btn--primary btn--sm" onClick={resetFilters}>
-              显示全部 97 条速背项
+              显示全部 {ALL_CRAM_ITEMS.length} 条速背项
             </button>
           }
         />

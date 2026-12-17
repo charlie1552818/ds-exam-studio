@@ -311,7 +311,7 @@ export function PaperCombobox({
   const grouped = useMemo(() => {
     const q = query.trim().toLowerCase();
     const groups: Array<{ label: string; items: MockPaper[] }> = [
-      { label: '广工真题', items: [] },
+      { label: '广工真题与随堂考题', items: [] },
       { label: '课堂与总复习 PPT 例题习题', items: [] },
       { label: '课程作业', items: [] },
       { label: '专项卷', items: [] },
@@ -326,7 +326,7 @@ export function PaperCombobox({
       ) {
         continue;
       }
-      if (p.id === 1 || p.id === 2 || p.title.includes('A卷')) {
+      if (p.id === 1 || p.id === 2 || p.id === 31 || p.title.includes('A卷') || p.title.includes('随堂考题')) {
         groups[0].items.push(p);
       } else if (p.id >= 23 || p.title.includes('PPT')) {
         groups[1].items.push(p);
