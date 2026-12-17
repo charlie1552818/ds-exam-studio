@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'ds-studio-shell-v23';
-const RUNTIME_CACHE = 'ds-studio-runtime-v23';
+const SHELL_CACHE = 'ds-studio-shell-v24';
+const RUNTIME_CACHE = 'ds-studio-runtime-v24';
 const MAX_RUNTIME_ENTRIES = 56;
 
 const BASE = self.registration.scope;
@@ -71,7 +71,7 @@ self.addEventListener('fetch', (event) => {
 
   // Static JS/CSS/fonts/SVGs/JSON/PDFs: stale-while-revalidate
   const isCacheableAsset =
-    /\.(?:js|css|woff2?|svg|png|json|pdf|webmanifest)$/i.test(url.pathname);
+    /\.(?:js|css|woff2?|svg|png|jpe?g|json|pdf|md|webmanifest)$/i.test(url.pathname);
   if (!isCacheableAsset) return;
 
   event.respondWith(

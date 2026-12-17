@@ -1,10 +1,10 @@
 {
-  "totalFiles": 41,
-  "totalSizeMB": 63.93,
+  "totalFiles": 43,
+  "totalSizeMB": 66.12,
   "pptSlidesIndexed": 977,
   "textbookParagraphsIndexed": 16824,
   "syllabusLinesIndexed": 126,
-  "notesPagesIndexed": 375,
+  "notesPagesIndexed": 470,
   "deckCounts": {
     "ch01-intro.ppt": 125,
     "ch02-linear-list.ppt": 80,
@@ -224,6 +224,34 @@
       "note": "原版课件可下载，且已同步转制为 126 页高清矢量 PDF 供站内逐页翻阅与全文检索",
       "previewPdfUrl": "materials/ppt-pdf/review.pdf",
       "pages": 126
+    },
+    {
+      "id": "gdut-notes-2026-pdf",
+      "category": "广工随堂笔记",
+      "title": "广工 2026 任课老师随堂笔记与考情全集（26 篇 · 95 页带书签）",
+      "fileName": "广工2026数据结构随堂笔记与考情合集.pdf",
+      "urlPath": "materials/notes/gdut-2026-instructor-class-notes.pdf",
+      "ext": "pdf",
+      "sizeBytes": 2080188,
+      "sizeLabel": "1.98 MB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "完整收录 2026 秋季学期 16 篇随堂结构化整理笔记、10月8日链表录音校对精要、4 道随堂原拍考题解析与 7 篇高频卡点辨析（含 2026 题型变化、过程分提醒与不考范围），共 95 页高清矢量排版支持站内翻页与全文检索",
+      "previewPdfUrl": "materials/notes/gdut-2026-instructor-class-notes.pdf",
+      "pages": 95
+    },
+    {
+      "id": "gdut-notes-2026-md",
+      "category": "广工随堂笔记",
+      "title": "广工 2026 任课老师随堂笔记与考情全集（Markdown 源码版）",
+      "fileName": "广工2026数据结构随堂笔记与考情合集.md",
+      "urlPath": "materials/notes/gdut-2026-instructor-class-notes.md",
+      "ext": "md",
+      "sizeBytes": 217654,
+      "sizeLabel": "213 KB",
+      "chapterId": "all",
+      "indexed": false,
+      "note": "同源 26 篇随堂整理笔记与卡点辨析纯文本 Markdown 合集（约 9.5 万字），便于直接导入 Obsidian / Notion 或本地检索编辑"
     },
     {
       "id": "tb-data_structures_textbook_ch1-2",
