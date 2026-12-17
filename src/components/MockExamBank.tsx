@@ -54,7 +54,11 @@ import type { SrsStateMap } from '../utils/srsStore';
 import { formatSrsStatus, isSrsDue } from '../utils/srsStore';
 import type { ResumeState } from '../utils/resumeStore';
 import { expandSearchQuery, scoreSmartText } from '../utils/smartSearch';
-import { buildShuffledOptions, getSessionShuffleSalt } from '../utils/optionShuffle';
+import {
+  buildShuffledOptions,
+  getSessionShuffleSalt,
+  remapShuffledAnswerMarkdown,
+} from '../utils/optionShuffle';
 import {
   EXAM_100_PRESET_META,
   buildAiTutorPrompt,
@@ -2958,6 +2962,12 @@ export function MockExamBank({
                     : Boolean(showAnswerMap[currentQ.dedupeKey]) ||
                       (currentQ.options.length > 0 && Boolean(practiceState.submittedKeys[currentQ.dedupeKey])))) && (() => {
                     const isOfficial = currentQ.answerMarkdown.includes('MOOC 官方平台标准答案');
+                    const displayedAnswerMarkdown = currentShuffled?.isShuffled
+                      ? remapShuffledAnswerMarkdown(
+                          currentQ.answerMarkdown,
+                          currentShuffled.origToDisplay,
+                        )
+                      : currentQ.answerMarkdown;
                     return (
                       <div className="revealed-answer-bundle">
                         <div
@@ -2980,7 +2990,7 @@ export function MockExamBank({
                               </span>
                             )}
                           </div>
-                          <RichExamContent markdown={currentQ.answerMarkdown} />
+                          <RichExamContent markdown={displayedAnswerMarkdown} />
                         </div>
 
                         <AnswerTextbookFolioSection
@@ -3109,7 +3119,8 @@ export function MockExamBank({
                                       h.isCorrect ? 'badge badge--xs badge--success' : 'badge badge--xs badge--error'
                                     }
                                   >
-                                    选 {h.selected.join('')} · {h.isCorrect ? '✓' : '✕'}
+                                    {currentShuffled?.isShuffled ? '原卷选' : '选'} {h.selected.join('')} ·{' '}
+                                    {h.isCorrect ? '✓' : '✕'}
                                   </span>
                                 )}
                                 {h.selfRating && (

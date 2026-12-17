@@ -26,7 +26,11 @@ import { LocatorBar, VerbatimCitationBlock } from './VerbatimLocatorBar';
 import { AnswerTextbookFolioSection, buildLedgerAnchorMap } from './TextbookFolioCard';
 import { RichExamContent, RichInline, stripMarkdownPlain } from './RichExamContent';
 import { parsePptRefChips } from '../utils/pptRefParser';
-import { buildShuffledOptions, getSessionShuffleSalt } from '../utils/optionShuffle';
+import {
+  buildShuffledOptions,
+  getSessionShuffleSalt,
+  remapShuffledAnswerMarkdown,
+} from '../utils/optionShuffle';
 import { EmptyState, MobileSheet, ScrollStrip } from './UiPrimitives';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
@@ -148,6 +152,27 @@ export function ProblemWalkthrough({
   }, [visibleProblems, selectedProblemId]);
 
   const activeProblem = visibleProblems[activeIndex] ?? null;
+
+  const practiceShuffled = useMemo(() => {
+    if (
+      studyMode !== 'practice' ||
+      !activeProblem ||
+      activeProblem.type !== 'mcq' ||
+      !activeProblem.options
+    ) {
+      return null;
+    }
+    return buildShuffledOptions(
+      activeProblem.options,
+      (o) => o.label,
+      (o) => o.optionText,
+      `prob:${activeProblem.id}`,
+      1,
+      retryNonceMap[activeProblem.id] ?? 0,
+      sessionSalt,
+      '单选题',
+    );
+  }, [studyMode, activeProblem, retryNonceMap, sessionSalt]);
 
   const totalUnits = activeProblem
     ? activeProblem.type === 'mcq'
@@ -565,17 +590,8 @@ export function ProblemWalkthrough({
                     </button>
                   </div>
 
-                  {activeProblem.type === 'mcq' && activeProblem.options ? (() => {
-                    const shuffled = buildShuffledOptions(
-                      activeProblem.options,
-                      (o) => o.label,
-                      (o) => o.optionText,
-                      `prob:${activeProblem.id}`,
-                      1,
-                      retryNonceMap[activeProblem.id] ?? 0,
-                      sessionSalt,
-                      '单选题',
-                    );
+                  {activeProblem.type === 'mcq' && activeProblem.options && practiceShuffled ? (() => {
+                    const shuffled = practiceShuffled;
                     const picked = userState.problemMcqPicks[activeProblem.id];
                     const isAnswered = Boolean(picked);
                     const pickedCorrect =
@@ -785,50 +801,87 @@ export function ProblemWalkthrough({
                       <section className="content-section" aria-label="逐项排除与考点拆解">
                         <div className="content-section__head">
                           <h3>逐项排除</h3>
+                          {practiceShuffled?.isShuffled && (
+                            <span className="badge badge--accent">已按本轮乱序同步选项字母</span>
+                          )}
                         </div>
                         <div className="elim-stack">
-                          {activeProblem.options
+                          {(practiceShuffled?.isShuffled
+                            ? practiceShuffled.entries.map((e) => ({
+                                opt: e.item,
+                                displayLabel: e.displayKey,
+                                origLabel: e.originalKey,
+                              }))
+                            : activeProblem.options.map((opt) => ({
+                                opt,
+                                displayLabel: opt.label,
+                                origLabel: opt.label,
+                              }))
+                          )
                             .slice(0, Math.max(1, revealedCount))
-                            .map((opt) => (
-                              <article
-                                key={opt.label}
-                                className={
-                                  opt.isCorrect ? 'elim-card elim-card--correct' : 'elim-card'
-                                }
-                              >
-                                <header className="elim-card__head">
-                                  <div className="elim-card__title">
-                                    <span className="option-card__bubble option-card__bubble--sm">
-                                      {opt.label}
+                            .map(({ opt, displayLabel, origLabel }) => {
+                              const verdictText = practiceShuffled?.isShuffled
+                                ? remapShuffledAnswerMarkdown(
+                                    opt.examReadyVerdict,
+                                    practiceShuffled.origToDisplay,
+                                  )
+                                : opt.examReadyVerdict;
+                              const walkthroughText = practiceShuffled?.isShuffled
+                                ? remapShuffledAnswerMarkdown(
+                                    opt.teacherWalkthrough,
+                                    practiceShuffled.origToDisplay,
+                                  )
+                                : opt.teacherWalkthrough;
+                              const marginText = practiceShuffled?.isShuffled
+                                ? remapShuffledAnswerMarkdown(
+                                    opt.marginNote,
+                                    practiceShuffled.origToDisplay,
+                                  )
+                                : opt.marginNote;
+                              return (
+                                <article
+                                  key={opt.label}
+                                  className={
+                                    opt.isCorrect ? 'elim-card elim-card--correct' : 'elim-card'
+                                  }
+                                >
+                                  <header className="elim-card__head">
+                                    <div className="elim-card__title">
+                                      <span className="option-card__bubble option-card__bubble--sm">
+                                        {displayLabel}
+                                      </span>
+                                      <strong>
+                                        <RichInline text={opt.optionText} />
+                                      </strong>
+                                      {practiceShuffled?.isShuffled && displayLabel !== origLabel && (
+                                        <span className="badge badge--xs">原卷 {origLabel}</span>
+                                      )}
+                                    </div>
+                                    <span
+                                      className={
+                                        opt.isCorrect ? 'badge badge--success' : 'badge badge--error'
+                                      }
+                                    >
+                                      {opt.isCorrect ? '正确 ✓' : '排除 ✕'} · {verdictText}
                                     </span>
-                                    <strong>
-                                      <RichInline text={opt.optionText} />
-                                    </strong>
+                                  </header>
+                                  <p className="elim-card__body">
+                                    <RichInline text={walkthroughText} />
+                                  </p>
+                                  <div className="margin-callout">
+                                    <strong>旁批：</strong>
+                                    <RichInline text={marginText} />
                                   </div>
-                                  <span
-                                    className={
-                                      opt.isCorrect ? 'badge badge--success' : 'badge badge--error'
-                                    }
-                                  >
-                                    {opt.isCorrect ? '正确 ✓' : '排除 ✕'} · {opt.examReadyVerdict}
-                                  </span>
-                                </header>
-                                <p className="elim-card__body">
-                                  <RichInline text={opt.teacherWalkthrough} />
-                                </p>
-                                <div className="margin-callout">
-                                  <strong>旁批：</strong>
-                                  <RichInline text={opt.marginNote} />
-                                </div>
-                                {opt.citations.map((c, ci) => (
-                                  <VerbatimCitationBlock
-                                    key={ci}
-                                    citation={c}
-                                    onOpenContext={onOpenContext}
-                                  />
-                                ))}
-                              </article>
-                            ))}
+                                  {opt.citations.map((c, ci) => (
+                                    <VerbatimCitationBlock
+                                      key={ci}
+                                      citation={c}
+                                      onOpenContext={onOpenContext}
+                                    />
+                                  ))}
+                                </article>
+                              );
+                            })}
                         </div>
                       </section>
                     )}
@@ -985,22 +1038,37 @@ export function ProblemWalkthrough({
                     )}
 
                     {/* 4. Exam-Ready Model Answer (Success-Soft Card) */}
-                    {(studyMode !== 'blind' || showAnswerInBlind || revealedCount >= totalUnits) && (
+                    {(studyMode !== 'blind' || showAnswerInBlind || revealedCount >= totalUnits) && (() => {
+                      const displayedExamAnswer = practiceShuffled?.isShuffled
+                        ? remapShuffledAnswerMarkdown(
+                            activeProblem.examReadyAnswer,
+                            practiceShuffled.origToDisplay,
+                          )
+                        : activeProblem.examReadyAnswer;
+                      const correctEntry = practiceShuffled?.entries.find((e) => e.item.isCorrect);
+                      return (
                       <section className="content-section" aria-label="考场标准满分答案">
                         <div className="role-card role-card--answer">
                           <div className="role-card__meta">
-                            <span className="badge badge--success">标准答案 · 考场满分模板</span>
+                            <div className="badge-row">
+                              <span className="badge badge--success">标准答案 · 考场满分模板</span>
+                              {practiceShuffled?.isShuffled && correctEntry && (
+                                <span className="badge badge--success num">
+                                  本轮对应正确选项：{correctEntry.displayKey}（原卷 {correctEntry.originalKey}）
+                                </span>
+                              )}
+                            </div>
                             <button
                               type="button"
                               className="btn btn--ghost btn--xs"
-                              onClick={() => handleCopyBlock('ans', activeProblem.examReadyAnswer)}
+                              onClick={() => handleCopyBlock('ans', displayedExamAnswer)}
                             >
                               {copiedWhich === 'ans' ? <Check size={13} /> : <Copy size={13} />}
                               <span>{copiedWhich === 'ans' ? '已复制答案' : '复制标准答案'}</span>
                             </button>
                           </div>
 
-                          <RichExamContent markdown={activeProblem.examReadyAnswer} />
+                          <RichExamContent markdown={displayedExamAnswer} />
                         </div>
 
                         <div className="recap-grid">
@@ -1040,7 +1108,8 @@ export function ProblemWalkthrough({
                           }
                         />
                       </section>
-                    )}
+                      );
+                    })()}
                   </div>
                 </div>
               )}
