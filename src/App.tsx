@@ -1915,7 +1915,7 @@ export default function App() {
                 onOpenFormulasView={handleOpenFormulasView}
                 onOpenCramView={handleOpenCramView}
                 cramMemorizedCount={Object.values(cramState.memorizedIds).filter(Boolean).length}
-                cramTotalCount={97}
+                cramTotalCount={109}
                 onLaunchTreeGraph65={() => void handleLaunchTopicDrill({ mode: 'tree_graph_65' })}
                 onJumpToCard={handleJumpToCard}
                 onJumpToProblem={handleJumpToProblem}

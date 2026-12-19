@@ -1263,6 +1263,19 @@
   border-bottom: 2px solid var(--color-border);
 }
 
+/* Switch to concise 2-char tabs below 1460px so 7 tabs + SRS pill never overflow on 1440px */
+@media (max-width: 1460px) {
+  .primary-tab__full {
+    display: none;
+  }
+  .primary-tab__short {
+    display: inline;
+  }
+  .primary-tab {
+    padding: 0 9px;
+  }
+}
+
 /* Mobile Responsive Adjustments for Floating Pill Topbar & KPI Strip */
 @media (max-width: 1024px) {
   .hero-panel .kpi-grid {
@@ -1283,18 +1296,34 @@
     padding: 8px 10px 2px;
   }
   .topbar__inner {
-    min-height: 52px;
-    padding: 5px 10px;
+    min-height: 50px;
+    padding: 5px 8px;
+    gap: 6px;
     border-radius: 18px;
   }
+  .topbar__actions {
+    gap: 5px;
+  }
+  .topbar-search-btn,
+  .progress-widget {
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 12px;
+  }
+  .topbar .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
   .brand__mark {
-    min-width: 36px;
-    height: 30px;
-    font-size: 14px;
-    border-radius: 10px;
+    min-width: 34px;
+    height: 28px;
+    padding: 0 7px;
+    font-size: 13.5px;
+    border-radius: 9px;
   }
   .brand__name {
-    font-size: 16px;
+    font-size: 15px;
   }
   .hero-panel {
     padding: 16px;
