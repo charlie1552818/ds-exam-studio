@@ -5437,7 +5437,7 @@
       "typeLabel": "选择题",
       "pptRef": "final-review.pptx S34 · ch03-stack-queue.ppt S16",
       "title": "给定当前栈态判定不可能的出栈顺序",
-      "stem": "4 个元素 `a1, a2, a3, a4` 依次通过一个栈，在 `a4` 进栈前，栈的状态从栈底到栈顶依次为 `a1, a2, a3`（三者均已在栈中），则**不可能**的出栈顺序是（ ）。",
+      "stem": "4 个元素 $a_1, a_2, a_3$ 和 $a_4$ 依次通过一个栈，在 $a_4$ 进栈前，栈的状态如图，不可能的出栈顺序是（ ）。\n\n![A卷654 选3 原卷栈状态示意图](materials/exam-crops/exam654-q03-stack.png)",
       "triggers": [
         {
           "stemClause": "在 a4 进栈前栈中已有 a1, a2, a3",
@@ -6075,7 +6075,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "ch02-linear-list.ppt S7 · final-review.pptx S22",
       "title": "线性表求集合并集 `Union(LA, LB)` 代码填空",
-      "stem": "假设利用线性表 `LA` 和 `LB` 分别表示两个集合 $A$ 和 $B$，求新集合 $A \\cup B$ 并用 `LA` 表示结果集合，补全两处空缺：\n\n```cpp\nvoid Union( List LA, List LB ) {\n    int n;\n    for ( int i = 1; i <= LB.size; ) {\n        x = LB.GetElem(i);        // 在 LB 中取一元素\n        k = (     ①     );        // 在 LA 中搜索它\n        if ( k == -1 ) {          // 在 LA 中未找到，则在 LA 中插入它\n            n = LA.size + 1;\n            (     ②     );\n            LA.size++;\n        }\n        i++;\n    }\n}\n```",
+      "stem": "1. 假设利用线性表 `LA` 和 `LB` 分别表示两个集合 $A$ 和 $B$（线性表中的数据元素即为集合中的成员），现求一个新的集合 $A \\cup B$，并用 `LA` 表示结果集合。请补全下面程序中的两处空缺 `①`、`②`：\n\n```cpp\nvoid Union( List LA, List LB ) {\n    int n;\n    for ( int i = 1; i <= LB.size ) {\n        x = LB.GetElem(i);        // 在 LB 中取一元素\n        k = (     ①     );        // 在 LA 中搜索它\n        if ( k == -1 ) {          // 在 LA 中未找到，则在 LA 中插入它\n            n = LA.size + 1;\n            (     ②     );\n            LA.size++;\n            i++;\n        }\n    }\n} // Intersection\n```",
       "triggers": [
         {
           "stemClause": "在 LA 中搜索它；未找到则在 LA 第 n=LA.size+1 位插入它",
@@ -6185,7 +6185,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "ch02-linear-list.ppt S18 · final-review.pptx S22",
       "title": "顺序表按值定位 `Locate(DataType e)` 代码填空",
-      "stem": "补全顺序表定位操作（返回首次出现元素 `e` 的 0-based 下标，未找到返回 `-1`）：\n\n```cpp\nint Locate (DataType e) {\n    int i = 0;\n    while (     ①     )\n        i++;\n    if ( i >= size )  return (   ②   ); // 没有找到\n    else\n        return i;                       // 找到此元素，返回其下标\n}\n```",
+      "stem": "2. 基本操作在顺序表中的实现——定位操作。请补全下面程序中的两处空缺 `①`、`②`：\n\n```cpp\nint Locate (DataType e) {\n    int i = 0;\n    while (     ①     )\n        i++;\n\n    if ( i >= size ) return (     ②     );  // 没有找到\n    else\n        return i;  // 找到此元素，返回其下标\n} // Locate\n```",
       "triggers": [
         {
           "stemClause": "while( ① ) i++; if (i >= size) return ( ② );",
@@ -6295,7 +6295,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "final-review.pptx S26 · ch02-linear-list.ppt S52",
       "title": "单链表尾插法建表 `Create(int n)` 代码填空",
-      "stem": "补全带头结点单链表的尾插法建表代码：\n\n```cpp\nvoid Create (int n) {\n    head = new Node();\n    head->next = NULL;\n    r = head;\n    for (     ①     ) {\n        p = new Node();\n        if (p == NULL) exit(1);\n        cin >> p->data;\n        (     ②     );\n        r = p;\n    }\n    size = n;\n}\n```",
+      "stem": "3. 尾插法建表。请补全下面单链表尾插法建表程序中的两处空缺 `①`、`②`：\n\n```cpp\nvoid Create (int n) {\n    head = new Node();\n    head->next = NULL;\n    r = head;\n    for (     ①     ) {\n        p = new Node();\n        if (p == NULL) exit;\n        cin >> p->data;\n        (     ②     );\n        r = p;\n    }\n    size = n;\n}\n```",
       "triggers": [
         {
           "stemClause": "尾插法建表，循环读入 n 个结点，尾指针 r 后移",
@@ -6425,7 +6425,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "final-review.pptx S43–S44 · ch03-stack-queue.ppt S73",
       "title": "循环队列出队操作 `Leave()` 代码填空",
-      "stem": "补全循环队列类的出队算法（队列数组为 `QueueList`，最大容量记为 `MaxSize`）：\n\n```cpp\nDataType Leave() {\n    if (     ①     ) { // 判断是否队空\n        cout << \"队列已空，不能出队\" << endl;\n        return nulldata;\n    }\n    e = QueueList[front];\n    (     ②     );\n    return e;\n}\n```",
+      "stem": "4. 循环队列类的操作算法描述——出队操作。请补全下面程序中的两处空缺 `①`、`②`：\n\n```cpp\nDataType Leave() {\n    if (     ①     ) { // 判断是否队空\n        cout << \"队列已空，不能出队\" << endl;\n        return nulldata;\n    }\n    e = QueueList[front]; // 原卷实印为 e=QueueList[front]);\n    (     ②     );\n    return e;\n} // Leave\n```",
       "triggers": [
         {
           "stemClause": "判断是否队空；取队头元素后移动 front 指针",
@@ -6535,7 +6535,7 @@
       "typeLabel": "计算与映射题",
       "pptRef": "ch05-array-glist.ppt S34 · final-review.pptx S56",
       "title": "0-based 下三角矩阵压缩存储映射公式推导",
-      "stem": "$n$ 阶下三角矩阵（原卷图示行列下标从 `0` 到 `n-1`，上三角严格区域 $i < j$ 全为常量 $c$）用一维数组 `M[0..n(n+1)/2]` 按行优先压缩存储，其中常量 $c$ 存入最后一个单元 `M[n(n+1)/2]`。试写出下三角矩阵元素 $a_{ij}$ 与 `M[k]` 之间的对应关系。",
+      "stem": "1. 下三角矩阵可以用数组 `M[0..n(n+1)/2]` 存储，其中常量 $c$ 存入最后一个单元，则下三角矩阵中的元素 $a_{ij}$ 和 `M[k]` 之间的对应关系？\n\n![A卷654 综合1 原卷0基下三角矩阵示意图](materials/exam-crops/exam654-p5-lower-tri.png)",
       "triggers": [
         {
           "stemClause": "原卷矩阵图下标为 a_{0,0} .. a_{n-1,n-1}，存 M[0..n(n+1)/2]",
@@ -6661,7 +6661,7 @@
       "typeLabel": "算法分析题",
       "pptRef": "final-review.pptx S23/S30 · ch02-linear-list.ppt S26",
       "title": "顺序表 `Delete(int i)` 功能识别与最好/最坏/平均时间复杂度分析",
-      "stem": "请分析下面算法实现何种操作，并按**最好情况、最坏情况和平均情况**分别分析其时间复杂度：\n\n```cpp\nDataType Delete ( int i ) {\n    if (i < 0 || i >= size)\n        return nulldata;\n    else {\n        size--;\n        e = data[i];\n        for ( int j = i; j < size; j++ )\n            data[j] = data[j+1];\n        return e;\n    }\n}\n```",
+      "stem": "2. 请分析该算法实现何种操作？并分析该算法的时间复杂度。（按照最好情况、最坏情况和平均情况分别进行分析）\n\n```cpp\nDataType Delete ( int i ) {\n    if (i < 0 || i >= size)\n        return nulldata;\n    else {\n        size--;\n        e = data[i];\n        for ( int j = i; j < size; j++ )\n            data[j] = data[j+1];\n        return e;\n    }\n} // Delete\n```",
       "triggers": [
         {
           "stemClause": "for (int j = i; j < size; j++) data[j] = data[j+1];",
@@ -6786,7 +6786,7 @@
       "typeLabel": "画图与算法追踪题",
       "pptRef": "ch05-array-glist.ppt S54–S68",
       "title": "稀疏矩阵三元组表与快速转置算法详细过程（`num[]` / `cpot[]`）",
-      "stem": "已知 $6 \\times 5$ 稀疏矩阵 $M$ 为：\n\n$$M = \\begin{pmatrix} 0 & 12 & 9 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ -3 & 0 & 0 & 0 & 14 \\\\ 0 & 0 & 24 & 0 & 0 \\\\ 0 & 18 & 0 & 0 & 0 \\\\ 15 & 0 & 0 & -7 & 0 \\end{pmatrix}$$\n\n1. 写出 $M$ 的三元组表（行列下标从 1 开始）。\n2. 描绘出用快速转置算法将三元组表 $M$ 变为转置三元组表 $T$ 的详细过程。",
+      "stem": "3. 稀疏矩阵 $M$ 的表达式如下所示：\n\n![A卷654 综合3 原卷6×5稀疏矩阵M](materials/exam-crops/exam654-p6-sparse-m.png)\n\n1）请写出 $M$ 的三元数组表。\n\n2）通过三元数组表，描绘出快速转置算法，即将三元数组表 $M$ 通过快速转置算法变成三元数组表 $T$ 的详细过程。（通过图形箭头标注即可）",
       "triggers": [
         {
           "stemClause": "写出三元组表并描绘快速转置过程",
@@ -6947,7 +6947,7 @@
       "typeLabel": "原理与手算题",
       "pptRef": "ch04-kmp.ppt S1–S26 · ch04-string.ppt S42",
       "title": "KMP 算法原理解述与模式串 `'abaabcabc'` 手算 `next` 数组",
-      "stem": "请用自己的语言描述字符串匹配中的 **KMP 算法**，并设模式串为 `'abaabcabc'`，请求 `next` 数组的值（写出详细过程）。",
+      "stem": "4. 请用自己的语言描述字符串匹配中的 **KMP 算法**，并设模式串为：‘`abaabcabc`’，请求 `next` 数组的值（请写出详细过程）。",
       "triggers": [
         {
           "stemClause": "模式串 'abaabcabc' 求 next 数组",
@@ -7087,7 +7087,7 @@
       "typeLabel": "画图与遍历题",
       "pptRef": "final-review.pptx S78–S79 · ch06-tree.ppt S111",
       "title": "由前序 `ABDFHCEG` 与中序 `HFDBACEG` 还原二叉树并求后序",
-      "stem": "已知某二叉树的前序序列为 `ABDFHCEG`，中序序列为 `HFDBACEG`，请画出该二叉树并写出其后序序列。",
+      "stem": "5. 已知某二叉树的前序序列为 `ABDFHCEG`，中序序列为 `HFDBACEG`，请画出该二叉树并写出其后序序列。",
       "triggers": [
         {
           "stemClause": "前序 ABDFHCEG，中序 HFDBACEG",
@@ -7199,7 +7199,7 @@
       "typeLabel": "画图与编码题",
       "pptRef": "ch06-tree.ppt S117, S123–S131（书面作业 3-6）· final-review.pptx S87–S91",
       "title": "8 字母频率构造规范哈夫曼树与前缀编码（WPL = 2.61）",
-      "stem": "假设用于通讯的电文仅由 8 个字母 `A, B, C, D, E, F, G, H` 组成，字母在电文中出现的频率分别为：`0.07, 0.19, 0.02, 0.06, 0.32, 0.03, 0.21, 0.10`。请为这 8 个字母设计哈夫曼编码。",
+      "stem": "6. 假设用于通讯的电文仅由 8 个字母 `A、B、C、D、E、F、G、H` 组成，字母在电文中出现的频率分别为：`0.07，0.19，0.02，0.06，0.32，0.03，0.21，0.10`。请为这 8 个字母设计哈夫曼编码。",
       "triggers": [
         {
           "stemClause": "8 个字母 A..H 频率分别为 0.07, 0.19, 0.02, 0.06, 0.32, 0.03, 0.21, 0.10，设计哈夫曼编码",
@@ -7426,7 +7426,7 @@
       "typeLabel": "高频计算填空",
       "pptRef": "final-review.pptx S67/S78 · ch05-array-glist.ppt",
       "title": "A 卷 592 经典四大基础填空串讲（二叉树还原、进制栈、最少结点、广义表）",
-      "stem": "1. （填 9）已知某二叉树先序序列为 `FDCGHEAIBJ`，中序序列为 `GCHDFAIEJB`，则后序序列为 `______`。\n2. （填 11）利用栈将十进制数 `2007` 转为八进制结果为 `______`。\n3. （填 12）已知二叉树有 `50` 个叶子结点，则总结点数至少应有 `______` 个。\n4. （填 13）已知广义表 `L = ((x, y, z), a, (u, t, w))`，用 `head()` 和 `tail()` 取出原子 `u` 的表达式为 `______`。",
+      "stem": "1. （填 9）已知某二叉树的先序序列为 `FDCGHEAIBJ`，中序序列为 `GCHDFAIEJB`。此二叉树的后序序列为 `______`。\n\n2. （填 11）十进制数 $N$ 和其他 $d$ 进制数的转换可以基于下列原理：$N = (N \\operatorname{div} d) \\times d + N \\bmod d$（其中：`div` 为整除运算，`mod` 为求余运算）。这个过程可以使用栈来解决，试计算十进制的 `2007` 等于八进制的 `______`。\n\n3. （填 12）已知二叉树有 50 个叶子结点，则该二叉树的总结点数至少应有 `______` 个。\n\n4. （填 13）已知广义表 `L=((x, y, z), a, (u, t, w))`，则使用 `head()` 和 `tail()` 运算，从 `L` 表中取出原子 `u` 的运算函数是：`______`。",
       "triggers": [
         {
           "stemClause": "先序 FDCGHEAIBJ、中序 GCHDFAIEJB；2007 转八进制；50 叶子最少结点；广义表取 u",
@@ -7613,7 +7613,7 @@
       "typeLabel": "读图与算法对比题",
       "pptRef": "final-review.pptx S37/S122–S124 · ch07-graph.ppt S100",
       "title": "串子串拼接、链栈读图 & Kruskal vs Prim 第二步差异边判定",
-      "stem": "1. （填 15）设串 `s1 = \"ABCDEFG\"`, `s2 = \"PQRST\"`，`con(x,y)` 连接两串，`len(s)` 求长度，`subs(s,i,j)` 返回从 1-based 序号 `i` 开始的 `j` 个字符。求 `con(subs(s1, 2, len(s2)), subs(s1, len(s2), 2))`。\n2. （填 16）图示带头结点的链栈 `top → [头结点] → [8] → [4] → ... → [6 | ∧]`，栈顶元素是 `______`。\n3. （填 17）带权无向图 4 个顶点 `V1..V4`，6 条边权分别为 `(V1,V2)=10, (V1,V3)=9, (V1,V4)=5, (V2,V3)=8, (V2,V4)=11, (V3,V4)=8`。求哪一条边可能在 **Kruskal 算法第二步**被选中，但**不会在 Prim 算法（从 `V4` 开始）第二步**被选中？",
+      "stem": "1. （填 15）设串 `s1 = \"ABCDEFG\"`，`s2 = \"PQRST\"`，函数 `con(x,y)` 返回 `x` 和 `y` 串的连接串，`len(s)` 返回串 `s` 的长度，`subs(s,i,j)` 返回串 `s` 的从序号 `i` 的字符开始的 `j` 个字符组成的子串（其中，序号从 1 开始，不是 0 开始）。则下面代码 `con(subs(s1,2,len(s2)), subs(s1,len(s2),2))` 的结果串是 `______`。\n\n2. （填 16）下图是用链表表示的一个栈，栈顶元素应该是 `______`。\n\n![A卷592 填16 原卷带头结点链栈示意图](materials/exam-crops/exam592-q16-chain-stack.png)\n\n3. （填 17）求右下方带权图的最小（代价）生成树时，下面哪一条边可能是克鲁斯卡尔（kruskal）算法在第二步会被选中，但不会在普利姆（Prim）算法（从 `V4` 开始）的第二次被选中。该边的两个端点分别为顶点 `____` 和 `____`。（此小题 2 分）\n\n![A卷592 填17 原卷带权无向图](materials/exam-crops/exam592-q17-mst-graph.png)",
       "triggers": [
         {
           "stemClause": "Kruskal 第二步可选但 Prim(从V4) 第二步必不选的边",
@@ -7672,7 +7672,7 @@
               "quote": "**3. 图的生成树与最小生成树**"
             }
           ],
-          "teacherWalkthrough": "全图 6 条边升序排列：`(V1,V4)=5`、`(V2,V3)=8`、`(V3,V4)=8`、`(V1,V3)=9`、`(V1,V2)=10`、`(V2,V4)=11`。\n- **第 1 步**：两者均必选全局最小边 `(V1,V4)=5`。此时 Prim 的已选顶点集 $U = \\{V_4, V_1\\}$，$V-U = \\{V_2, V_3\\}$。\n- **第 2 步（Kruskal）**：剩下最小权为 8 的边有两条：`(V3,V4)` 和 **`(V2,V3)`**，都不构成环，**两条都可能在第 2 步被选中**。\n- **第 2 步（Prim 从 `V4` 始）**：只能从横跨 $U=\\{V_4,V_1\\}$ 与 $V-U=\\{V_2,V_3\\}$ 的割边中选最小权，即只能在 `(V4,V3)=8`、`(V1,V3)=9`、`(V1,V2)=10`、`(V4,V2)=11` 中选，**必然选中 `(V4,V3)=8`**，绝不会选端点全在 $V-U$ 内的 **`(V2,V3)`**！",
+          "teacherWalkthrough": "全图 6 条边升序排列：`(V1,V4)=5`、`(V2,V3)=8`、`(V3,V4)=8`、`(V1,V3)=8`、`(V1,V2)=10`、`(V2,V4)=11`。\n- **第 1 步**：两者均必选全局最小边 `(V1,V4)=5`。此时 Prim 的已选顶点集 $U = \\{V_4, V_1\\}$，$V-U = \\{V_2, V_3\\}$。\n- **第 2 步（Kruskal）**：剩下最小权为 8 的边有两条：`(V3,V4)` 和 **`(V2,V3)`**，都不构成环，**两条都可能在第 2 步被选中**。\n- **第 2 步（Prim 从 `V4` 始）**：只能从横跨 $U=\\{V_4,V_1\\}$ 与 $V-U=\\{V_2,V_3\\}$ 的割边中选最小权，即只能在 `(V4,V3)=8`、`(V1,V3)=8`、`(V1,V2)=10`、`(V4,V2)=11` 中选，**必然选中 `(V4,V3)=8`**，绝不会选端点全在 $V-U$ 内的 **`(V2,V3)`**！",
           "marginNote": "核心区别：Kruskal 维护森林可跳着选，Prim 始终保持一棵连通树！"
         }
       ],
@@ -7794,7 +7794,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "final-review.pptx S28–S29 · ch02-linear-list.ppt S71",
       "title": "约瑟夫环循环链表代码填空精讲",
-      "stem": "编号 $1..N$ 的人围坐一圈，每人持密码 `key`。初始上限 `m=20`，报到 `m` 出列并以出列者密码更新 `m`，补全空 18–20：\n\n```c\nwhile (i < N) {\n    int k = 0;\n    // 通过不停跳转 pre 找到下一个要出列结点的前驱\n    while (pre->next != NULL && k < m - 1) {\n        pre = ____18____;\n        k++;\n    }\n    rear = pre->next;       // rear 指向准备出列的结点\n    pre->next = ____19____; // 把结点出列\n    if (rear == head->next) head->next = rear->next;\n    m = ____20____;         // 更新 m 密码数值\n    printf(\"%d\\n\", rear->id);\n    i++;\n}\n```",
+      "stem": "18-20. 约瑟夫问题：编号为 $1, 2, \\dots, N$ 的 $N$ 个人按顺时针方向围坐一圈，每人持有一个密码。开始时任选一个整数作为报数上限值 $m$，从第一个人开始顺时针自 1 开始顺序报数，报到 $m$ 时停止报数。报 $m$ 的人出列，将他的密码作为新的 $m$ 值，从他开始顺时针方向上下一个人开始重新从 1 报数，如此下去，直至所有人出列。下面程序解决了约瑟夫问题，请在空格位置选择适当的语句填充。\n\n```c\ntypedef struct Node{ int id ;  int key;  struct Node *next; } Node, *Linklist;\n// createYueSeFuLink 函数完成用链表存储的约瑟夫链的建立，且每个人的数据已用一个 Node 结构来具体表示。\nLinklist head = createYueSeFuLink( );\nNode *pre, *rear ;  // pre 指向准备要出列的节点的前面节点；rear 指向要准备出列的节点\nint i = 0 ;\nint m = 20 ;    // 给定的初始密码\npre = head ;\nwhile(i < N) {\n    int k = 0;\n    // 下面 while 循环语句作用：通过不停地跳转 pre，\n    // 找到下一个要出列的节点（注意上面 pre 的解释）\n    while( pre->next != NULL && k < m - 1 ) { pre = ____18____ ;  k++; }\n    rear = pre->next ;   // 定位 rear 指针（注意上面 rear 的解释）\n    // 把节点出列\n    pre->next = ____19____ ;\n    // 如果被出列的节点刚好是头节点指向的节点时\n    if(rear == head->next)  head->next = rear->next ;\n    m = ____20____ ;  // 更新 m 密码数值\n    printf(\"%d\\n\", rear->id ); // 打印输出出列的节点\n    i++;\n}\n```",
       "triggers": [
         {
           "stemClause": "pre 指向待出列结点前驱，rear 指向待出列结点",
@@ -7911,7 +7911,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "ch05-array-glist.ppt S18",
       "title": "矩阵鞍点（行最大且列最小）代码填空精讲",
-      "stem": "下面程序寻找 $n\\times n$ 正整数矩阵 `a` 中「在该行最大、在该列最小」的鞍点，补全空 21–23：\n\n```c\nint max = 0, min = 0, row = 0, col = 0;\nfor (i = 0; i < n; i++) {\n    max = a[i][0];\n    for (j = 0; j < n; j++)  // 找出第 i 行最大值并用 col 记录列下标\n        if (max < a[i][j]) { max = a[i][j]; col = ____21____; }\n    for (k = 0; k < n; k++)  // 找出第 col 列最小值并用 row 记录行下标\n        if (a[k][col] < min) { min = a[k][____22____]; row = k; }\n    if (____23____) printf(\"(该点位于矩阵的 %d,%d 位置)\", row, col);\n}\n```",
+      "stem": "21-23. 下面程序实现了寻找正整数矩阵 `a` 中“在该行最大该列最小的点”的求解，请在空格位置选择语句填充：\n\n```c\nint max = 0, min = 0, row = 0, col = 0;  // row 和 col 分别为该点的行和列\nfor (i = 0; i < n; i++ ) {\n    max = a[i][0];\n    for( j = 0; j < n ; j++ )  // 首先找出该行的最大值，并用 col 记录列下标\n        if (max < a[i][j])  { max = a[i][j]; col = ____21____ ; }\n    for( k = 0; k < n; k++ )   // 找出该列的最小值，并用 row 记录行下标\n        if(a[k][col] < min)   { min = a[k][ ____22____ ];  row = k ; }\n    if ( ____23____ )  printf(\"(该点位于矩阵的 %d, %d 位置)\", row, col);\n}\n```",
       "triggers": [
         {
           "stemClause": "该行最大、该列最小的点",
@@ -8014,7 +8014,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "final-review.pptx S74 · ch06-tree.ppt S127",
       "title": "递归统计二叉树最大宽度 `calculatewide` 代码填空",
-      "stem": "已知高度为 `H < 100` 的二叉树存于 `bt`，数组 `wide[w]` 记录第 `w` 层的结点数，下面程序计算最大宽度 `maxwidth`，补全空 24–25：\n\n```c\nint maxwidth = 0, wide[100] = {0};\nvoid calculatewide(bitree bt, int w) {\n    if (bt != NULL) {\n        wide[w]++;\n        calculatewide(bt->LChild, w + 1);\n        calculatewide(____24____);\n    }\n}\ncalculatewide(bt, 1);\nfor (int j = 1; j <= H; j++)\n    if (wide[j] > maxwidth) maxwidth = ____25____;\n```",
+      "stem": "24-25. 已知高度为 $H < 100$ 的二叉树信息保存已在 `bt` 中，下面程序实现计算树的最大宽度 `maxwidth`，请选择语句填充：\n\n```c\ntypedef struct Node{ char data;  struct Node* LChild, RChild; } bitnode, *bitree;  // 建立二叉树，二叉链表（原卷实印）\nint maxwidth = 0, wide[100] = {0}; // 数组 wide 中下标 w 元素存储着树中第 w 深度对应的宽度\nvoid calculatewide(bitree bt, int w) {\n    if (bt != NULL) {\n        wide[w]++;\n        calculatewide(bt->LChild, w + 1);\n        calculatewide( ____24____ );\n    }\n}\ncalculatewide(bt, 1);\nfor(int j = 1; j <= H; j++)\n    if(wide[j] > maxwidth)  maxwidth = ____25____ ;\n```",
       "triggers": [
         {
           "stemClause": "先序递归传参当前层号 w，统计各层结点数并求最大值",
@@ -8131,7 +8131,7 @@
       "typeLabel": "计算与填表题",
       "pptRef": "ch07-graph.ppt S131–S151 · final-review.pptx S92",
       "title": "12 项工序 AOE 网关键路径计算及 E 工序迟滞 4 天影响分析",
-      "stem": "某公司系统集成业务涉及 12 项基本工序（A–L），各工序所需天数及紧前工序如下表：\n\n| 工序 | A | B | C | D | E | F | G | H | I | J | K | L |\n| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| 所需天数 | 3 | 4 | 2 | 5 | 4 | 6 | 2 | 4 | 3 | 3 | 3 | 4 |\n| 前序工序 | — | — | — | A | B,C | B,C | D,E | D,E | G,F | G,F | H,I | H,J |\n\n**问**：当 **E 工序迟滞了 4 天（即实际耗费 8 天）**时，整个业务实际需要多少天？请用表格形式列出所需计算的量（$ES, EF, LS, LF, TF$）并填写表格。",
+      "stem": "1. 某公司从事制造行业信息系统集成业务，该业务涉及到 12 项基本工序，下表是这些工序的名称、完成所需时间以及与其他工序之间的约束关系。问，当 `E` 工序迟滞了 4 天（即实际耗费了 8 天）的话，整个业务实际需要多少天。请用表格形式列出所需计算的量，并填写表格。\n\n![A卷592 计算1 原卷12项工序约束表](materials/exam-crops/exam592-calc1-aoe-table.png)\n\n| 工序 | A | B | C | D | E | F | G | H | I | J | K | L |\n| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| 所需天数 | 3 | 4 | 2 | 5 | 4 | 6 | 2 | 4 | 3 | 3 | 3 | 4 |\n| 前序工序 | — | — | — | A | BC | BC | DE | DE | GF | GF | HI | HJ |",
       "triggers": [
         {
           "stemClause": "E 工序迟滞 4 天（4 → 8），求实际总工期并列表计算",
@@ -8299,7 +8299,7 @@
       "typeLabel": "栈追踪填表题",
       "pptRef": "ch03-stack-queue.ppt S46 · final-review.pptx S34",
       "title": "4×4 迷宫机器人用栈按「东南西北」顺序从 A 到 P 的栈状态演化表",
-      "stem": "迷宫入口 `A`、出口 `P`，4×4 网格如下（黑格为墙：`D, I, K, L, M`；白格为通道）：\n- 第 1 行：`A, B, C, [墙D]`\n- 第 2 行：`E, F, G, H`\n- 第 3 行：`[墙I], J, [墙K], [墙L]`\n- 第 4 行：`[墙M], N, O, P`\n\n程序用栈控制机器人：每步从栈中弹出栈顶元素进入该格，并将当前位置的后续可行相邻格压入栈，使机器人按**东 → 南 → 西 → 北**的优先顺序行走（如 `A→B` 优先于 `A→E`），直至从栈中取出 `P` 结束。试填表描述每一步后的栈内元素（栈底在左）。",
+      "stem": "2. 迷宫的入口 `A`，出口 `P`，黑色方格是墙，白色方格是通道，机器人行走迷宫，每一步只可走一格。程序设计了一个栈使得机器人从栈中取出栈顶元素，进入该方格，并把机器人当前所在位置的后续可行方格入栈，最终使得机器人能按照东南西北的顺序选择行走（如 `A→B` 方向优先于 `A→E` 方向）并到达 `P`。试根据上述规则（原卷印作“格则”），填充表格以描述每个步骤时栈内元素，以从栈中取出 `P` 为结束。（在一个步骤内，从栈中 pop 元素出来，并 push 相关元素进去）\n\n![A卷592 计算2 原卷栈状态表格与4×4迷宫图](materials/exam-crops/exam592-calc2-maze.png)",
       "triggers": [
         {
           "stemClause": "按东南西北顺序行走 + 每步 pop 一个并 push 可行邻格",
@@ -8425,7 +8425,7 @@
       "typeLabel": "算法设计题",
       "pptRef": "final-review.pptx S87–S91 · ch06-tree.ppt S184",
       "title": "设计题：利用哈夫曼编码将报告文件 `huiyi.data` 压缩为 `yasuo.data`",
-      "stem": "给定二十大会议报告文件 `huiyi.data` 及报告中出现过的每个文字及其频次，根据书本所学知识设计算法把 `huiyi.data` 内容压缩成文件 `yasuo.data`。请：\n1. 设计相应数据结构（3 分）；\n2. 用伪代码描述所设计的算法，并体现数据结构的使用方式（7 分）。",
+      "stem": "1. 给定二十大会议的报告文件“huiyi.data”，以及报告中出现过的每个文字以及文字对应的频次，根据书本所学知识设计算法把文件“huiyi.data”内容压缩成文件“yasuo.data”。请设计相应数据结构（3 分），并用伪代码（7 分）描述所设计的算法（伪代码中需要描述到数据结构的使用方式）。",
       "triggers": [
         {
           "stemClause": "已知每个文字及对应频次，把文件压缩为更短编码文件",
@@ -8577,7 +8577,7 @@
       "typeLabel": "算法设计题",
       "pptRef": "final-review.pptx S126 · ch07-graph.ppt S112–S128",
       "title": "设计题：24 景点公园必经 A 点的最省时路线算法（Dijkstra）",
-      "stem": "公园共有 24 个景点（入口和出口分别作为一个景点），通道连接部分景点且全图连通，已知每条通道步行耗时（正权）。张三带朋友游玩只挑选了必去的 `A` 景点，需要求**从入口出发、经过 `A` 景点、最后到达出口**的最省时走法。请设计数据结构（3 分）并用伪代码描述算法（7 分）。",
+      "stem": "2. 公园总共有 24 个景点（入口和出口分别作为一个景点），但并不是每两个景点间都有直接通道，不过所有的景点都可以沿着通道找到。张三对公园非常熟悉，他知道每一条通道步行所耗费的时间。一次朋友来公园游玩，张三作陪。由于时间比较紧张，只挑选了最喜欢的 `A` 景点。需要设计算法求解如何走才能最节省时间。请设计相应数据结构（3 分），并用伪代码（7 分）描述所设计的算法（伪代码中需要描述到数据结构的使用方式）。",
       "triggers": [
         {
           "stemClause": "24 个景点、每条通道正耗时、求入口→A→出口最省时路线",
@@ -8743,7 +8743,7 @@
       "typeLabel": "算法设计题",
       "pptRef": "final-review.pptx S34–S37 · ch03-stack-queue.ppt S43",
       "title": "设计题：编译器成对关键词（`while..end`, `for..end`, `if..else`）语法合法性检查",
-      "stem": "日常编程中存在成对关键词（如 `while ... end`、`for ... end`、`if ... else` 等）。编译器需要设计算法对计算机语句中「关键词成对出现」的语法进行合法性判断。请设计数据结构（3 分）并用伪代码描述算法（7 分）。",
+      "stem": "3. 在日常编程中语句都是成对出现的，比如“`while … end`”、“`for … end`”、“`if else`”（还有很多类似例子）等等成对出现的关键词。在设计编译器的时候，就需要设计算法对计算机语句就“关键词成对出现”的语法进行合法性判断。请设计相应数据结构（3 分），并用伪代码（7 分）描述所设计的算法（伪代码中需要描述到数据结构的使用方式）。",
       "triggers": [
         {
           "stemClause": "成对关键词嵌套匹配合法性判断",
