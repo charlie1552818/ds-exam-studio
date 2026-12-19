@@ -410,9 +410,13 @@ export default function App() {
   const inWeChat = useMemo(() => isWeChatBrowser(), []);
   const [wechatDismissed, setWechatDismissed] = useState(false);
 
-  // Theme sync
+  // Theme sync + Suncoast theme-color meta sync
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#141629' : '#FFF6E6');
+    }
   }, [theme]);
 
   const handleToggleTheme = useCallback(() => {
@@ -1700,16 +1704,7 @@ export default function App() {
             }}
           >
             <span className="brand__mark" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="3" width="7" height="7" fill="currentColor" />
-                <rect x="14" y="3" width="7" height="7" stroke="currentColor" strokeWidth="2" />
-                <rect x="3" y="14" width="7" height="7" stroke="currentColor" strokeWidth="2" />
-                <path
-                  d="M10 6.5h4M6.5 10v4M17.5 10v7.5H10"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-              </svg>
+              DS.
             </span>
             <span className="brand__name">数据结构工作台</span>
           </a>

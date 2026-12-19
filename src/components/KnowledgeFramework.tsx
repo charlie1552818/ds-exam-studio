@@ -316,9 +316,10 @@ export function KnowledgeFramework({
         <p>覆盖第 1–9 章高频公式、真题避坑、数据结构选型与八大内部排序复杂度 · 数据结构工作台</p>
       </header>
 
-      {/* Hero Panel */}
+      {/* Hero Panel (Suncoast Coastal Stationery Card + Colorful KPI Strip) */}
       <section className="hero-panel no-print" aria-label="数据结构复习总览">
-        <div className="hero-panel__top">
+        <div className="hero-panel__top hero-panel__note">
+          <span className="hero-panel__tape" aria-hidden="true" />
           <div className="hero-panel__copy">
             <div className="hero-panel__eyebrow">
               <span className="badge badge--accent">广工《算法与数据结构》期末备考工作台</span>
@@ -347,7 +348,9 @@ export function KnowledgeFramework({
                 />
               </div>
             </div>
-            <h1 className="hero-panel__title">导图与考纲总览</h1>
+            <h1 className="hero-panel__title">
+              导图与考纲<span className="hero-panel__hl">清清爽爽</span>总览
+            </h1>
             <p className="hero-panel__lead">
               一站汇聚 2026 最新版课堂课件、广工 2026 随堂笔记与考情、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 1,084 道在线刷题库（含 9 份本地 PPT 全量例题与课堂实拍真题）。
             </p>

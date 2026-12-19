@@ -12,7 +12,7 @@
   padding: var(--space-2) var(--space-4);
   background: var(--color-accent);
   color: var(--color-on-accent);
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   font-size: var(--text-14);
   font-weight: 600;
   box-shadow: var(--shadow-md);
@@ -61,13 +61,13 @@
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   padding: 4px 2px;
 }
 .brand__mark {
   width: 30px;
   height: 30px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   color: var(--color-on-accent);
   display: inline-flex;
@@ -121,7 +121,7 @@
   right: 10px;
   bottom: 0;
   height: 2.5px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
 }
 .primary-tab__short {
@@ -141,7 +141,7 @@
   gap: 6px;
   height: 36px;
   padding: 0 8px 0 10px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-2);
@@ -162,7 +162,7 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-text-3);
@@ -178,7 +178,7 @@
   gap: 8px;
   height: 36px;
   padding: 0 12px 0 8px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-2);
@@ -261,7 +261,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   font-size: var(--text-14);
   font-weight: 500;
   line-height: 1.4;
@@ -409,7 +409,7 @@
   align-items: center;
   gap: 5px;
   padding: 2px 9px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-text-2);
@@ -468,7 +468,7 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--text-13);
   font-weight: 600;
@@ -552,7 +552,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text);
@@ -588,7 +588,7 @@
   gap: 6px;
   min-height: 34px;
   padding: 0 12px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-2);
@@ -627,7 +627,7 @@
   display: inline-flex;
   align-items: center;
   padding: 3px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   flex-shrink: 0;
@@ -636,7 +636,7 @@
   min-height: 30px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   background: transparent;
   color: var(--color-text-2);
   font-size: var(--text-13);
@@ -706,11 +706,11 @@
   bottom: -1px;
   height: 2px;
   background: var(--color-accent);
-  border-radius: 0;
+  border-radius: var(--radius-pill);
 }
 .underline-tab__count {
   padding: 1px 7px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-surface-2);
   color: var(--color-text-2);
   font-size: var(--text-13);
@@ -728,7 +728,7 @@
   gap: 8px;
   min-height: 36px;
   padding: 0 10px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
@@ -741,7 +741,7 @@
 .search-field--lg {
   min-height: 46px;
   padding: 0 14px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
 }
 .search-field__icon {
   color: var(--color-text-3);
@@ -766,7 +766,7 @@
 .select-input {
   min-height: 36px;
   padding: 0 28px 0 10px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
@@ -782,7 +782,7 @@
 .textarea {
   width: 100%;
   padding: 10px 12px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
@@ -815,7 +815,7 @@
   height: 22px;
   padding: 2px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-border-strong);
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out);
@@ -827,7 +827,7 @@
   display: block;
   width: 18px;
   height: 18px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: #ffffff;
   box-shadow: var(--shadow-sm);
   transition: transform var(--dur-fast) var(--ease-out);
@@ -848,7 +848,7 @@
   align-items: center;
   gap: 7px;
   padding: 4px 10px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-2);
@@ -874,7 +874,7 @@
 .check-pill__box {
   width: 16px;
   height: 16px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1.5px solid var(--color-border-strong);
   display: inline-flex;
   align-items: center;
@@ -905,7 +905,7 @@
   z-index: var(--z-dropdown);
   width: min(360px, 88vw);
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-modal);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
@@ -941,7 +941,7 @@
 .role-swatch {
   display: block;
   padding: 5px 10px;
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   font-size: var(--text-12);
   color: var(--color-text);
 }
@@ -976,7 +976,7 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
@@ -1026,7 +1026,7 @@
   left: 0;
   right: 0;
   z-index: var(--z-dropdown);
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
@@ -1069,7 +1069,7 @@
   width: 100%;
   padding: 8px 10px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   background: transparent;
   display: flex;
   align-items: center;
@@ -1136,7 +1136,7 @@
 }
 .skeleton-card {
   padding: var(--space-5);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   display: flex;
@@ -1149,7 +1149,7 @@
 }
 .skeleton-pill,
 .skeleton-line {
-  border-radius: 0;
+  border-radius: var(--radius-input);
   background: linear-gradient(
     90deg,
     var(--color-surface-2) 25%,
@@ -1164,13 +1164,13 @@
 }
 .skeleton-line {
   height: 14px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
 }
 
 /* Empty State & Callouts */
 .empty-state {
   padding: var(--space-10) var(--space-6);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px dashed var(--color-border-strong);
   background: var(--color-surface);
   text-align: center;
@@ -1182,7 +1182,7 @@
 .empty-state__icon {
   width: 44px;
   height: 44px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-surface-2);
   color: var(--color-text-2);
   display: inline-flex;
@@ -1208,7 +1208,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   font-size: var(--text-14);
   line-height: 1.65;
 }
@@ -1247,7 +1247,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   background: var(--color-text);
   color: var(--color-surface);
   font-size: var(--text-13);
@@ -1258,7 +1258,7 @@
 /* Content-Role Cards (Consistent across ALL views) */
 .surface-card {
   padding: var(--space-5);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -1266,7 +1266,7 @@
 
 .role-card {
   padding: var(--space-5);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   display: flex;
@@ -1390,7 +1390,7 @@
   gap: 5px;
   min-height: 28px;
   padding: 3px 10px;
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text-2);
@@ -1447,7 +1447,7 @@
   color: var(--color-textbook-mark-ink);
   border-bottom: 2px solid var(--color-textbook-mark-line);
   padding: 1px 5px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -1478,7 +1478,7 @@
 
 .hero-panel {
   padding: var(--space-6);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -1511,7 +1511,7 @@
 .hero-panel__details {
   margin-top: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-surface-2);
   font-size: var(--text-13);
   line-height: 1.7;
@@ -1526,7 +1526,7 @@
 }
 .kpi-tile {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   display: flex;
@@ -1562,7 +1562,7 @@
 .kpi-tile__icon {
   width: 38px;
   height: 38px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-text);
@@ -1629,7 +1629,7 @@
 }
 .module-card {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -1657,7 +1657,7 @@
 .module-card__icon {
   width: 34px;
   height: 34px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-text);
@@ -1723,7 +1723,7 @@
 }
 .shortcut-card {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -1796,7 +1796,7 @@
 
 /* Native Vector SVG Mind-Map Viewer (Light Dot-Grid Canvas + Floating Toolbar) */
 .mm-shell {
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: #F8F6F1;
   box-shadow: var(--shadow-card);
@@ -1843,7 +1843,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface-translucent);
   backdrop-filter: blur(10px);
@@ -1873,7 +1873,7 @@
   font-weight: 600;
   color: var(--color-text);
   background: var(--color-surface-2);
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   padding: 3px 6px;
 }
 .mm-hud-hint {
@@ -1886,7 +1886,7 @@
   gap: 6px;
   max-width: calc(100% - 28px);
   padding: 5px 12px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1px solid #B0A591;
   background: rgba(248, 245, 238, 0.95);
   color: #1B1A17;
@@ -1990,7 +1990,7 @@
 }
 .blueprint-card {
   padding: var(--space-5);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -2030,7 +2030,7 @@
 }
 .blueprint-formulas {
   padding: var(--space-3) var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   display: flex;
@@ -2059,7 +2059,7 @@
 
 /* Tables */
 .table-card {
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -2137,7 +2137,7 @@
 }
 .material-card {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -2244,7 +2244,7 @@
   max-height: calc(100vh - var(--banner-height) - var(--space-8));
   overflow-y: auto;
   padding: var(--space-3);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -2285,7 +2285,7 @@
 .mini-progress {
   width: 100%;
   height: 4px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-surface-2);
   overflow: hidden;
 }
@@ -2295,7 +2295,7 @@
 .mini-progress__fill {
   display: block;
   height: 100%;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   transition: width var(--dur-base) var(--ease-out);
 }
@@ -2313,7 +2313,7 @@
   padding: 9px 10px 9px 12px;
   border: 0;
   border-left: 3px solid transparent;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: transparent;
   text-align: left;
   display: flex;
@@ -2372,7 +2372,7 @@
 
 .detail-card-head {
   padding: var(--space-5);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -2443,7 +2443,7 @@
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface-2);
   color: var(--color-text);
@@ -2492,7 +2492,7 @@
 }
 .folio-pair__note {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface-2);
   box-shadow: var(--shadow-card);
@@ -2555,7 +2555,7 @@
   gap: 5px;
   min-height: 30px;
   padding: 4px 11px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text);
@@ -2616,7 +2616,7 @@
   gap: 4px;
   min-height: 28px;
   padding: 3px 10px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text);
@@ -2638,7 +2638,7 @@
   width: 100%;
   min-height: 38px;
   padding: 8px 14px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px dashed var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text);
@@ -2706,7 +2706,7 @@
   max-width: 100%;
   min-height: 30px;
   padding: 4px 10px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-textbook-border);
   background: var(--color-surface);
   color: var(--color-text-2);
@@ -2731,7 +2731,7 @@
   z-index: var(--z-dropdown);
   width: min(390px, 90vw);
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-modal);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
@@ -2779,7 +2779,7 @@
 /* Full-Book Guided Highlight Walkthrough Bar & Chapter Bands */
 .book-walkthrough-bar {
   padding: var(--space-5);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border-strong);
   border-left: 4px solid var(--color-textbook-mark-line);
   background: var(--color-surface);
@@ -2903,7 +2903,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid #D97706;
   border-left: 4px solid #D97706;
   background: linear-gradient(90deg, rgba(245, 158, 11, 0.13), var(--color-surface) 44%);
@@ -3038,7 +3038,7 @@
 .verbatim-cite-block {
   margin-top: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-textbook-bg);
   border: 1px solid var(--color-textbook-border);
   display: flex;
@@ -3071,7 +3071,7 @@
 }
 .trigger-card {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
@@ -3107,7 +3107,7 @@
 }
 .elim-card {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   display: flex;
@@ -3142,7 +3142,7 @@
   align-items: flex-start;
   gap: 6px;
   padding: 8px 12px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-surface-2);
   font-size: var(--text-13);
   line-height: 1.6;
@@ -3162,7 +3162,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: 10px 14px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
@@ -3182,7 +3182,7 @@
   width: 10px;
   height: 10px;
   padding: 0;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1.5px solid var(--color-border-strong);
   background: var(--color-surface);
   cursor: pointer;
@@ -3194,7 +3194,7 @@
 }
 .stepper-dot--active {
   width: 22px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   border-color: var(--color-accent);
 }
@@ -3241,7 +3241,7 @@
 .step-index {
   width: 24px;
   height: 24px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-size: var(--text-12);
@@ -3259,7 +3259,7 @@
 /* Blind Mode Blur Overlay */
 .blind-bar {
   padding: 12px 14px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
@@ -3281,7 +3281,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--color-canvas) 62%, transparent);
   backdrop-filter: blur(2px);
 }
@@ -3293,7 +3293,7 @@
 }
 .recap-item {
   padding: var(--space-3) var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   display: flex;
@@ -3329,7 +3329,7 @@
 }
 .dashboard-panel__chart {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -3344,7 +3344,7 @@
 .chart-tooltip {
   margin-top: var(--space-2);
   padding: 8px 12px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   display: flex;
@@ -3432,7 +3432,7 @@
   width: 100%;
   min-height: 52px;
   padding: 12px 16px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1.5px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
@@ -3475,7 +3475,7 @@
 .option-card__bubble {
   width: 30px;
   height: 30px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1.5px solid var(--color-border-strong);
   background: var(--color-surface-2);
   color: var(--color-text);
@@ -3566,7 +3566,7 @@
 }
 .sheet-card {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -3607,7 +3607,7 @@
 .sheet-cell {
   position: relative;
   height: 38px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-2);
@@ -3677,7 +3677,7 @@
   right: 4px;
   width: 5px;
   height: 5px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
 }
 
@@ -3696,7 +3696,7 @@
 .sheet-legend__dot {
   width: 16px;
   height: 16px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3858,7 +3858,7 @@
   align-items: center;
   gap: 8px;
   padding: 7px 10px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-surface-2);
   font-size: var(--text-12);
 }
@@ -3923,7 +3923,7 @@
 }
 .result-card {
   padding: var(--space-4) var(--space-5);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -3953,7 +3953,7 @@
 }
 .browse-opt-pill {
   padding: 4px 10px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   font-size: var(--text-13);
@@ -3979,7 +3979,7 @@
   border-color: var(--color-border-strong);
   width: min(1100px, 94vw);
   height: 92vh;
-  border-radius: 0;
+  border-radius: var(--radius-modal);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
@@ -4045,7 +4045,7 @@
   width: 54px;
   height: 30px;
   padding: 0 6px;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1px solid var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-text);
@@ -4083,7 +4083,7 @@
 .viewer-modal__img {
   max-width: 100%;
   height: auto;
-  border-radius: 0;
+  border-radius: var(--radius-modal);
   box-shadow: var(--shadow-md);
   background: #ffffff;
 }
@@ -4142,7 +4142,7 @@
 }
 .context-para {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface-2);
 }
@@ -4172,7 +4172,7 @@
 }
 .pdf-slide-canvas {
   background: #ffffff;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-md);
   display: block;
 }
@@ -4190,7 +4190,7 @@
 .pdf-skeleton {
   width: min(420px, 85%);
   padding: var(--space-6);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-card);
@@ -4226,7 +4226,7 @@
   right: 0;
   bottom: 0;
   max-height: 80vh;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border-top: 1px solid var(--color-border);
 }
 .sheet-panel__head {
@@ -4276,7 +4276,7 @@
 .rich-exam__quote {
   margin: 0;
   padding: 10px 14px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-surface-2);
   border-left: 3px solid var(--color-border-strong);
   font-size: var(--text-14);
@@ -4285,7 +4285,7 @@
 .rich-exam__figure {
   margin: var(--space-2) 0;
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   /* Always light canvas so crisp vector SVG diagrams remain high-contrast in dark mode */
   background: #F8F6F1;
@@ -4336,7 +4336,7 @@
 .img-lightbox-card {
   width: min(1140px, 96vw);
   max-height: 92vh;
-  border-radius: 0;
+  border-radius: var(--radius-input);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
@@ -4378,14 +4378,14 @@
   font-family: var(--font-mono);
   font-size: 0.87em;
   padding: 1px 6px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   color: var(--color-text);
 }
 
 .code-card {
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface-2);
   overflow: hidden;
@@ -4432,7 +4432,7 @@
 .diagram-card {
   margin: var(--space-2) 0 0;
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface-2);
   display: flex;
@@ -4453,7 +4453,7 @@
 .mermaid-box__svg,
 .diagram-svg {
   width: 100%;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: #F8F6F1;
   border: 1px solid var(--color-border);
   padding: var(--space-2);
@@ -4489,7 +4489,7 @@
   align-items: center;
   gap: 3px;
   padding: 8px 4px;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1.5px solid var(--color-border);
   background: var(--color-surface);
   cursor: pointer;
@@ -4567,7 +4567,7 @@
   gap: 5px;
   height: 36px;
   padding: 0 10px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-warning-border);
   background: var(--color-warning-soft);
   color: var(--color-warning);
@@ -4631,7 +4631,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border-strong);
   border-left: 3px solid var(--color-accent);
   background: var(--color-surface);
@@ -4672,7 +4672,7 @@
 }
 .mastery-row {
   padding: var(--space-3) var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -4744,7 +4744,7 @@
   gap: var(--space-3);
   padding: 10px var(--space-4);
   margin-bottom: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -4769,7 +4769,7 @@
   gap: var(--space-3);
   padding: 10px var(--space-4);
   margin-bottom: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -4810,7 +4810,7 @@
 .palette-modal {
   width: min(640px, 94vw);
   max-height: 78vh;
-  border-radius: 0;
+  border-radius: var(--radius-modal);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
@@ -4863,7 +4863,7 @@
   width: 100%;
   padding: 10px 12px;
   border: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--radius-card);
   background: transparent;
   display: flex;
   align-items: center;
@@ -4926,7 +4926,7 @@
 /* Shortcuts Help Modal (?) */
 .shortcuts-modal {
   width: min(520px, 94vw);
-  border-radius: 0;
+  border-radius: var(--radius-modal);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
@@ -5012,7 +5012,7 @@
   z-index: var(--z-dropdown);
   width: min(380px, 92vw);
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-modal);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
@@ -5123,7 +5123,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   border: 1.5px solid var(--color-accent);
   background: var(--color-surface);
   color: var(--color-text);
@@ -5141,7 +5141,7 @@
 }
 .weak-panel {
   padding: var(--space-4);
-  border-radius: 0;
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
