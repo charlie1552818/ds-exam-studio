@@ -2909,55 +2909,6 @@ export function MockExamBank({
         </div>
       )}
 
-      {/* Dynamic Wrong-Question Reinforcement Banner */}
-      {bankTab !== 'browse' && reinforceQueue.length > 0 && (() => {
-        const retryCnt = reinforceQueue.filter((e) => e.role === 'retry').length;
-        const relCnt = reinforceQueue.length - retryCnt;
-        const catLabels = Array.from(
-          new Set(reinforceQueue.flatMap((e) => e.triggerCategories ?? [])),
-        ).slice(0, 3);
-        return (
-          <div className="reinforce-banner" role="status" aria-live="polite">
-            <div className="reinforce-banner__main">
-              <Zap size={16} aria-hidden="true" />
-              <span>
-                <strong>全量同知识点强化已激活</strong>
-                {catLabels.length > 0 ? `（命中考点：${catLabels.join(' / ')}）` : ''}：
-                已在本卷末尾追加 <strong className="num">+{reinforceQueue.length}</strong> 题（
-                <strong className="num">重 {retryCnt}</strong> 遍原题重刷 +{' '}
-                <strong className="num">关 {relCnt}</strong> 道全库同知识点题，已按防连续交错排布并持久化保存），原卷正确率独立统计不受干扰。
-              </span>
-            </div>
-            <div className="btn-group">
-              <button
-                type="button"
-                className="btn btn--primary btn--xs"
-                onClick={() => setCurIndex(activeQuestions.length)}
-              >
-                跳至强化区
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost btn--xs"
-                onClick={() => {
-                  reinforceQueueRef.current = [];
-                  reinforceRetryMapRef.current = {};
-                  setReinforceQueue([]);
-                  setReinforceRetryMap({});
-                  persistReinforceState(deckReinfKey, [], {}, true);
-                  if (safeIndex >= activeQuestions.length) {
-                    setCurIndex(Math.max(0, activeQuestions.length - 1));
-                  }
-                  showToast('已清空本轮错题强化追加队列');
-                }}
-              >
-                清空追加
-              </button>
-            </div>
-          </div>
-        );
-      })()}
-
       {/* Interactive Quiz Workbench */}
       {bankTab !== 'browse' && (
         <>
