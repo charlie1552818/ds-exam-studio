@@ -1026,10 +1026,22 @@
   box-shadow: 0 4px 0 var(--sc-pastel-mint-shade);
 }
 
+:root[data-theme^='suncoast'] .option-card--correct .option-card__bubble {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #ffffff;
+}
+
 :root[data-theme^='suncoast'] .option-card--wrong {
   border-color: var(--color-error);
   background: var(--color-error-soft);
   box-shadow: 0 4px 0 var(--sc-pastel-pink-shade);
+}
+
+:root[data-theme^='suncoast'] .option-card--wrong .option-card__bubble {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: #ffffff;
 }
 
 :root[data-theme^='suncoast'] .option-lock-bar {
