@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react
 import {
   BookOpen,
   ClipboardCheck,
+  CloudMoon,
   FileText,
   Flame,
   Keyboard,
@@ -54,6 +55,14 @@ import {
 import type { BackupMetaState } from './utils/backupMeta';
 import { loadExamDate, saveExamDate } from './utils/examPlanStore';
 import { isWeChatBrowser } from './utils/wechat';
+import {
+  THEME_CYCLE,
+  THEME_META,
+  cycleThemeManually,
+  loadEffectiveTheme,
+  type EffectiveThemeResult,
+  type ThemeMode,
+} from './utils/themeSchedule';
 
 // Route-level & overlay code splitting for faster first load on mobile & mainland networks
 const KnowledgeFramework = lazy(() =>
@@ -89,7 +98,6 @@ const ShortcutsHelpModal = lazy(() =>
 
 const STORAGE_KEY = 'ds-exam-studio-annotations-v1';
 const MOCK_STORAGE_KEY = 'ds-exam-studio-quiz-v1';
-const THEME_STORAGE_KEY = 'ds-exam-studio-theme-v1';
 
 type WorkspaceView =
   | 'framework'
@@ -99,43 +107,6 @@ type WorkspaceView =
   | 'problems'
   | 'mockbank'
   | 'reader';
-type ThemeMode = 'suncoast' | 'light' | 'dark';
-
-const THEME_CYCLE: ThemeMode[] = ['suncoast', 'light', 'dark'];
-
-const THEME_META: Record<
-  ThemeMode,
-  { short: string; label: string; nextLabel: string; themeColor: string }
-> = {
-  suncoast: {
-    short: '海岸',
-    label: '阳光海岸 UI（圆角暖沙风格）',
-    nextLabel: '米纸白天',
-    themeColor: '#FFF6E6',
-  },
-  light: {
-    short: '白天',
-    label: '米纸白天 UI（原浅色直角风格）',
-    nextLabel: '暗炭黑夜',
-    themeColor: '#ECE4D2',
-  },
-  dark: {
-    short: '黑夜',
-    label: '暗炭黑夜 UI（原深色直角风格）',
-    nextLabel: '阳光海岸',
-    themeColor: '#141311',
-  },
-};
-
-function detectInitialTheme(): ThemeMode {
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'suncoast' || saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // Ignore storage read errors
-  }
-  return 'suncoast';
-}
 
 const NAV_ITEMS: Array<{
   id: WorkspaceView;
@@ -423,7 +394,8 @@ export default function App() {
   const [mockError, setMockError] = useState<string | null>(null);
 
   const [drawerTarget, setDrawerTarget] = useState<ContextDrawerTarget | null>(null);
-  const [theme, setTheme] = useState<ThemeMode>(() => detectInitialTheme());
+  const [themeState, setThemeState] = useState<EffectiveThemeResult>(() => loadEffectiveTheme());
+  const theme: ThemeMode = themeState.theme;
   const [scrolled, setScrolled] = useState(false);
   const [readerFocusNonce, setReaderFocusNonce] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -432,7 +404,7 @@ export default function App() {
   const inWeChat = useMemo(() => isWeChatBrowser(), []);
   const [wechatDismissed, setWechatDismissed] = useState(false);
 
-  // Theme sync + meta theme-color sync across all 3 UI modes
+  // Sync data-theme + meta theme-color across all 4 UI modes
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -441,26 +413,68 @@ export default function App() {
     }
   }, [theme]);
 
+  // Automatic Beijing-time (UTC+8) UI schedule watcher (every 20s + on tab visibility return)
+  useEffect(() => {
+    const syncByBeijingClock = () => {
+      const next = loadEffectiveTheme();
+      setThemeState((prev) => {
+        if (prev.theme !== next.theme) {
+          const root = document.documentElement;
+          root.classList.add('theme-switching');
+          root.setAttribute('data-theme', next.theme);
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+              root.classList.remove('theme-switching');
+            });
+          });
+          setGlobalToast(
+            `北京时间 ${next.scheduled.timeLabel}（${next.scheduled.slotLabel}），已自动切换至：${THEME_META[next.theme].label}`,
+          );
+          window.setTimeout(() => setGlobalToast(null), 3000);
+          return next;
+        }
+        if (
+          prev.isManual !== next.isManual ||
+          prev.scheduled.slotKey !== next.scheduled.slotKey ||
+          prev.scheduled.timeLabel !== next.scheduled.timeLabel
+        ) {
+          return next;
+        }
+        return prev;
+      });
+    };
+
+    const timerId = window.setInterval(syncByBeijingClock, 20000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncByBeijingClock();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(timerId);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
   const handleToggleTheme = useCallback(() => {
     const root = document.documentElement;
     root.classList.add('theme-switching');
-    const idx = THEME_CYCLE.indexOf(theme);
-    const next: ThemeMode = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
-    root.setAttribute('data-theme', next);
-    setTheme(next);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage write errors
-    }
-    setGlobalToast(`已切换至：${THEME_META[next].label}`);
-    window.setTimeout(() => setGlobalToast(null), 2200);
+    const next = cycleThemeManually(themeState.theme);
+    root.setAttribute('data-theme', next.theme);
+    setThemeState(next);
+    setGlobalToast(
+      next.isManual
+        ? `已手动切换至：${THEME_META[next.theme].label}（当前时段内有效，下一北京时间时段自动恢复）`
+        : `已恢复当前北京时间自动主题：${THEME_META[next.theme].label}`,
+    );
+    window.setTimeout(() => setGlobalToast(null), 2600);
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         root.classList.remove('theme-switching');
       });
     });
-  }, [theme]);
+  }, [themeState.theme]);
 
   // Scroll state
   useEffect(() => {
@@ -868,13 +882,17 @@ export default function App() {
       instantGrade: boolean,
       answerKeys: string[] | undefined,
       round: number,
+      allowOverwrite = false,
     ) => {
-      // Lock graded questions in the current round so clicking the right option cannot overwrite a wrong grade
-      if (mockPractice.submittedKeys[dedupeKey]) {
+      // Lock graded questions in the current round unless explicitly starting an unlocked wrong-book redo
+      if (mockPractice.submittedKeys[dedupeKey] && !allowOverwrite) {
         return;
       }
 
-      const curNow = mockPractice.selectedOptions[dedupeKey] ?? [];
+      const curNow =
+        mockPractice.submittedKeys[dedupeKey] && allowOverwrite
+          ? []
+          : mockPractice.selectedOptions[dedupeKey] ?? [];
       const nextNow = isMulti
         ? curNow.includes(optionKey)
           ? curNow.filter((k) => k !== optionKey)
@@ -887,10 +905,13 @@ export default function App() {
           : undefined;
 
       setMockPractice((prev) => {
-        if (prev.submittedKeys[dedupeKey]) {
+        if (prev.submittedKeys[dedupeKey] && !allowOverwrite) {
           return prev;
         }
-        const cur = prev.selectedOptions[dedupeKey] ?? [];
+        const cur =
+          prev.submittedKeys[dedupeKey] && allowOverwrite
+            ? []
+            : prev.selectedOptions[dedupeKey] ?? [];
         const next = isMulti
           ? cur.includes(optionKey)
             ? cur.filter((k) => k !== optionKey)
@@ -938,8 +959,13 @@ export default function App() {
   );
 
   const handleSubmitMultiOption = useCallback(
-    (dedupeKey: string, answerKeys: string[] | undefined, round: number) => {
-      if (mockPractice.submittedKeys[dedupeKey]) return;
+    (
+      dedupeKey: string,
+      answerKeys: string[] | undefined,
+      round: number,
+      allowOverwrite = false,
+    ) => {
+      if (mockPractice.submittedKeys[dedupeKey] && !allowOverwrite) return;
       const selNow = mockPractice.selectedOptions[dedupeKey] ?? [];
       if (selNow.length === 0) return;
 
@@ -949,7 +975,7 @@ export default function App() {
           : undefined;
 
       setMockPractice((prev) => {
-        if (prev.submittedKeys[dedupeKey]) return prev;
+        if (prev.submittedKeys[dedupeKey] && !allowOverwrite) return prev;
         const sel = prev.selectedOptions[dedupeKey] ?? [];
         if (sel.length === 0) return prev;
         const ok =
@@ -1775,22 +1801,36 @@ export default function App() {
               <Keyboard size={16} aria-hidden="true" />
             </button>
 
-            <button
-              type="button"
-              className="theme-cycle-btn"
-              onClick={handleToggleTheme}
-              aria-label={`当前：${THEME_META[theme].label}，点击切换至${THEME_META[theme].nextLabel} UI`}
-              title={`当前：${THEME_META[theme].label} · 点击切换至「${THEME_META[theme].nextLabel}」`}
-            >
-              {theme === 'suncoast' ? (
-                <Waves size={16} aria-hidden="true" />
-              ) : theme === 'light' ? (
-                <Sun size={16} aria-hidden="true" />
-              ) : (
-                <Moon size={16} aria-hidden="true" />
-              )}
-              <span className="theme-cycle-btn__label">{THEME_META[theme].short}</span>
-            </button>
+            {(() => {
+              const nextTheme =
+                THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length];
+              const sch = themeState.scheduled;
+              const modeHint = themeState.isManual
+                ? `手动覆盖中（当前北京时间 ${sch.timeLabel} · ${sch.slotLabel}）`
+                : `按北京时间 ${sch.timeLabel} 自动生效（${sch.slotLabel}）`;
+              const pairHint = `今日白天随机：上午${THEME_META[sch.amTheme].short} / 下午${THEME_META[sch.pmTheme].short} · 午休海岸夜 · 夜晚直角黑夜`;
+              const fullTitle = `当前：${THEME_META[theme].label} · ${modeHint} · ${pairHint} · 点击切换至「${THEME_META[nextTheme].short}」`;
+              return (
+                <button
+                  type="button"
+                  className="theme-cycle-btn"
+                  onClick={handleToggleTheme}
+                  aria-label={fullTitle}
+                  title={fullTitle}
+                >
+                  {theme === 'suncoast' ? (
+                    <Waves size={16} aria-hidden="true" />
+                  ) : theme === 'suncoast-dark' ? (
+                    <CloudMoon size={16} aria-hidden="true" />
+                  ) : theme === 'light' ? (
+                    <Sun size={16} aria-hidden="true" />
+                  ) : (
+                    <Moon size={16} aria-hidden="true" />
+                  )}
+                  <span className="theme-cycle-btn__label">{THEME_META[theme].short}</span>
+                </button>
+              );
+            })()}
           </div>
         </div>
       </header>

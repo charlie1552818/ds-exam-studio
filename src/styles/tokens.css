@@ -405,3 +405,123 @@
   --banner-height: 76px;
   --tracking-display: 0.01em;
 }
+
+/* =====================================================================
+ * Theme 4 (data-theme="suncoast-dark"): 海岸黑夜 UI（12:30–13:45 午休自动启用）
+ * ===================================================================== */
+:root[data-theme="suncoast-dark"] {
+  color-scheme: dark;
+
+  --font-display: "ZCOOL KuaiLe", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "苹方", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-serif: "Times New Roman", "Noto Serif SC", STSong, SimSun, "宋体", serif;
+
+  /* Suncoast Coastal Twilight Palette */
+  --sc-ink: #F2F0FC;
+  --sc-ink-soft: #C2C0DC;
+  --sc-ink-muted: #9896BA;
+  --sc-ink-shade: #080914;
+  --sc-sand: #141629;
+  --sc-paper: #232744;
+  --sc-cream: #272C4B;
+  --sc-butter: #36345C;
+  --sc-line: #343A63;
+  --sc-shade: #0B0D1B;
+  --sc-btn-shade: #0D0F20;
+  --sc-deep: #5CC8DF;
+  --sc-deep-soft: rgba(92, 200, 223, 0.16);
+  --sc-hl: #FF8E78;
+
+  --sc-yellow: #FFD84D;
+  --sc-yellow-hover: #FFE170;
+  --sc-yellow-pressed: #E8BC20;
+  --sc-yellow-shade: #B2890C;
+
+  --sc-pastel-yellow: #3B3522;
+  --sc-pastel-yellow-shade: #181409;
+  --sc-pastel-sky: #1E354A;
+  --sc-pastel-sky-shade: #0D1A26;
+  --sc-pastel-mint: #1D3A32;
+  --sc-pastel-mint-shade: #0C1B17;
+  --sc-pastel-pink: #422638;
+  --sc-pastel-pink-shade: #1D0E18;
+  --sc-pastel-lavender: #2E2952;
+  --sc-pastel-lavender-shade: #15122B;
+  --sc-pastel-peach: #422B24;
+  --sc-pastel-peach-shade: #1D120F;
+
+  --color-canvas: var(--sc-sand);
+  --color-surface: #1D2038;
+  --color-surface-paper: var(--sc-paper);
+  --color-surface-2: var(--sc-cream);
+  --color-surface-3: var(--sc-butter);
+  --color-surface-translucent: rgba(29, 32, 56, 0.92);
+  --color-border: var(--sc-line);
+  --color-border-strong: #4A5285;
+  --color-text: var(--sc-ink);
+  --color-text-2: var(--sc-ink-soft);
+  --color-text-3: var(--sc-ink-muted);
+
+  --color-accent: #FFD84D;
+  --color-accent-hover: #FFE170;
+  --color-accent-pressed: #E8BC20;
+  --color-accent-soft: rgba(255, 216, 77, 0.14);
+  --color-on-accent: #1F2340;
+  --color-accent-contrast: #1F2340;
+
+  --color-success: #7CE0AE;
+  --color-success-soft: rgba(124, 224, 174, 0.14);
+  --color-success-border: rgba(124, 224, 174, 0.36);
+  --color-error: #FF8DA8;
+  --color-error-soft: rgba(255, 141, 168, 0.14);
+  --color-error-border: rgba(255, 141, 168, 0.36);
+  --color-warning: #FFD073;
+  --color-warning-soft: rgba(255, 208, 115, 0.14);
+  --color-warning-border: rgba(255, 208, 115, 0.36);
+  --color-info: #7CD5EC;
+  --color-info-soft: rgba(124, 213, 236, 0.14);
+  --color-info-border: rgba(124, 213, 236, 0.34);
+
+  --color-textbook-bg: #232744;
+  --color-textbook-border: #3B4270;
+  --color-textbook-mark: rgba(255, 216, 77, 0.28);
+  --color-textbook-mark-line: #FFD84D;
+  --color-textbook-mark-strong: #FFD84D;
+  --color-textbook-mark-ink: #FFF8E6;
+  --color-math-ink: #F8F6FF;
+  --color-math-inline-bg: rgba(242, 240, 252, 0.08);
+  --color-viewer-canvas: #171A30;
+  --color-dot-grid: #CFC6B4;
+  --color-scrim: rgba(7, 8, 18, 0.72);
+  --color-focus: var(--sc-deep);
+
+  --color-ft-pdf-bg: rgba(255, 141, 168, 0.18);
+  --color-ft-pdf-ink: #FFB3C6;
+  --color-ft-ppt-bg: rgba(255, 176, 133, 0.18);
+  --color-ft-ppt-ink: #FFC7A8;
+  --color-ft-docx-bg: rgba(124, 213, 236, 0.18);
+  --color-ft-docx-ink: #A3E4F5;
+  --color-ft-img-bg: rgba(124, 224, 174, 0.18);
+  --color-ft-img-ink: #A3ECC6;
+
+  --radius-input: 14px;
+  --radius-chip: 9999px;
+  --radius-btn: 14px;
+  --radius-card: 22px;
+  --radius-modal: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 3px 0 #0B0D1B;
+  --shadow-card: 0 6px 0 #0B0D1B;
+  --shadow-md: 0 8px 0 rgba(5, 6, 14, 0.72);
+  --shadow-lg: 0 12px 0 rgba(5, 6, 14, 0.82);
+  --shadow-btn-yellow: 0 4px 0 #A67E08;
+  --shadow-btn-ink: 0 4px 0 #05060F;
+  --shadow-btn-neutral: 0 4px 0 #0B0D1B;
+  --shadow-nav: 0 6px 0 rgba(5, 6, 14, 0.62);
+
+  --container: 1240px;
+  --reading-max: 780px;
+  --banner-height: 76px;
+  --tracking-display: 0.01em;
+}

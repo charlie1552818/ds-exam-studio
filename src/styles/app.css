@@ -6672,6 +6672,14 @@
   color: var(--color-warning);
   flex-shrink: 0;
 }
+.wrong-redo-banner {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  border-left-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.wrong-redo-banner .reinforce-banner__main svg {
+  color: var(--color-accent);
+}
 
 .sheet-live-acc {
   display: flex;

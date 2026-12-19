@@ -61,14 +61,19 @@ import {
 } from '../utils/optionShuffle';
 import {
   EXAM_100_PRESET_META,
+  appendReinforcementForMisses,
   buildAiTutorPrompt,
   buildStandardExam100,
   buildStandardExam100Markdown,
   buildWrongBookMarkdown,
   downloadTextFile,
   getPaperPdfTarget,
-  pickReinforcementAdditions,
+  hydrateReinforceEntries,
+  loadStoredReinforcementMap,
+  saveStoredReinforcementMap,
+  serializeReinforceEntries,
   type Exam100Preset,
+  type ReinforceAttemptState,
   type ReinforceEntry,
   type StandardExam100Deck,
 } from '../utils/quizBankTools';
@@ -91,14 +96,6 @@ type BankTab = 'paper' | 'exam100' | 'custom' | 'srs' | 'wrong' | 'bookmark' | '
 type QuizRuleMode = 'instant' | 'exam';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 type TypeFilter = 'all' | 'objective' | MockQuestionType;
-
-interface LocalRetryState {
-  selected: string[];
-  submitted: boolean;
-  rating?: SelfRating;
-  note?: string;
-  showAns?: boolean;
-}
 
 interface DisplaySlot {
   uid: string;
@@ -363,11 +360,13 @@ interface MockExamBankProps {
     instantGrade: boolean,
     answerKeys: string[] | undefined,
     round: number,
+    allowOverwrite?: boolean,
   ) => void;
   onSubmitMultiOption: (
     dedupeKey: string,
     answerKeys: string[] | undefined,
     round: number,
+    allowOverwrite?: boolean,
   ) => void;
   onRecordSubjective: (
     dedupeKey: string,
@@ -460,9 +459,24 @@ export function MockExamBank({
   const [exam100Deck, setExam100Deck] = useState<StandardExam100Deck | null>(null);
   const [exam100Seq, setExam100Seq] = useState<number>(3001);
 
-  // Dynamic wrong-question reinforcement queue (isolated retry + same-concept related)
+  // Dynamic wrong-question reinforcement queue (persisted per deck/round; ALL slots isolated)
   const [reinforceQueue, setReinforceQueue] = useState<ReinforceEntry[]>([]);
-  const [reinforceRetryMap, setReinforceRetryMap] = useState<Record<string, LocalRetryState>>({});
+  const [reinforceRetryMap, setReinforceRetryMap] = useState<Record<string, ReinforceAttemptState>>(
+    {},
+  );
+  const reinforceQueueRef = useRef<ReinforceEntry[]>(reinforceQueue);
+  reinforceQueueRef.current = reinforceQueue;
+  const reinforceRetryMapRef = useRef<Record<string, ReinforceAttemptState>>(reinforceRetryMap);
+  reinforceRetryMapRef.current = reinforceRetryMap;
+  const reinfSeqRef = useRef<number>(0);
+  const practiceStateRef = useRef<MockPracticeState>(practiceState);
+  practiceStateRef.current = practiceState;
+  const hydratedReinfKeyRef = useRef<string | null>(null);
+
+  // Wrong-book / SRS review redo session state (auto-unlocks wrong questions & prevents mid-answer vanishing)
+  const [retainedReviewKeys, setRetainedReviewKeys] = useState<string[]>([]);
+  const [tabRedoAnswered, setTabRedoAnswered] = useState<Record<string, boolean>>({});
+  const [reviewRedoRoundNonce, setReviewRedoRoundNonce] = useState<number>(0);
 
   // Anti-spoiler attempt history collapse state (auto-resets per question)
   const [historyExpandedKey, setHistoryExpandedKey] = useState<string | null>(null);
@@ -684,14 +698,30 @@ export function MockExamBank({
       return { deckId: customSessionId, title: customSessionTitle, questions: qs };
     }
     if (bankTab === 'srs') {
+      const dueKeys = new Set(srsDueQuestions.map((q) => q.dedupeKey));
+      const retainedExtra = retainedReviewKeys
+        .filter((dk) => !dueKeys.has(dk))
+        .map((dk) => dataset.questions.find((q) => q.dedupeKey === dk))
+        .filter((x): x is MockQuestion => Boolean(x));
+      const merged = [...srsDueQuestions, ...retainedExtra];
       return {
         deckId: -902,
         title: `今日错题间隔复习（${srsDueQuestions.length} 题到期）`,
-        questions: srsDueQuestions,
+        questions: merged,
       };
     }
     if (bankTab === 'wrong') {
-      return { deckId: -900, title: `错题本专练（${wrongQuestions.length} 题）`, questions: wrongQuestions };
+      const wrongKeySet = new Set(wrongQuestions.map((q) => q.dedupeKey));
+      const retainedExtra = retainedReviewKeys
+        .filter((dk) => !wrongKeySet.has(dk))
+        .map((dk) => dataset.questions.find((q) => q.dedupeKey === dk))
+        .filter((x): x is MockQuestion => Boolean(x));
+      const merged = [...wrongQuestions, ...retainedExtra];
+      return {
+        deckId: -900,
+        title: `错题本重做（${wrongQuestions.length} 题待消灭）`,
+        questions: merged,
+      };
     }
     if (bankTab === 'bookmark') {
       return {
@@ -714,6 +744,7 @@ export function MockExamBank({
     srsDueQuestions,
     wrongQuestions,
     bookmarkedQuestions,
+    retainedReviewKeys,
   ]);
 
   const typeFilterCounts = useMemo(() => {
@@ -746,12 +777,143 @@ export function MockExamBank({
   }, [rawDeckInfo, bankTab, typeFilter]);
 
   const activeQuestions = activeDeckInfo.questions;
+  const currentRound = practiceState.paperRounds[activeDeckInfo.deckId] ?? 1;
+  const isReviewRedoTab = bankTab === 'wrong' || bankTab === 'srs';
+  const deckReinfKey = `${bankTab}:${activeDeckInfo.deckId}:r${currentRound}:${typeFilter}`;
 
-  // Clear dynamic reinforcement queue when switching tab / deck / type filter
+  // Clear review-redo retention only when switching main sub-tabs
   useEffect(() => {
-    setReinforceQueue([]);
-    setReinforceRetryMap({});
-  }, [bankTab, activeDeckInfo.deckId, typeFilter]);
+    setRetainedReviewKeys([]);
+    setTabRedoAnswered({});
+  }, [bankTab]);
+
+  const persistReinforceState = (
+    deckKey: string,
+    entries: ReinforceEntry[],
+    attempts: Record<string, ReinforceAttemptState>,
+    cleared = false,
+  ) => {
+    const map = loadStoredReinforcementMap();
+    map[deckKey] = {
+      cleared,
+      seq: reinfSeqRef.current,
+      entries: serializeReinforceEntries(entries),
+      attempts,
+    };
+    saveStoredReinforcementMap(map);
+  };
+
+  const clearStoredReinforceForDeck = (tab: BankTab, deckId: number) => {
+    const map = loadStoredReinforcementMap();
+    const prefix = `${tab}:${deckId}:`;
+    let changed = false;
+    for (const k of Object.keys(map)) {
+      if (k.startsWith(prefix)) {
+        delete map[k];
+        changed = true;
+      }
+    }
+    if (changed) saveStoredReinforcementMap(map);
+    hydratedReinfKeyRef.current = null;
+  };
+
+  const updateReinforceAttempts = (
+    updater: (
+      prev: Record<string, ReinforceAttemptState>,
+    ) => Record<string, ReinforceAttemptState>,
+  ) => {
+    const next = updater(reinforceRetryMapRef.current);
+    reinforceRetryMapRef.current = next;
+    setReinforceRetryMap(next);
+    persistReinforceState(deckReinfKey, reinforceQueueRef.current, next, false);
+  };
+
+  const deckWrongQuestions = useMemo(() => {
+    return activeQuestions.filter((q) => {
+      if (getGradeResult(q, practiceState) === 'wrong') return true;
+      if (practiceState.selfRatings[q.dedupeKey] === 'missed') return true;
+      return false;
+    });
+  }, [activeQuestions, practiceState]);
+
+  // Hydrate persisted reinforcement tail OR auto-backfill from already-wrong questions in the active round
+  useEffect(() => {
+    if (!dataset || bankTab === 'browse' || activeQuestions.length === 0) {
+      reinforceQueueRef.current = [];
+      reinforceRetryMapRef.current = {};
+      setReinforceQueue([]);
+      setReinforceRetryMap({});
+      hydratedReinfKeyRef.current = null;
+      return;
+    }
+
+    const allowAutoBackfill =
+      !isReviewRedoTab &&
+      (quizRuleMode === 'instant' ||
+        Boolean(lastSubmission && lastSubmission.paperId === activeDeckInfo.deckId));
+    const hydrationToken = `${deckReinfKey}|${allowAutoBackfill ? '1' : '0'}`;
+    if (hydratedReinfKeyRef.current === hydrationToken) return;
+    hydratedReinfKeyRef.current = hydrationToken;
+
+    const storedMap = loadStoredReinforcementMap();
+    const stored = storedMap[deckReinfKey];
+
+    if (stored?.cleared) {
+      reinforceQueueRef.current = [];
+      reinforceRetryMapRef.current = {};
+      setReinforceQueue([]);
+      setReinforceRetryMap({});
+      return;
+    }
+
+    let curQueue = stored?.entries ? hydrateReinforceEntries(stored.entries, qById) : [];
+    const curAttempts: Record<string, ReinforceAttemptState> = stored?.attempts
+      ? { ...stored.attempts }
+      : {};
+    reinfSeqRef.current = Math.max(reinfSeqRef.current, stored?.seq ?? 0);
+
+    if (allowAutoBackfill) {
+      const curState = practiceStateRef.current;
+      const missingWrong = activeQuestions.filter((q) => {
+        const isWrongNow =
+          getGradeResult(q, curState) === 'wrong' || curState.selfRatings[q.dedupeKey] === 'missed';
+        if (!isWrongNow) return false;
+        return !curQueue.some((e) => e.originDedupeKey === q.dedupeKey && e.role === 'retry');
+      });
+
+      if (missingWrong.length > 0) {
+        const res = appendReinforcementForMisses({
+          missedList: missingWrong,
+          allQuestions: dataset.questions,
+          baseDeckDedupeKeys: new Set(activeQuestions.map((q) => q.dedupeKey)),
+          existingQueue: curQueue,
+          attemptMap: curAttempts,
+          seqStart: reinfSeqRef.current,
+          allowRetrigger: false,
+        });
+        curQueue = res.nextQueue;
+        reinfSeqRef.current = res.nextSeq;
+        if (res.addedRepeats + res.addedRelated > 0) {
+          persistReinforceState(deckReinfKey, curQueue, curAttempts, false);
+        }
+      }
+    }
+
+    reinforceQueueRef.current = curQueue;
+    reinforceRetryMapRef.current = curAttempts;
+    setReinforceQueue(curQueue);
+    setReinforceRetryMap(curAttempts);
+  }, [
+    dataset,
+    bankTab,
+    isReviewRedoTab,
+    deckReinfKey,
+    activeDeckInfo.deckId,
+    activeQuestions,
+    quizRuleMode,
+    lastSubmission,
+    qById,
+  ]);
 
   // Unified queue: main deck questions + dynamically appended reinforcement slots
   const displaySlots = useMemo<DisplaySlot[]>(() => {
@@ -772,12 +934,15 @@ export function MockExamBank({
   const safeIndex = Math.max(0, Math.min(displaySlots.length - 1, curIndex));
   const currentSlot = displaySlots[safeIndex] ?? null;
   const currentQ = currentSlot?.question ?? null;
-  const isRetrySlot = currentSlot?.reinforceEntry?.role === 'retry';
-  const retryLocal: LocalRetryState | null =
-    isRetrySlot && currentSlot
+  // Isolate ALL reinforcement slots (both retry AND related) so none are ever pre-locked by prior papers
+  const isReinforceSlot = Boolean(currentSlot?.isReinforce);
+  const retryLocal: ReinforceAttemptState | null =
+    isReinforceSlot && currentSlot
       ? reinforceRetryMap[currentSlot.uid] ?? { selected: [], submitted: false }
       : null;
-  const currentRound = practiceState.paperRounds[activeDeckInfo.deckId] ?? 1;
+  const isFreshRedoSlot = Boolean(
+    isReviewRedoTab && !isReinforceSlot && currentQ && !tabRedoAnswered[currentQ.dedupeKey],
+  );
 
   // Auto-collapse attempt history whenever moving to another slot (anti-spoiler)
   useEffect(() => {
@@ -803,7 +968,11 @@ export function MockExamBank({
   const currentShuffled = useMemo(() => {
     if (!currentQ || currentQ.options.length === 0) return null;
     const baseNonce = retryNonceMap[currentQ.dedupeKey] ?? 0;
-    const retryNonce = isRetrySlot ? baseNonce + 101 + safeIndex : baseNonce;
+    const retryNonce = isReinforceSlot
+      ? baseNonce + 101 + safeIndex * 7
+      : isReviewRedoTab
+        ? baseNonce + 53 + reviewRedoRoundNonce * 11
+        : baseNonce;
     return buildShuffledOptions(
       currentQ.options,
       (o) => o.key,
@@ -822,110 +991,195 @@ export function MockExamBank({
     retryNonceMap,
     sessionSalt,
     shuffleEnabled,
-    isRetrySlot,
+    isReinforceSlot,
+    isReviewRedoTab,
+    reviewRedoRoundNonce,
     safeIndex,
   ]);
 
-  // Trigger dynamic reinforcement queue on main-deck miss (1 retry + up to 2 same-chapter/concept)
-  const triggerReinforcementIfWrong = (wrongQ: MockQuestion) => {
-    if (!dataset) return;
-    setReinforceQueue((prev) => {
-      const additions = pickReinforcementAdditions(wrongQ, dataset.questions, prev, 18);
-      if (additions.length === 0) return prev;
-      const relCount = Math.max(0, additions.length - 1);
-      showToast(
-        `错题强化已触发：文末追加 +${additions.length} 题（1 原题重刷${relCount > 0 ? ` + ${relCount} 同考点` : ''}）`,
-      );
-      return [...prev, ...additions];
+  // Trigger persistent interleaved reinforcement queue on misses (3 repeats + up to 3 same-concept related)
+  const triggerReinforcementForMisses = (
+    missedList: MockQuestion[],
+    allowRetrigger = false,
+    silent = false,
+  ) => {
+    if (!dataset || missedList.length === 0) return;
+    const pinnedQueueIndex = safeIndex >= activeQuestions.length ? safeIndex - activeQuestions.length : undefined;
+    const res = appendReinforcementForMisses({
+      missedList,
+      allQuestions: dataset.questions,
+      baseDeckDedupeKeys: new Set(activeQuestions.map((q) => q.dedupeKey)),
+      existingQueue: reinforceQueueRef.current,
+      attemptMap: reinforceRetryMapRef.current,
+      seqStart: reinfSeqRef.current,
+      pinnedQueueIndex,
+      allowRetrigger,
     });
+    if (res.addedRepeats + res.addedRelated === 0) return;
+
+    reinfSeqRef.current = res.nextSeq;
+    reinforceQueueRef.current = res.nextQueue;
+    setReinforceQueue(res.nextQueue);
+    persistReinforceState(deckReinfKey, res.nextQueue, reinforceRetryMapRef.current, false);
+
+    if (!silent) {
+      const totalAdded = res.addedRepeats + res.addedRelated;
+      showToast(
+        `错题强化已追加 +${totalAdded} 题（${res.addedRepeats} 遍原题重刷${res.addedRelated > 0 ? ` + ${res.addedRelated} 道同考点` : ''}，已交错排布在答题卡末尾）`,
+      );
+    }
+  };
+
+  const retainCurrentInReviewTab = (dedupeKey: string) => {
+    if (!isReviewRedoTab) return;
+    setRetainedReviewKeys((prev) => (prev.includes(dedupeKey) ? prev : [...prev, dedupeKey]));
   };
 
   const handlePickOption = (originalKey: string) => {
     if (!currentQ || !currentSlot) return;
     const isMulti = currentQ.type === '多选题';
-    if (isRetrySlot) {
-      setReinforceRetryMap((prev) => {
-        const cur = prev[currentSlot.uid] ?? { selected: [], submitted: false };
-        if (cur.submitted) return prev;
-        if (isMulti) {
-          const exists = cur.selected.includes(originalKey);
-          const nextSel = exists
-            ? cur.selected.filter((k) => k !== originalKey)
-            : [...cur.selected, originalKey];
-          return { ...prev, [currentSlot.uid]: { ...cur, selected: nextSel } };
-        }
-        return {
+    if (isReinforceSlot) {
+      const cur = reinforceRetryMapRef.current[currentSlot.uid] ?? {
+        selected: [],
+        submitted: false,
+      };
+      if (cur.submitted) return;
+      if (isMulti) {
+        const exists = cur.selected.includes(originalKey);
+        const nextSel = exists
+          ? cur.selected.filter((k) => k !== originalKey)
+          : [...cur.selected, originalKey];
+        updateReinforceAttempts((prev) => ({
           ...prev,
-          [currentSlot.uid]: { ...cur, selected: [originalKey], submitted: true },
-        };
-      });
+          [currentSlot.uid]: { ...cur, selected: nextSel },
+        }));
+        return;
+      }
+      const nextState: ReinforceAttemptState = {
+        ...cur,
+        selected: [originalKey],
+        submitted: true,
+      };
+      updateReinforceAttempts((prev) => ({
+        ...prev,
+        [currentSlot.uid]: nextState,
+      }));
+      if (
+        currentQ.answerKeys?.length &&
+        !isExactMatch([originalKey], currentQ.answerKeys)
+      ) {
+        triggerReinforcementForMisses([currentQ], true);
+      }
       return;
     }
 
-    const alreadySubmitted = Boolean(practiceState.submittedKeys[currentQ.dedupeKey]);
+    const alreadySubmitted = isFreshRedoSlot
+      ? false
+      : Boolean(practiceState.submittedKeys[currentQ.dedupeKey]);
+    if (alreadySubmitted) return;
+
+    const isInstantNow = quizRuleMode === 'instant' || isReviewRedoTab;
     const willBeWrong =
-      !alreadySubmitted &&
       !isMulti &&
-      quizRuleMode === 'instant' &&
+      isInstantNow &&
       Boolean(currentQ.answerKeys?.length) &&
       !isExactMatch([originalKey], currentQ.answerKeys);
+
+    if (isReviewRedoTab) {
+      retainCurrentInReviewTab(currentQ.dedupeKey);
+      if (!isMulti) {
+        setTabRedoAnswered((prev) => ({ ...prev, [currentQ.dedupeKey]: true }));
+      }
+    }
 
     onRecordOptionSelect(
       currentQ.dedupeKey,
       originalKey,
       isMulti,
-      quizRuleMode === 'instant',
+      isInstantNow,
       currentQ.answerKeys,
       currentRound,
+      isFreshRedoSlot,
     );
 
-    if (willBeWrong && !currentSlot.isReinforce) {
-      triggerReinforcementIfWrong(currentQ);
+    if (willBeWrong) {
+      triggerReinforcementForMisses([currentQ], isReviewRedoTab);
+    } else if (isReviewRedoTab && !isMulti && currentQ.answerKeys?.length) {
+      showToast('错题重做答对！本题已标记消灭（离开本页后移出待消灭列表）');
     }
   };
 
   const handleSubmitMulti = () => {
     if (!currentQ || !currentSlot) return;
-    if (isRetrySlot) {
-      setReinforceRetryMap((prev) => {
-        const cur = prev[currentSlot.uid] ?? { selected: [], submitted: false };
-        if (cur.selected.length === 0) return prev;
-        return { ...prev, [currentSlot.uid]: { ...cur, submitted: true } };
-      });
+    if (isReinforceSlot) {
+      const cur = reinforceRetryMapRef.current[currentSlot.uid] ?? {
+        selected: [],
+        submitted: false,
+      };
+      if (cur.selected.length === 0 || cur.submitted) return;
+      updateReinforceAttempts((prev) => ({
+        ...prev,
+        [currentSlot.uid]: { ...cur, submitted: true },
+      }));
+      if (currentQ.answerKeys?.length && !isExactMatch(cur.selected, currentQ.answerKeys)) {
+        triggerReinforcementForMisses([currentQ], true);
+      }
       return;
     }
     const sel = practiceState.selectedOptions[currentQ.dedupeKey] ?? [];
-    const willBeWrong =
-      !practiceState.submittedKeys[currentQ.dedupeKey] &&
-      Boolean(currentQ.answerKeys?.length) &&
-      sel.length > 0 &&
-      !isExactMatch(sel, currentQ.answerKeys);
+    const alreadySubmitted = isFreshRedoSlot
+      ? false
+      : Boolean(practiceState.submittedKeys[currentQ.dedupeKey]);
+    if (alreadySubmitted || sel.length === 0) return;
 
-    onSubmitMultiOption(currentQ.dedupeKey, currentQ.answerKeys, currentRound);
-    if (willBeWrong && !currentSlot.isReinforce) {
-      triggerReinforcementIfWrong(currentQ);
+    const willBeWrong =
+      Boolean(currentQ.answerKeys?.length) && !isExactMatch(sel, currentQ.answerKeys);
+
+    if (isReviewRedoTab) {
+      retainCurrentInReviewTab(currentQ.dedupeKey);
+      setTabRedoAnswered((prev) => ({ ...prev, [currentQ.dedupeKey]: true }));
+    }
+
+    onSubmitMultiOption(currentQ.dedupeKey, currentQ.answerKeys, currentRound, isFreshRedoSlot);
+    if (willBeWrong) {
+      triggerReinforcementForMisses([currentQ], isReviewRedoTab);
+    } else if (isReviewRedoTab && currentQ.answerKeys?.length) {
+      showToast('错题重做答对！本题已标记消灭');
     }
   };
 
   const handleRateSubjective = (rating: SelfRating) => {
     if (!currentQ || !currentSlot) return;
-    if (isRetrySlot) {
-      setReinforceRetryMap((prev) => {
-        const cur = prev[currentSlot.uid] ?? { selected: [], submitted: false };
-        return { ...prev, [currentSlot.uid]: { ...cur, rating, submitted: true } };
-      });
+    if (isReinforceSlot) {
+      const cur = reinforceRetryMapRef.current[currentSlot.uid] ?? {
+        selected: [],
+        submitted: false,
+      };
+      updateReinforceAttempts((prev) => ({
+        ...prev,
+        [currentSlot.uid]: { ...cur, rating, submitted: true },
+      }));
+      if (rating === 'missed') {
+        triggerReinforcementForMisses([currentQ], true);
+      }
       return;
     }
+    if (isReviewRedoTab) {
+      retainCurrentInReviewTab(currentQ.dedupeKey);
+      setTabRedoAnswered((prev) => ({ ...prev, [currentQ.dedupeKey]: true }));
+    }
     onRecordSubjective(currentQ.dedupeKey, rating, quizRuleMode, currentRound);
-    if (rating === 'missed' && !currentSlot.isReinforce) {
-      triggerReinforcementIfWrong(currentQ);
+    if (rating === 'missed') {
+      triggerReinforcementForMisses([currentQ], isReviewRedoTab);
+    } else if (isReviewRedoTab && rating === 'mastered') {
+      showToast('主观错题已标记掌握！');
     }
   };
 
   const handleResetCurrentQuestion = () => {
     if (!currentQ || !currentSlot) return;
-    if (isRetrySlot) {
-      setReinforceRetryMap((prev) => {
+    if (isReinforceSlot) {
+      updateReinforceAttempts((prev) => {
         const next = { ...prev };
         delete next[currentSlot.uid];
         return next;
@@ -934,14 +1188,23 @@ export function MockExamBank({
         ...prev,
         [currentQ.dedupeKey]: (prev[currentQ.dedupeKey] ?? 0) + 1,
       }));
+      showToast('已重置本道强化题并重新乱序选项，请重新作答');
       return;
     }
     onResetQuestionRound(currentQ.dedupeKey);
+    if (isReviewRedoTab) {
+      setTabRedoAnswered((prev) => {
+        const next = { ...prev };
+        delete next[currentQ.dedupeKey];
+        return next;
+      });
+    }
     setRetryNonceMap((prev) => ({
       ...prev,
       [currentQ.dedupeKey]: (prev[currentQ.dedupeKey] ?? 0) + 1,
     }));
     setShowAnswerMap((m) => ({ ...m, [currentQ.dedupeKey]: false }));
+    showToast('已重置本题并重新乱序选项，请重新作答');
   };
 
   const handleCopyTutorPrompt = async () => {
@@ -1054,9 +1317,11 @@ export function MockExamBank({
       }
 
       if (currentQ.options.length > 0 && currentShuffled) {
-        const lockedNow = isRetrySlot
+        const lockedNow = isReinforceSlot
           ? Boolean(retryLocal?.submitted)
-          : Boolean(practiceState.submittedKeys[currentQ.dedupeKey]);
+          : isFreshRedoSlot
+            ? false
+            : Boolean(practiceState.submittedKeys[currentQ.dedupeKey]);
         if (lockedNow) return;
         const upper = e.key.toUpperCase();
         const numMap: Record<string, number> = { '1': 0, '2': 1, '3': 2, '4': 3 };
@@ -1083,7 +1348,8 @@ export function MockExamBank({
     currentQ,
     currentSlot,
     currentShuffled,
-    isRetrySlot,
+    isReinforceSlot,
+    isFreshRedoSlot,
     retryLocal,
     practiceState.submittedKeys,
     displaySlots.length,
@@ -1376,11 +1642,27 @@ export function MockExamBank({
     setLastSubmissionElapsedSec(elapsed);
     setShowDashboard(true);
     const rev: Record<string, boolean> = {};
+    const missedInRound: MockQuestion[] = [];
     activeQuestions.forEach((q) => {
       rev[q.dedupeKey] = true;
+      const sel = practiceState.selectedOptions[q.dedupeKey] ?? [];
+      if (q.answerKeys?.length) {
+        if (sel.length > 0 && !isExactMatch(sel, q.answerKeys)) {
+          missedInRound.push(q);
+        }
+      } else if (practiceState.selfRatings[q.dedupeKey] === 'missed') {
+        missedInRound.push(q);
+      }
     });
     setShowAnswerMap((prev) => ({ ...prev, ...rev }));
-    showToast(`已结算第 ${sub.round} 轮 · 正确率 ${sub.accuracyPct}%`);
+    if (missedInRound.length > 0 && !isReviewRedoTab) {
+      triggerReinforcementForMisses(missedInRound, false, true);
+      showToast(
+        `已结算第 ${sub.round} 轮（正确率 ${sub.accuracyPct}%），已为 ${missedInRound.length} 道错题追加强化巩固队列`,
+      );
+    } else {
+      showToast(`已结算第 ${sub.round} 轮 · 正确率 ${sub.accuracyPct}%`);
+    }
   };
   autoSubmitRef.current = handleSubmitRoundNow;
 
@@ -1409,13 +1691,17 @@ export function MockExamBank({
 
     const renderBaseCell = (q: MockQuestion, idx: number) => {
       const isObj = q.options.length > 0;
-      const grade = getGradeResult(q, practiceState);
-      const picked = (practiceState.selectedOptions[q.dedupeKey]?.length ?? 0) > 0;
-      const rating = practiceState.selfRatings[q.dedupeKey];
+      const isFreshRedoCell = isReviewRedoTab && !tabRedoAnswered[q.dedupeKey];
+      const grade = isFreshRedoCell ? 'ungraded' : getGradeResult(q, practiceState);
+      const picked = isFreshRedoCell
+        ? false
+        : (practiceState.selectedOptions[q.dedupeKey]?.length ?? 0) > 0;
+      const rating = isFreshRedoCell ? undefined : practiceState.selfRatings[q.dedupeKey];
       const hasNote = (practiceState.selfNotes[q.dedupeKey]?.trim().length ?? 0) > 0;
       const isViewed = Boolean(showAnswerMap[q.dedupeKey]);
       const isSubjDoneRaw =
         !isObj &&
+        !isFreshRedoCell &&
         (Boolean(practiceState.doneKeys[q.dedupeKey]) ||
           Boolean(practiceState.submittedKeys[q.dedupeKey]) ||
           hasNote ||
@@ -1588,12 +1874,15 @@ export function MockExamBank({
                 type="button"
                 className="btn btn--ghost btn--xs"
                 onClick={() => {
+                  reinforceQueueRef.current = [];
+                  reinforceRetryMapRef.current = {};
                   setReinforceQueue([]);
                   setReinforceRetryMap({});
+                  persistReinforceState(deckReinfKey, [], {}, true);
                   if (safeIndex >= activeQuestions.length) {
                     setCurIndex(Math.max(0, activeQuestions.length - 1));
                   }
-                  showToast('已清空错题强化追加队列');
+                  showToast('已清空本轮错题强化追加队列');
                 }}
               >
                 清空
@@ -1609,29 +1898,22 @@ export function MockExamBank({
                 let isFuzzy = false;
                 let isDone = false;
 
-                if (entry.role === 'retry') {
-                  const st = reinforceRetryMap[entry.uid];
-                  if (st?.submitted) {
-                    if (q.answerKeys?.length) {
-                      isOk = isExactMatch(st.selected, q.answerKeys);
-                      isWrong = !isOk;
-                    } else if (st.rating === 'mastered') {
-                      isOk = true;
-                    } else if (st.rating === 'missed') {
-                      isWrong = true;
-                    } else if (st.rating === 'fuzzy') {
-                      isFuzzy = true;
-                    } else {
-                      isDone = true;
-                    }
+                const st = reinforceRetryMap[entry.uid];
+                if (st?.submitted) {
+                  if (q.answerKeys?.length) {
+                    isOk = isExactMatch(st.selected, q.answerKeys);
+                    isWrong = !isOk;
+                  } else if (st.rating === 'mastered') {
+                    isOk = true;
+                  } else if (st.rating === 'missed') {
+                    isWrong = true;
+                  } else if (st.rating === 'fuzzy') {
+                    isFuzzy = true;
+                  } else {
+                    isDone = true;
                   }
-                } else {
-                  const g = getGradeResult(q, practiceState);
-                  const r = practiceState.selfRatings[q.dedupeKey];
-                  isOk = g === 'correct' || r === 'mastered';
-                  isWrong = g === 'wrong' || r === 'missed';
-                  isFuzzy = !isOk && !isWrong && r === 'fuzzy';
-                  isDone = !isOk && !isWrong && !isFuzzy && Boolean(practiceState.doneKeys[q.dedupeKey]);
+                } else if (st?.note && st.note.trim().length > 0) {
+                  isDone = true;
                 }
 
                 let cls = 'sheet-cell sheet-cell--reinforce num';
@@ -1641,7 +1923,12 @@ export function MockExamBank({
                 else if (isFuzzy) cls += ' sheet-cell--fuzzy';
                 else if (isDone) cls += ' sheet-cell--done';
 
-                const badgeChar = entry.role === 'retry' ? '重' : '关';
+                const badgeLabel =
+                  entry.role === 'retry'
+                    ? entry.repeatIndex
+                      ? `重${entry.repeatIndex}`
+                      : '重'
+                    : `关${rIdx + 1}`;
                 return (
                   <button
                     key={entry.uid}
@@ -1654,10 +1941,7 @@ export function MockExamBank({
                     aria-label={`强化第 ${rIdx + 1} 题（${entry.tag}）`}
                     title={`强化 +${rIdx + 1} · ${entry.tag}（${q.id}）`}
                   >
-                    <span className="sheet-cell__num">
-                      {badgeChar}
-                      {rIdx + 1}
-                    </span>
+                    <span className="sheet-cell__num">{badgeLabel}</span>
                     {isOk && <Check size={10} className="sheet-cell__mark" aria-hidden="true" />}
                     {isWrong && <X size={10} className="sheet-cell__mark" aria-hidden="true" />}
                   </button>
@@ -1703,25 +1987,81 @@ export function MockExamBank({
             <Send size={15} aria-hidden="true" />
             <span>{quizRuleMode === 'exam' ? '整卷交卷并计分' : '结算并记入历次正确率'}</span>
           </button>
-          <button
-            type="button"
-            className="btn btn--secondary btn--full"
-            onClick={() => {
-              onStartNewRound(
-                activeDeckInfo.deckId,
-                activeQuestions.map((q) => q.dedupeKey),
-              );
-              setReinforceQueue([]);
-              setReinforceRetryMap({});
-              setLastSubmission(null);
-              setShowAnswerMap({});
-              setCurIndex(0);
-              onSelectCell?.();
-            }}
-          >
-            <Play size={14} aria-hidden="true" />
-            <span>开第 {currentRound + 1} 轮重刷</span>
-          </button>
+          {!isReviewRedoTab && deckWrongQuestions.length > 0 && (
+            <button
+              type="button"
+              className="btn btn--accent-outline btn--full"
+              onClick={() => {
+                handleDrillWrongIds(
+                  deckWrongQuestions.map((q) => q.id),
+                  `错题重做 · ${activeDeckInfo.title}（${deckWrongQuestions.length} 题）`,
+                );
+                onSelectCell?.();
+              }}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>重做本卷错题（{deckWrongQuestions.length} 题）</span>
+            </button>
+          )}
+          {!isReviewRedoTab && deckWrongQuestions.length > 0 && reinforceQueue.length === 0 && (
+            <button
+              type="button"
+              className="btn btn--secondary btn--full"
+              onClick={() => {
+                triggerReinforcementForMisses(deckWrongQuestions, false);
+                onSelectCell?.();
+              }}
+            >
+              <Zap size={14} aria-hidden="true" />
+              <span>恢复本卷错题强化追加</span>
+            </button>
+          )}
+          {isReviewRedoTab ? (
+            <button
+              type="button"
+              className="btn btn--secondary btn--full"
+              onClick={() => {
+                setTabRedoAnswered({});
+                setRetainedReviewKeys([]);
+                setShowAnswerMap({});
+                setReviewRedoRoundNonce((n) => n + 1);
+                reinforceQueueRef.current = [];
+                reinforceRetryMapRef.current = {};
+                setReinforceQueue([]);
+                setReinforceRetryMap({});
+                clearStoredReinforceForDeck(bankTab, activeDeckInfo.deckId);
+                setCurIndex(0);
+                onSelectCell?.();
+                showToast('已重置本页错题重做队列并重新乱序全部选项');
+              }}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>重刷本页全部错题（重新乱序）</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--secondary btn--full"
+              onClick={() => {
+                onStartNewRound(
+                  activeDeckInfo.deckId,
+                  activeQuestions.map((q) => q.dedupeKey),
+                );
+                reinforceQueueRef.current = [];
+                reinforceRetryMapRef.current = {};
+                setReinforceQueue([]);
+                setReinforceRetryMap({});
+                clearStoredReinforceForDeck(bankTab, activeDeckInfo.deckId);
+                setLastSubmission(null);
+                setShowAnswerMap({});
+                setCurIndex(0);
+                onSelectCell?.();
+              }}
+            >
+              <Play size={14} aria-hidden="true" />
+              <span>开第 {currentRound + 1} 轮重刷</span>
+            </button>
+          )}
         </div>
       </div>
     );
@@ -2468,8 +2808,11 @@ export function MockExamBank({
                   activeDeckInfo.deckId,
                   activeQuestions.map((q) => q.dedupeKey),
                 );
+                reinforceQueueRef.current = [];
+                reinforceRetryMapRef.current = {};
                 setReinforceQueue([]);
                 setReinforceRetryMap({});
+                clearStoredReinforceForDeck(bankTab, activeDeckInfo.deckId);
                 setLastSubmission(null);
                 setShowAnswerMap({});
                 setCurIndex(0);
@@ -2496,6 +2839,44 @@ export function MockExamBank({
         </section>
       )}
 
+      {/* Wrong-Book / SRS Unlocked Redo Control Bar */}
+      {isReviewRedoTab && activeQuestions.length > 0 && (
+        <div className="reinforce-banner wrong-redo-banner" role="region" aria-label="错题重做控制栏">
+          <div className="reinforce-banner__main">
+            <RotateCcw size={16} aria-hidden="true" />
+            <span>
+              <strong>错题重做模式已自动解锁：</strong>
+              所有选项已自动解锁并重新乱序，直接点击选项即可重做；本次已重做{' '}
+              <strong className="num">
+                {Object.keys(tabRedoAnswered).length}/{activeQuestions.length}
+              </strong>{' '}
+              题（答对后离开本页自动移出待消灭列表，答错将继续触发强化追加）。
+            </span>
+          </div>
+          <div className="btn-group">
+            <button
+              type="button"
+              className="btn btn--primary btn--xs"
+              onClick={() => {
+                setTabRedoAnswered({});
+                setRetainedReviewKeys([]);
+                setShowAnswerMap({});
+                setReviewRedoRoundNonce((n) => n + 1);
+                reinforceQueueRef.current = [];
+                reinforceRetryMapRef.current = {};
+                setReinforceQueue([]);
+                setReinforceRetryMap({});
+                clearStoredReinforceForDeck(bankTab, activeDeckInfo.deckId);
+                setCurIndex(0);
+                showToast('已重置本页错题重做队列并重新乱序全部选项');
+              }}
+            >
+              重新乱序再刷一轮
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Dynamic Wrong-Question Reinforcement Banner */}
       {bankTab !== 'browse' && reinforceQueue.length > 0 && (
         <div className="reinforce-banner" role="status" aria-live="polite">
@@ -2503,7 +2884,7 @@ export function MockExamBank({
             <Zap size={16} aria-hidden="true" />
             <span>
               <strong>错题动态强化已激活：</strong>
-              已在本卷末尾追加 <strong className="num">+{reinforceQueue.length}</strong> 题（原题乱序重刷 + 同章同考点巩固），原卷正确率独立统计不受干扰。
+              已在本卷末尾追加 <strong className="num">+{reinforceQueue.length}</strong> 题（3 遍原题乱序重刷 + 同教材/同考点关联巩固，已持久化保存），原卷正确率独立统计不受干扰。
             </span>
           </div>
           <div className="btn-group">
@@ -2518,12 +2899,15 @@ export function MockExamBank({
               type="button"
               className="btn btn--ghost btn--xs"
               onClick={() => {
+                reinforceQueueRef.current = [];
+                reinforceRetryMapRef.current = {};
                 setReinforceQueue([]);
                 setReinforceRetryMap({});
+                persistReinforceState(deckReinfKey, [], {}, true);
                 if (safeIndex >= activeQuestions.length) {
                   setCurIndex(Math.max(0, activeQuestions.length - 1));
                 }
-                showToast('已清空错题强化追加队列');
+                showToast('已清空本轮错题强化追加队列');
               }}
             >
               清空追加
@@ -2711,22 +3095,28 @@ export function MockExamBank({
                   {/* Selectable Option Cards (auto-shuffled per round/retry & locked once graded) */}
                   {currentQ.options.length > 0 && currentShuffled && (() => {
                     const isMulti = currentQ.type === '多选题';
-                    const sel = isRetrySlot
+                    const sel = isReinforceSlot
                       ? retryLocal?.selected ?? []
-                      : practiceState.selectedOptions[currentQ.dedupeKey] ?? [];
-                    const submitted = isRetrySlot
+                      : isFreshRedoSlot && Boolean(practiceState.submittedKeys[currentQ.dedupeKey])
+                        ? []
+                        : practiceState.selectedOptions[currentQ.dedupeKey] ?? [];
+                    const submitted = isReinforceSlot
                       ? Boolean(retryLocal?.submitted)
-                      : Boolean(practiceState.submittedKeys[currentQ.dedupeKey]);
-                    const gradeNow: 'ungraded' | 'correct' | 'wrong' = isRetrySlot
+                      : isFreshRedoSlot
+                        ? false
+                        : Boolean(practiceState.submittedKeys[currentQ.dedupeKey]);
+                    const gradeNow: 'ungraded' | 'correct' | 'wrong' = isReinforceSlot
                       ? !submitted || sel.length === 0 || !currentQ.answerKeys?.length
                         ? 'ungraded'
                         : isExactMatch(sel, currentQ.answerKeys)
                           ? 'correct'
                           : 'wrong'
-                      : getGradeResult(currentQ, practiceState);
+                      : isFreshRedoSlot
+                        ? 'ungraded'
+                        : getGradeResult(currentQ, practiceState);
                     const showGraded =
                       submitted ||
-                      (isRetrySlot
+                      (isReinforceSlot
                         ? Boolean(retryLocal?.showAns)
                         : Boolean(showAnswerMap[currentQ.dedupeKey]));
                     const selDisplayLabels = sel
@@ -2787,16 +3177,18 @@ export function MockExamBank({
                                     : 'badge'
                               }
                             >
-                              {isRetrySlot
+                              {isReinforceSlot
                                 ? gradeNow === 'correct'
-                                  ? `强化重刷答对！（你选了 ${selDisplayLabels.join('')} · 不改写原卷统计）`
+                                  ? `强化巩固答对！（你选了 ${selDisplayLabels.join('')} · 独立计分不改写原卷）`
                                   : gradeNow === 'wrong'
-                                    ? `强化重刷仍错（你选 ${selDisplayLabels.join('')} · 正确 ${answerDisplayLabels.join('')}）`
-                                    : '强化重刷已提交'
+                                    ? `强化巩固仍错（你选 ${selDisplayLabels.join('')} · 正确 ${answerDisplayLabels.join('')} · 文末已再追加 1 遍重刷）`
+                                    : '强化题已提交'
                                 : gradeNow === 'correct'
-                                  ? `本轮已判对锁定（你选了 ${selDisplayLabels.join('')}）`
+                                  ? isReviewRedoTab
+                                    ? `错题重做答对！（你选了 ${selDisplayLabels.join('')} · 本题已消灭）`
+                                    : `本轮已判对锁定（你选了 ${selDisplayLabels.join('')}）`
                                   : gradeNow === 'wrong'
-                                    ? `本轮已判错锁定（你选 ${selDisplayLabels.join('')} · 正确 ${answerDisplayLabels.join('')}，已入错题本）`
+                                    ? `本轮已判错锁定（你选 ${selDisplayLabels.join('')} · 正确 ${answerDisplayLabels.join('')}，已入错题本并触发强化追加）`
                                     : '本题本轮已提交锁定'}
                             </span>
                             <button
@@ -2810,7 +3202,7 @@ export function MockExamBank({
                           </div>
                         )}
 
-                        {isMulti && !submitted && (quizRuleMode === 'instant' || isRetrySlot) && (
+                        {isMulti && !submitted && (quizRuleMode === 'instant' || isReinforceSlot || isReviewRedoTab) && (
                           <button
                             type="button"
                             className="btn btn--primary btn--sm"
@@ -2827,30 +3219,35 @@ export function MockExamBank({
 
                   {/* Subjective / Fill-in-the-blank Input */}
                   {currentQ.options.length === 0 && (() => {
-                    const subjRating = isRetrySlot
+                    const subjRating = isReinforceSlot
                       ? retryLocal?.rating
-                      : practiceState.selfRatings[currentQ.dedupeKey];
-                    const subjNoteValue = isRetrySlot
+                      : isFreshRedoSlot
+                        ? undefined
+                        : practiceState.selfRatings[currentQ.dedupeKey];
+                    const subjNoteValue = isReinforceSlot
                       ? retryLocal?.note ?? ''
                       : practiceState.selfNotes[currentQ.dedupeKey] ?? '';
-                    const subjShowAns = isRetrySlot
+                    const subjShowAns = isReinforceSlot
                       ? Boolean(retryLocal?.showAns)
                       : Boolean(showAnswerMap[currentQ.dedupeKey]);
                     const subjHasNote = subjNoteValue.trim().length > 0;
-                    const subjDone = isRetrySlot
+                    const subjDone = isReinforceSlot
                       ? Boolean(subjRating) || Boolean(retryLocal?.submitted) || subjHasNote || subjShowAns
-                      : Boolean(subjRating) ||
-                        Boolean(practiceState.doneKeys[currentQ.dedupeKey]) ||
-                        Boolean(practiceState.submittedKeys[currentQ.dedupeKey]) ||
-                        subjHasNote ||
-                        subjShowAns;
+                      : !isFreshRedoSlot &&
+                        (Boolean(subjRating) ||
+                          Boolean(practiceState.doneKeys[currentQ.dedupeKey]) ||
+                          Boolean(practiceState.submittedKeys[currentQ.dedupeKey]) ||
+                          subjHasNote ||
+                          subjShowAns);
                     return (
                       <div className="practice-draft-wrap">
                         <div className="practice-draft-head">
                           <span className="section-hint">
-                            {isRetrySlot
-                              ? '强化重刷草稿区（自评不会覆盖原卷历史记录）'
-                              : '主观题作答区（输入即自动在右侧答题卡标注「✎ 已作答」）'}
+                            {isReinforceSlot
+                              ? '强化巩固草稿区（自评不会覆盖原卷历史记录）'
+                              : isFreshRedoSlot
+                                ? '错题重做草稿区（可重新回忆作答后点下方自评掌握度）'
+                                : '主观题作答区（输入即自动在右侧答题卡标注「✎ 已作答」）'}
                           </span>
                           {subjRating === 'mastered' ? (
                             <span className="badge badge--success">✓ 已掌握（答题卡已标绿）</span>
@@ -2868,9 +3265,9 @@ export function MockExamBank({
                           placeholder="可先写下你的填空答案或解题步骤，再点「查看标准答案与解析」自评掌握度…"
                           value={subjNoteValue}
                           onChange={(e) => {
-                            if (isRetrySlot) {
+                            if (isReinforceSlot) {
                               const val = e.target.value;
-                              setReinforceRetryMap((prev) => ({
+                              updateReinforceAttempts((prev) => ({
                                 ...prev,
                                 [currentSlot.uid]: {
                                   ...(prev[currentSlot.uid] ?? { selected: [], submitted: false }),
@@ -2888,8 +3285,8 @@ export function MockExamBank({
                             className="btn btn--primary btn--sm"
                             onClick={() => {
                               const willOpen = !subjShowAns;
-                              if (isRetrySlot) {
-                                setReinforceRetryMap((prev) => ({
+                              if (isReinforceSlot) {
+                                updateReinforceAttempts((prev) => ({
                                   ...prev,
                                   [currentSlot.uid]: {
                                     ...(prev[currentSlot.uid] ?? { selected: [], submitted: false }),
@@ -2930,15 +3327,17 @@ export function MockExamBank({
 
                   {/* Peek Answer Ghost Button */}
                   {currentQ.options.length > 0 &&
-                    !(isRetrySlot ? retryLocal?.submitted : practiceState.submittedKeys[currentQ.dedupeKey]) &&
-                    !(isRetrySlot ? retryLocal?.showAns : showAnswerMap[currentQ.dedupeKey]) && (
+                    !(isReinforceSlot
+                      ? retryLocal?.submitted
+                      : !isFreshRedoSlot && practiceState.submittedKeys[currentQ.dedupeKey]) &&
+                    !(isReinforceSlot ? retryLocal?.showAns : showAnswerMap[currentQ.dedupeKey]) && (
                       <div>
                         <button
                           type="button"
                           className="btn btn--ghost btn--sm"
                           onClick={() => {
-                            if (isRetrySlot) {
-                              setReinforceRetryMap((prev) => ({
+                            if (isReinforceSlot) {
+                              updateReinforceAttempts((prev) => ({
                                 ...prev,
                                 [currentSlot.uid]: {
                                   ...(prev[currentSlot.uid] ?? { selected: [], submitted: false }),
@@ -2957,10 +3356,12 @@ export function MockExamBank({
                     )}
 
                   {/* Revealed Answer & Explanation + Rewritten Golden-Orange Textbook Folio Cards */}
-                  {((isRetrySlot
+                  {((isReinforceSlot
                     ? Boolean(retryLocal?.showAns) || (currentQ.options.length > 0 && Boolean(retryLocal?.submitted))
                     : Boolean(showAnswerMap[currentQ.dedupeKey]) ||
-                      (currentQ.options.length > 0 && Boolean(practiceState.submittedKeys[currentQ.dedupeKey])))) && (() => {
+                      (!isFreshRedoSlot &&
+                        currentQ.options.length > 0 &&
+                        Boolean(practiceState.submittedKeys[currentQ.dedupeKey])))) && (() => {
                     const isOfficial = currentQ.answerMarkdown.includes('MOOC 官方平台标准答案');
                     const displayedAnswerMarkdown = currentShuffled?.isShuffled
                       ? remapShuffledAnswerMarkdown(
