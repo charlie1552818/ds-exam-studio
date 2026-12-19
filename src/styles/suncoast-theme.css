@@ -1,16 +1,32 @@
 /* =====================================================================
- * SuncoastMath Design System Layer (inspired by suncoastmath.cn)
- * - 3-tier typography: ZCOOL KuaiLe display + PingFang/YaHei UI + Serif math reading
- * - Warm sand canvas (#FFF6E6), pure white cards, deep coastal ink (#1F2340)
- * - Sun-yellow tactile chunky buttons (#FFD84D + 0 4px 0 #D9AE1E + press translateY)
- * - Floating translucent pill topbar, pastel bento cards, 2px dashed editorial dividers
- * - Full Coastal Twilight dark mode + clean ink-saving A4 print stylesheet
+ * SuncoastMath UI Theme Layer — Strictly scoped to :root[data-theme="suncoast"]
+ * Preserves Original Light (米纸白天) and Original Dark (暗炭黑夜) completely untouched!
  * ===================================================================== */
 
+:root[data-theme='suncoast'] h1,
+:root[data-theme='suncoast'] h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+:root[data-theme='suncoast'] h1 {
+  font-size: clamp(1.65rem, 2.3vw, 2.15rem);
+  line-height: 1.26;
+}
+
+:root[data-theme='suncoast'] h2 {
+  font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+  line-height: 1.32;
+}
+
+:root[data-theme='suncoast'] h3 {
+  font-weight: 700;
+}
+
 /* ---------------------------------------------------------------------
- * 1. Floating Rounded Pill Topbar (matches suncoastmath.cn navbar)
+ * 1. Floating Rounded Pill Topbar
  * --------------------------------------------------------------------- */
-.topbar {
+:root[data-theme='suncoast'] .topbar {
   height: auto;
   padding: 12px var(--gutter) 4px;
   background: transparent;
@@ -20,13 +36,13 @@
   box-shadow: none;
 }
 
-.topbar--scrolled {
+:root[data-theme='suncoast'] .topbar--scrolled {
   border-bottom: 0;
   box-shadow: none;
 }
 
-.topbar__inner {
-  max-width: 1240px;
+:root[data-theme='suncoast'] .topbar__inner {
+  max-width: 1280px;
   min-height: 60px;
   height: auto;
   padding: 6px 12px 6px 10px;
@@ -39,22 +55,18 @@
   transition: box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
 }
 
-.topbar--scrolled .topbar__inner {
+:root[data-theme='suncoast'] .topbar--scrolled .topbar__inner {
   border-color: var(--color-border-strong);
   box-shadow: 0 7px 0 rgba(31, 35, 64, 0.16);
 }
 
-:root[data-theme='dark'] .topbar--scrolled .topbar__inner {
-  box-shadow: 0 7px 0 rgba(5, 6, 14, 0.78);
-}
-
-.brand {
+:root[data-theme='suncoast'] .brand {
   gap: 9px;
   padding: 2px 4px;
   border-radius: 14px;
 }
 
-.brand__mark {
+:root[data-theme='suncoast'] .brand__mark {
   width: auto;
   min-width: 44px;
   height: 36px;
@@ -69,13 +81,7 @@
   box-shadow: 0 3px 0 rgba(12, 92, 110, 0.45);
 }
 
-:root[data-theme='dark'] .brand__mark {
-  background: #14829a;
-  color: #ffffff;
-  box-shadow: 0 3px 0 #0a4654;
-}
-
-.brand__name {
+:root[data-theme='suncoast'] .brand__name {
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 400;
@@ -83,13 +89,13 @@
   color: var(--color-text);
 }
 
-.primary-tabs {
+:root[data-theme='suncoast'] .primary-tabs {
   align-items: center;
   height: auto;
   gap: 3px;
 }
 
-.primary-tab {
+:root[data-theme='suncoast'] .primary-tab {
   height: 38px;
   padding: 0 10px;
   border-radius: 14px;
@@ -103,57 +109,62 @@
     box-shadow var(--dur-micro) var(--ease-out);
 }
 
-.primary-tab:hover {
+:root[data-theme='suncoast'] .primary-tab:hover {
   background: var(--sc-butter);
   color: var(--color-text);
 }
 
-.primary-tab[aria-selected='true'] {
+:root[data-theme='suncoast'] .primary-tab[aria-selected='true'] {
   background: var(--sc-yellow);
   color: #1f2340;
   font-weight: 700;
   box-shadow: 0 3px 0 var(--sc-yellow-shade);
 }
 
-.primary-tab[aria-selected='true']:active {
+:root[data-theme='suncoast'] .primary-tab[aria-selected='true']:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--sc-yellow-shade);
 }
 
-.primary-tab[aria-selected='true']::after {
+:root[data-theme='suncoast'] .primary-tab[aria-selected='true']::after {
   display: none;
 }
 
-.topbar-search-btn,
-.progress-widget {
+:root[data-theme='suncoast'] .topbar-search-btn,
+:root[data-theme='suncoast'] .progress-widget,
+:root[data-theme='suncoast'] .theme-cycle-btn {
   height: 38px;
   border-radius: 14px;
   border: 2px solid var(--color-border);
   background: var(--sc-cream);
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: 700;
   box-shadow: 0 3px 0 var(--sc-shade);
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
 }
 
-.topbar-search-btn:hover,
-.progress-widget:hover {
+:root[data-theme='suncoast'] .theme-cycle-btn {
+  background: var(--sc-deep-soft);
+  border-color: color-mix(in srgb, var(--sc-deep) 40%, var(--color-border));
+  color: #0e6478;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--sc-deep) 28%, transparent);
+}
+
+:root[data-theme='suncoast'] .topbar-search-btn:hover,
+:root[data-theme='suncoast'] .progress-widget:hover,
+:root[data-theme='suncoast'] .theme-cycle-btn:hover {
   background: var(--sc-butter);
   border-color: var(--color-border-strong);
   color: var(--color-text);
 }
 
-.topbar-search-btn:active,
-.progress-widget:active {
+:root[data-theme='suncoast'] .topbar-search-btn:active,
+:root[data-theme='suncoast'] .progress-widget:active,
+:root[data-theme='suncoast'] .theme-cycle-btn:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--sc-shade);
 }
 
-.kbd-hint {
+:root[data-theme='suncoast'] .kbd-hint {
   border-radius: 8px;
   border: 1.5px solid var(--color-border-strong);
   background: var(--color-surface);
@@ -164,10 +175,10 @@
 }
 
 /* ---------------------------------------------------------------------
- * 2. Tactile Suncoast Chunky Buttons (.sc-jb feel)
+ * 2. Tactile Suncoast Chunky Buttons
  * --------------------------------------------------------------------- */
-.btn,
-.icon-btn {
+:root[data-theme='suncoast'] .btn,
+:root[data-theme='suncoast'] .icon-btn {
   border-radius: var(--radius-btn);
   font-weight: 700;
   transition:
@@ -178,147 +189,105 @@
     transform var(--dur-micro) var(--ease-out);
 }
 
-.btn {
+:root[data-theme='suncoast'] .btn {
   min-height: 40px;
   padding: 0 16px;
 }
 
-.btn--sm {
+:root[data-theme='suncoast'] .btn--sm {
   min-height: 36px;
   padding: 0 14px;
 }
 
-.btn--xs {
+:root[data-theme='suncoast'] .btn--xs {
   min-height: 32px;
   padding: 0 11px;
   border-radius: 11px;
 }
 
-.btn--lg {
+:root[data-theme='suncoast'] .btn--lg {
   min-height: 48px;
   padding: 0 22px;
   border-radius: 16px;
   font-size: var(--text-15);
 }
 
-.btn--primary {
+:root[data-theme='suncoast'] .btn--primary {
   background: var(--sc-yellow);
   color: #1f2340;
   border: 0;
   box-shadow: var(--shadow-btn-yellow);
 }
 
-.btn--primary:hover:not(:disabled) {
+:root[data-theme='suncoast'] .btn--primary:hover:not(:disabled) {
   background: var(--sc-yellow-hover);
   color: #1f2340;
   transform: translateY(-1px);
   box-shadow: 0 5px 0 var(--sc-yellow-shade);
 }
 
-.btn--primary:active:not(:disabled) {
+:root[data-theme='suncoast'] .btn--primary:active:not(:disabled) {
   background: var(--sc-yellow-pressed);
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--sc-yellow-shade);
 }
 
-.btn--ink {
-  background: #1f2340;
-  color: #ffffff;
-  border: 0;
-  box-shadow: var(--shadow-btn-ink);
-}
-
-:root[data-theme='dark'] .btn--ink {
-  background: var(--sc-deep);
-  color: #141629;
-  box-shadow: 0 4px 0 #1f7b91;
-}
-
-.btn--ink:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 5px 0 var(--sc-ink-shade);
-}
-
-.btn--ink:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--sc-ink-shade);
-}
-
-.btn--secondary,
-.btn--quiet {
+:root[data-theme='suncoast'] .btn--secondary,
+:root[data-theme='suncoast'] .btn--quiet {
   background: var(--color-surface);
   border: 2px solid var(--color-border);
   color: var(--color-text);
   box-shadow: var(--shadow-btn-neutral);
 }
 
-.btn--secondary:hover:not(:disabled),
-.btn--quiet:hover:not(:disabled) {
+:root[data-theme='suncoast'] .btn--secondary:hover:not(:disabled),
+:root[data-theme='suncoast'] .btn--quiet:hover:not(:disabled) {
   background: var(--sc-cream);
   border-color: var(--color-border-strong);
   transform: translateY(-1px);
   box-shadow: 0 5px 0 var(--sc-btn-shade);
 }
 
-.btn--secondary:active:not(:disabled),
-.btn--quiet:active:not(:disabled) {
+:root[data-theme='suncoast'] .btn--secondary:active:not(:disabled),
+:root[data-theme='suncoast'] .btn--quiet:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--sc-btn-shade);
 }
 
-.btn--accent-outline {
+:root[data-theme='suncoast'] .btn--accent-outline {
   background: var(--sc-deep-soft);
   border: 2px solid color-mix(in srgb, var(--sc-deep) 40%, transparent);
   color: var(--sc-deep);
   box-shadow: 0 3px 0 color-mix(in srgb, var(--sc-deep) 24%, transparent);
 }
 
-.btn--accent-outline:hover:not(:disabled) {
-  border-color: var(--sc-deep);
-  transform: translateY(-1px);
-}
-
-.btn--ghost {
+:root[data-theme='suncoast'] .btn--ghost {
   border: 0;
   border-radius: 12px;
   font-weight: 600;
   color: var(--color-text-2);
 }
 
-.btn--ghost:hover:not(:disabled) {
+:root[data-theme='suncoast'] .btn--ghost:hover:not(:disabled) {
   background: var(--sc-butter);
   color: var(--color-text);
 }
 
-.btn--success {
+:root[data-theme='suncoast'] .btn--success {
   background: var(--sc-pastel-mint);
   border: 0;
   color: var(--color-text);
   box-shadow: 0 4px 0 var(--sc-pastel-mint-shade);
 }
 
-.btn--success:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--sc-pastel-mint-shade);
-}
-
-.btn--danger {
+:root[data-theme='suncoast'] .btn--danger {
   background: var(--sc-pastel-pink);
   border: 0;
   color: #7f1d3a;
   box-shadow: 0 4px 0 var(--sc-pastel-pink-shade);
 }
 
-:root[data-theme='dark'] .btn--danger {
-  color: #ffd3de;
-}
-
-.btn--danger:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--sc-pastel-pink-shade);
-}
-
-.icon-btn {
+:root[data-theme='suncoast'] .icon-btn {
   width: 38px;
   height: 38px;
   border-radius: 13px;
@@ -328,24 +297,24 @@
   box-shadow: 0 3px 0 var(--sc-shade);
 }
 
-.icon-btn:hover:not(:disabled) {
+:root[data-theme='suncoast'] .icon-btn:hover:not(:disabled) {
   background: var(--sc-butter);
   border-color: var(--color-border-strong);
   color: var(--color-text);
 }
 
-.icon-btn:active:not(:disabled) {
+:root[data-theme='suncoast'] .icon-btn:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--sc-shade);
 }
 
-.icon-btn--xs {
+:root[data-theme='suncoast'] .icon-btn--xs {
   box-shadow: none;
   border: 0;
   background: transparent;
 }
 
-.icon-btn--active {
+:root[data-theme='suncoast'] .icon-btn--active {
   background: var(--sc-yellow);
   border-color: var(--sc-yellow-shade);
   color: #1f2340;
@@ -355,8 +324,8 @@
 /* ---------------------------------------------------------------------
  * 3. Badges, Chips, Tabs, Inputs & Segmented Controls
  * --------------------------------------------------------------------- */
-.badge,
-.tag {
+:root[data-theme='suncoast'] .badge,
+:root[data-theme='suncoast'] .tag {
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--color-border);
   background: var(--sc-cream);
@@ -365,52 +334,46 @@
   padding: 2px 10px;
 }
 
-.badge--accent,
-.tag--accent {
+:root[data-theme='suncoast'] .badge--accent,
+:root[data-theme='suncoast'] .tag--accent {
   background: var(--sc-pastel-sky);
   border-color: var(--sc-pastel-sky-shade);
   color: var(--color-text);
 }
 
-.badge--success,
-.tag--ok {
+:root[data-theme='suncoast'] .badge--success,
+:root[data-theme='suncoast'] .tag--ok {
   background: var(--sc-pastel-mint);
   border-color: var(--sc-pastel-mint-shade);
   color: var(--color-text);
 }
 
-.badge--error,
-.tag--warn {
+:root[data-theme='suncoast'] .badge--error,
+:root[data-theme='suncoast'] .tag--warn {
   background: var(--sc-pastel-pink);
   border-color: var(--sc-pastel-pink-shade);
   color: var(--color-text);
 }
 
-.badge--warning {
+:root[data-theme='suncoast'] .badge--warning {
   background: var(--sc-pastel-yellow);
   border-color: var(--sc-pastel-yellow-shade);
   color: var(--color-text);
 }
 
-.badge--info {
+:root[data-theme='suncoast'] .badge--info {
   background: var(--sc-pastel-lavender);
   border-color: var(--sc-pastel-lavender-shade);
   color: var(--color-text);
 }
 
-.badge--ink {
+:root[data-theme='suncoast'] .badge--ink {
   background: #1f2340;
   border-color: #1f2340;
   color: #ffffff;
 }
 
-:root[data-theme='dark'] .badge--ink {
-  background: var(--sc-yellow);
-  border-color: var(--sc-yellow);
-  color: #1f2340;
-}
-
-.eyebrow {
+:root[data-theme='suncoast'] .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -423,18 +386,13 @@
   letter-spacing: 0.01em;
 }
 
-:root[data-theme='dark'] .eyebrow {
-  background: #ff8e78;
-  color: #141629;
-}
-
-.ft-badge {
+:root[data-theme='suncoast'] .ft-badge {
   border-radius: 9999px;
   padding: 2px 10px;
   font-weight: 700;
 }
 
-.chip {
+:root[data-theme='suncoast'] .chip {
   min-height: 36px;
   padding: 0 14px;
   border-radius: 9999px;
@@ -443,42 +401,32 @@
   color: var(--color-text-2);
   font-weight: 700;
   box-shadow: 0 3px 0 var(--sc-shade);
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out),
-    box-shadow var(--dur-micro) var(--ease-out);
 }
 
-.chip:hover {
+:root[data-theme='suncoast'] .chip:hover {
   background: var(--sc-cream);
   border-color: var(--color-border-strong);
   color: var(--color-text);
 }
 
-.chip:active {
+:root[data-theme='suncoast'] .chip:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--sc-shade);
 }
 
-.chip--active {
+:root[data-theme='suncoast'] .chip--active {
   background: var(--sc-yellow);
   border-color: var(--sc-yellow-shade);
   color: #1f2340;
   box-shadow: 0 3px 0 var(--sc-yellow-shade);
 }
 
-.chip--active:hover {
-  background: var(--sc-yellow-hover);
-  color: #1f2340;
-}
-
-.chip--sm {
+:root[data-theme='suncoast'] .chip--sm {
   min-height: 30px;
   padding: 0 11px;
 }
 
-.scroll-strip__arrow {
+:root[data-theme='suncoast'] .scroll-strip__arrow {
   border-radius: 9999px;
   width: 30px;
   height: 30px;
@@ -487,13 +435,13 @@
   box-shadow: 0 3px 0 var(--sc-shade);
 }
 
-.scroll-strip__arrow:hover {
+:root[data-theme='suncoast'] .scroll-strip__arrow:hover {
   background: var(--sc-yellow);
   border-color: var(--sc-yellow-shade);
   color: #1f2340;
 }
 
-.segmented {
+:root[data-theme='suncoast'] .segmented {
   padding: 4px;
   border-radius: 16px;
   border: 2px solid var(--color-border);
@@ -501,120 +449,116 @@
   gap: 3px;
 }
 
-.segmented__btn {
+:root[data-theme='suncoast'] .segmented__btn {
   min-height: 32px;
   padding: 0 13px;
   border-radius: 11px;
   font-weight: 700;
 }
 
-.segmented__btn[aria-pressed='true'] {
+:root[data-theme='suncoast'] .segmented__btn[aria-pressed='true'] {
   background: var(--sc-yellow);
   border-color: transparent;
   color: #1f2340;
   box-shadow: 0 2px 0 var(--sc-yellow-shade);
 }
 
-.subtabs-bar,
-.cram-cat-bar {
+:root[data-theme='suncoast'] .subtabs-bar,
+:root[data-theme='suncoast'] .cram-cat-bar {
   border-bottom: 2px dashed var(--color-border);
 }
 
-.underline-tab {
+:root[data-theme='suncoast'] .underline-tab {
   font-weight: 700;
   padding: 11px 6px;
 }
 
-.underline-tab[aria-selected='true'] {
+:root[data-theme='suncoast'] .underline-tab[aria-selected='true'] {
   color: var(--sc-deep);
 }
 
-.underline-tab[aria-selected='true']::after {
+:root[data-theme='suncoast'] .underline-tab[aria-selected='true']::after {
   height: 3.5px;
   bottom: -2px;
   border-radius: 9999px;
   background: var(--sc-deep);
 }
 
-.underline-tab__count {
+:root[data-theme='suncoast'] .underline-tab__count {
   border-radius: 9999px;
   background: var(--sc-cream);
   border: 1.5px solid var(--color-border);
   font-weight: 700;
 }
 
-.underline-tab[aria-selected='true'] .underline-tab__count {
+:root[data-theme='suncoast'] .underline-tab[aria-selected='true'] .underline-tab__count {
   background: var(--sc-yellow);
   border-color: var(--sc-yellow-shade);
   color: #1f2340;
 }
 
-.search-field,
-.select-input,
-.textarea,
-.combobox__trigger {
+:root[data-theme='suncoast'] .search-field,
+:root[data-theme='suncoast'] .select-input,
+:root[data-theme='suncoast'] .textarea,
+:root[data-theme='suncoast'] .combobox__trigger {
   border-radius: 16px;
   border: 2px solid var(--color-border);
   background: var(--sc-cream);
   box-shadow: none;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.search-field--lg {
+:root[data-theme='suncoast'] .search-field--lg {
   min-height: 50px;
   padding: 0 16px;
   border-radius: 18px;
 }
 
-.search-field:focus-within,
-.select-input:focus,
-.textarea:focus,
-.combobox__trigger:focus-visible {
+:root[data-theme='suncoast'] .search-field:focus-within,
+:root[data-theme='suncoast'] .select-input:focus,
+:root[data-theme='suncoast'] .textarea:focus,
+:root[data-theme='suncoast'] .combobox__trigger:focus-visible {
   background: var(--color-surface);
   border-color: var(--sc-yellow);
   box-shadow: 0 0 0 3px rgba(255, 216, 77, 0.35);
 }
 
-.switch {
+:root[data-theme='suncoast'] .switch {
   border-radius: 9999px;
   background: var(--color-border-strong);
 }
 
-.switch--on {
+:root[data-theme='suncoast'] .switch--on {
   background: var(--sc-deep);
 }
 
-.switch__thumb {
+:root[data-theme='suncoast'] .switch__thumb {
   border-radius: 9999px;
   box-shadow: 0 2px 0 rgba(31, 35, 64, 0.2);
 }
 
-.check-pill {
+:root[data-theme='suncoast'] .check-pill {
   border-radius: 9999px;
   border: 2px solid var(--color-border);
   font-weight: 700;
   padding: 4px 12px;
 }
 
-.check-pill__box {
+:root[data-theme='suncoast'] .check-pill__box {
   border-radius: 6px;
 }
 
-.check-pill--checked {
+:root[data-theme='suncoast'] .check-pill--checked {
   background: var(--sc-pastel-mint);
   border-color: var(--sc-pastel-mint-shade);
   color: var(--color-text);
 }
 
-.check-pill--checked .check-pill__box {
+:root[data-theme='suncoast'] .check-pill--checked .check-pill__box {
   background: var(--color-success);
   border-color: var(--color-success);
 }
 
-.toast-notice {
+:root[data-theme='suncoast'] .toast-notice {
   border-radius: 16px;
   background: #1f2340;
   color: #ffffff;
@@ -622,16 +566,10 @@
   box-shadow: 0 5px 0 #0b0c1c;
 }
 
-:root[data-theme='dark'] .toast-notice {
-  background: var(--sc-yellow);
-  color: #1f2340;
-  box-shadow: 0 5px 0 var(--sc-yellow-shade);
-}
-
 /* ---------------------------------------------------------------------
- * 4. Home Dashboard — Suncoast Hero, Wave, Colorful KPI Strip & Pastel Bento
+ * 4. Home Dashboard — Suncoast Hero, Masking Tape, Colorful KPI Strip & Pastel Bento
  * --------------------------------------------------------------------- */
-.hero-panel {
+:root[data-theme='suncoast'] .hero-panel {
   position: relative;
   padding: 28px 28px 24px;
   border-radius: 28px;
@@ -642,12 +580,7 @@
   gap: 22px;
 }
 
-:root[data-theme='dark'] .hero-panel {
-  background: linear-gradient(135deg, #1b3048 0%, #26254a 55%, #342445 100%);
-  box-shadow: 0 8px 0 #080916;
-}
-
-.hero-panel__note {
+:root[data-theme='suncoast'] .hero-panel__note {
   position: relative;
   padding: 28px 28px 22px;
   border-radius: 24px;
@@ -656,12 +589,8 @@
   box-shadow: 0 8px 0 rgba(31, 35, 64, 0.12);
 }
 
-:root[data-theme='dark'] .hero-panel__note {
-  box-shadow: 0 8px 0 rgba(5, 6, 14, 0.65);
-}
-
-/* Suncoast translucent yellow masking tape strip at top center */
-.hero-panel__tape {
+:root[data-theme='suncoast'] .hero-panel__tape {
+  display: block;
   position: absolute;
   top: -10px;
   left: 50%;
@@ -674,7 +603,7 @@
   pointer-events: none;
 }
 
-.hero-panel__title {
+:root[data-theme='suncoast'] .hero-panel__title {
   font-family: var(--font-display);
   font-size: clamp(28px, 3.1vw, 40px);
   font-weight: 400;
@@ -683,25 +612,24 @@
   color: var(--color-text);
 }
 
-.hero-panel__hl {
+:root[data-theme='suncoast'] .hero-panel__hl {
   color: var(--sc-hl);
 }
 
-.hero-panel__lead {
+:root[data-theme='suncoast'] .hero-panel__lead {
   margin-top: 8px;
   font-size: var(--text-15);
   line-height: 1.72;
   color: var(--color-text-2);
 }
 
-.hero-panel__details {
+:root[data-theme='suncoast'] .hero-panel__details {
   border-radius: 16px;
   border: 2px dashed var(--color-border);
   background: var(--sc-cream);
 }
 
-/* Unified White 4-Col Stat Strip with 2px Dashed Dividers + Colorful ZCOOL Big Numbers */
-.hero-panel .kpi-grid {
+:root[data-theme='suncoast'] .hero-panel .kpi-grid {
   background: var(--color-surface);
   border-radius: 24px;
   border: 2px solid var(--color-border);
@@ -710,7 +638,7 @@
   gap: 0;
 }
 
-.hero-panel .kpi-tile {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile {
   background: transparent;
   border: 0;
   border-radius: 16px;
@@ -719,76 +647,65 @@
   justify-content: center;
 }
 
-.hero-panel .kpi-tile + .kpi-tile {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile + .kpi-tile {
   border-left: 2px dashed var(--color-border);
   border-radius: 0;
 }
 
-.hero-panel .kpi-tile--interactive:hover {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile--interactive:hover {
   background: var(--sc-cream);
   transform: none;
   box-shadow: none;
 }
 
-.hero-panel .kpi-tile__icon {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile__icon {
   width: 40px;
   height: 40px;
   border-radius: 14px;
   border: 0;
 }
 
-.hero-panel .kpi-tile:nth-child(1) .kpi-tile__icon {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile:nth-child(1) .kpi-tile__icon {
   background: var(--sc-pastel-sky);
   color: #136880;
 }
-.hero-panel .kpi-tile:nth-child(2) .kpi-tile__icon {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile:nth-child(2) .kpi-tile__icon {
   background: var(--sc-pastel-peach);
   color: #c24124;
 }
-.hero-panel .kpi-tile:nth-child(3) .kpi-tile__icon {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile:nth-child(3) .kpi-tile__icon {
   background: var(--sc-pastel-mint);
   color: #1f7a50;
 }
-.hero-panel .kpi-tile:nth-child(4) .kpi-tile__icon {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile:nth-child(4) .kpi-tile__icon {
   background: var(--sc-pastel-lavender);
   color: #5b3fb0;
 }
 
-:root[data-theme='dark'] .hero-panel .kpi-tile:nth-child(1) .kpi-tile__icon { color: #7cd5ec; }
-:root[data-theme='dark'] .hero-panel .kpi-tile:nth-child(2) .kpi-tile__icon { color: #ff9c84; }
-:root[data-theme='dark'] .hero-panel .kpi-tile:nth-child(3) .kpi-tile__icon { color: #7ce0ae; }
-:root[data-theme='dark'] .hero-panel .kpi-tile:nth-child(4) .kpi-tile__icon { color: #b9a6ff; }
-
-.hero-panel .kpi-tile__val {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile__val {
   font-family: var(--font-display);
   font-size: 32px;
   font-weight: 400;
   line-height: 1.15;
 }
 
-.hero-panel .kpi-tile:nth-child(1) .kpi-tile__val { color: #1a8fa6; }
-.hero-panel .kpi-tile:nth-child(2) .kpi-tile__val { color: #d9573a; }
-.hero-panel .kpi-tile:nth-child(3) .kpi-tile__val { color: #2f9a68; }
-.hero-panel .kpi-tile:nth-child(4) .kpi-tile__val { color: #7457d0; }
+:root[data-theme='suncoast'] .hero-panel .kpi-tile:nth-child(1) .kpi-tile__val { color: #1a8fa6; }
+:root[data-theme='suncoast'] .hero-panel .kpi-tile:nth-child(2) .kpi-tile__val { color: #d9573a; }
+:root[data-theme='suncoast'] .hero-panel .kpi-tile:nth-child(3) .kpi-tile__val { color: #2f9a68; }
+:root[data-theme='suncoast'] .hero-panel .kpi-tile:nth-child(4) .kpi-tile__val { color: #7457d0; }
 
-:root[data-theme='dark'] .hero-panel .kpi-tile:nth-child(1) .kpi-tile__val { color: #6ad3e8; }
-:root[data-theme='dark'] .hero-panel .kpi-tile:nth-child(2) .kpi-tile__val { color: #ff947c; }
-:root[data-theme='dark'] .hero-panel .kpi-tile:nth-child(3) .kpi-tile__val { color: #7ce0ae; }
-:root[data-theme='dark'] .hero-panel .kpi-tile:nth-child(4) .kpi-tile__val { color: #baa8ff; }
-
-.hero-panel .kpi-tile__label {
+:root[data-theme='suncoast'] .hero-panel .kpi-tile__label {
   font-size: 13px;
   font-weight: 600;
   color: var(--color-text-2);
 }
 
-/* 4 Suncoast Pastel Bento Entry Cards */
-.module-grid {
+:root[data-theme='suncoast'] .module-grid {
   margin-top: calc(-1 * var(--space-4));
   gap: 18px;
 }
 
-.module-card {
+:root[data-theme='suncoast'] .module-card {
   padding: 22px;
   border-radius: 26px;
   border: 0;
@@ -798,33 +715,33 @@
     box-shadow var(--dur-base) var(--ease-out);
 }
 
-.module-card:nth-child(1) {
+:root[data-theme='suncoast'] .module-card:nth-child(1) {
   background: var(--sc-pastel-yellow);
   box-shadow: 0 7px 0 var(--sc-pastel-yellow-shade);
 }
-.module-card:nth-child(2) {
+:root[data-theme='suncoast'] .module-card:nth-child(2) {
   background: var(--sc-pastel-sky);
   box-shadow: 0 7px 0 var(--sc-pastel-sky-shade);
 }
-.module-card:nth-child(3) {
+:root[data-theme='suncoast'] .module-card:nth-child(3) {
   background: var(--sc-pastel-mint);
   box-shadow: 0 7px 0 var(--sc-pastel-mint-shade);
 }
-.module-card:nth-child(4) {
+:root[data-theme='suncoast'] .module-card:nth-child(4) {
   background: var(--sc-pastel-lavender);
   box-shadow: 0 7px 0 var(--sc-pastel-lavender-shade);
 }
 
-.module-card:hover {
+:root[data-theme='suncoast'] .module-card:hover {
   transform: translateY(-3px);
   border-color: transparent;
 }
-.module-card:nth-child(1):hover { box-shadow: 0 10px 0 var(--sc-pastel-yellow-shade); }
-.module-card:nth-child(2):hover { box-shadow: 0 10px 0 var(--sc-pastel-sky-shade); }
-.module-card:nth-child(3):hover { box-shadow: 0 10px 0 var(--sc-pastel-mint-shade); }
-.module-card:nth-child(4):hover { box-shadow: 0 10px 0 var(--sc-pastel-lavender-shade); }
+:root[data-theme='suncoast'] .module-card:nth-child(1):hover { box-shadow: 0 10px 0 var(--sc-pastel-yellow-shade); }
+:root[data-theme='suncoast'] .module-card:nth-child(2):hover { box-shadow: 0 10px 0 var(--sc-pastel-sky-shade); }
+:root[data-theme='suncoast'] .module-card:nth-child(3):hover { box-shadow: 0 10px 0 var(--sc-pastel-mint-shade); }
+:root[data-theme='suncoast'] .module-card:nth-child(4):hover { box-shadow: 0 10px 0 var(--sc-pastel-lavender-shade); }
 
-.module-card__icon {
+:root[data-theme='suncoast'] .module-card__icon {
   width: 40px;
   height: 40px;
   border-radius: 14px;
@@ -834,46 +751,35 @@
   box-shadow: 0 3px 0 rgba(31, 35, 64, 0.1);
 }
 
-:root[data-theme='dark'] .module-card__icon {
-  background: rgba(20, 22, 41, 0.55);
-  color: #f4f2fc;
-}
-
-.module-card:hover .module-card__icon {
+:root[data-theme='suncoast'] .module-card:hover .module-card__icon {
   background: #1f2340;
   color: #ffd84d;
 }
 
-.module-card .badge {
+:root[data-theme='suncoast'] .module-card .badge {
   background: rgba(255, 255, 255, 0.88);
   border: 0;
   color: #1f2340;
 }
 
-:root[data-theme='dark'] .module-card .badge {
-  background: rgba(20, 22, 41, 0.55);
-  color: #f4f2fc;
-}
-
-.module-card__title {
+:root[data-theme='suncoast'] .module-card__title {
   font-family: var(--font-display);
   font-size: 23px;
   font-weight: 400;
   margin-top: 6px;
 }
 
-.module-card__desc {
+:root[data-theme='suncoast'] .module-card__desc {
   color: var(--color-text-2);
   font-size: 13.5px;
 }
 
-.module-card__go {
+:root[data-theme='suncoast'] .module-card__go {
   font-weight: 700;
   color: var(--color-text);
 }
 
-/* Home Feature Banners (Cram Vault & Formulas Hub) */
-.cram-home-banner {
+:root[data-theme='suncoast'] .cram-home-banner {
   padding: 24px 26px;
   border-radius: 26px;
   border: 2px solid var(--color-border);
@@ -884,12 +790,7 @@
   outline-offset: -10px;
 }
 
-:root[data-theme='dark'] .cram-home-banner {
-  background: linear-gradient(120deg, #352137 0%, #312c46 52%, #20233d 100%);
-  outline-color: rgba(255, 216, 77, 0.18);
-}
-
-.ft-home-banner {
+:root[data-theme='suncoast'] .ft-home-banner {
   padding: 24px 26px;
   border-radius: 26px;
   border: 2px solid var(--color-border);
@@ -897,36 +798,31 @@
   box-shadow: 0 8px 0 var(--sc-shade);
 }
 
-:root[data-theme='dark'] .ft-home-banner {
-  background: linear-gradient(120deg, #1b3146 0%, #232744 65%, #1d2038 100%);
-}
-
-.cram-home-banner__title,
-.ft-home-banner__title,
-.fw-section__title,
-.cram-group__title,
-.section-label {
+:root[data-theme='suncoast'] .cram-home-banner__title,
+:root[data-theme='suncoast'] .ft-home-banner__title,
+:root[data-theme='suncoast'] .fw-section__title,
+:root[data-theme='suncoast'] .cram-group__title,
+:root[data-theme='suncoast'] .section-label {
   font-family: var(--font-display);
   font-weight: 400;
 }
 
-.cram-home-banner__title,
-.ft-home-banner__title {
+:root[data-theme='suncoast'] .cram-home-banner__title,
+:root[data-theme='suncoast'] .ft-home-banner__title {
   font-size: clamp(20px, 2vw, 24px);
 }
 
-.fw-section__title,
-.cram-group__title {
+:root[data-theme='suncoast'] .fw-section__title,
+:root[data-theme='suncoast'] .cram-group__title {
   font-size: clamp(22px, 2.2vw, 26px);
 }
 
-.section-label {
+:root[data-theme='suncoast'] .section-label {
   font-size: 22px;
 }
 
-/* Squiggly coastal accent mark before major section titles */
-.fw-section__title::before,
-.cram-group__title::before {
+:root[data-theme='suncoast'] .fw-section__title::before,
+:root[data-theme='suncoast'] .cram-group__title::before {
   content: '';
   display: inline-block;
   width: 10px;
@@ -940,112 +836,110 @@
 }
 
 /* ---------------------------------------------------------------------
- * 5. Unified Rounded White Cards with Chunky Bottom Shadow Across All Views
+ * 5. Cards, Reading Areas, Quiz Options, Answer Sheet & Modals
  * --------------------------------------------------------------------- */
-.surface-card,
-.role-card,
-.blueprint-card,
-.shortcut-card,
-.material-card,
-.cram-card,
-.cram-progress-banner,
-.cram-toolbar,
-.sheet-card,
-.result-card,
-.cheat-card,
-.dashboard-panel__chart,
-.resume-strip,
-.mastery-map-card,
-.mm-shell,
-.side-rail,
-.ft-card,
-.ft-topic-card,
-.ft-weight-banner,
-.ft-callout,
-.weak-analysis-card,
-.exam-plan-card,
-.kpi-tile {
+:root[data-theme='suncoast'] .surface-card,
+:root[data-theme='suncoast'] .role-card,
+:root[data-theme='suncoast'] .blueprint-card,
+:root[data-theme='suncoast'] .shortcut-card,
+:root[data-theme='suncoast'] .material-card,
+:root[data-theme='suncoast'] .cram-card,
+:root[data-theme='suncoast'] .cram-progress-banner,
+:root[data-theme='suncoast'] .cram-toolbar,
+:root[data-theme='suncoast'] .sheet-card,
+:root[data-theme='suncoast'] .result-card,
+:root[data-theme='suncoast'] .cheat-card,
+:root[data-theme='suncoast'] .dashboard-panel__chart,
+:root[data-theme='suncoast'] .resume-strip,
+:root[data-theme='suncoast'] .mastery-map-card,
+:root[data-theme='suncoast'] .mm-shell,
+:root[data-theme='suncoast'] .side-rail,
+:root[data-theme='suncoast'] .ft-card,
+:root[data-theme='suncoast'] .ft-topic-card,
+:root[data-theme='suncoast'] .ft-weight-banner,
+:root[data-theme='suncoast'] .ft-callout,
+:root[data-theme='suncoast'] .weak-analysis-card,
+:root[data-theme='suncoast'] .exam-plan-card,
+:root[data-theme='suncoast'] .kpi-tile {
   border-radius: var(--radius-card);
   border: 2px solid var(--color-border);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 
-.shortcut-card:hover,
-.material-card:hover,
-.blueprint-card:hover,
-.result-card:hover {
+:root[data-theme='suncoast'] .shortcut-card:hover,
+:root[data-theme='suncoast'] .material-card:hover,
+:root[data-theme='suncoast'] .blueprint-card:hover,
+:root[data-theme='suncoast'] .result-card:hover {
   border-color: var(--color-border-strong);
   transform: translateY(-2px);
   box-shadow: 0 8px 0 var(--sc-shade);
 }
 
-.mm-shell {
-  background: #fffdf8;
-}
-.mm-canvas {
+:root[data-theme='suncoast'] .mm-shell,
+:root[data-theme='suncoast'] .mm-canvas {
   background-color: #fffdf8;
 }
-.mm-floating-toolbar {
+
+:root[data-theme='suncoast'] .mm-floating-toolbar {
   border-radius: 16px;
   border: 2px solid var(--color-border);
   box-shadow: 0 4px 0 var(--sc-shade);
 }
 
-/* Reading & Exam Problem Cards (Suncoast serif reading comfort) */
-.role-card--question {
+:root[data-theme='suncoast'] .role-card--question {
   background: var(--color-surface-paper);
   border: 2px solid var(--color-border-strong);
   box-shadow: 0 6px 0 var(--sc-shade);
 }
 
-.role-card--question .exam-rich,
-.role-card--question .stem-body,
-.textbook-quote-body {
+:root[data-theme='suncoast'] .role-card--question .exam-rich,
+:root[data-theme='suncoast'] .role-card--question .stem-body,
+:root[data-theme='suncoast'] .textbook-quote-body {
   font-family: var(--font-serif);
   font-size: 16.5px;
   line-height: 1.92;
   color: var(--color-text);
 }
 
-.role-card--guide {
+:root[data-theme='suncoast'] .role-card--guide {
   background: var(--color-surface);
   border: 2px solid var(--color-border);
   border-left: 5px solid var(--sc-deep);
 }
 
-.role-card--answer {
+:root[data-theme='suncoast'] .role-card--answer {
   background: var(--color-success-soft);
   border: 2px solid var(--color-success-border);
   box-shadow: 0 6px 0 var(--sc-pastel-mint-shade);
 }
 
-.role-card--textbook {
+:root[data-theme='suncoast'] .role-card--textbook {
   background: var(--color-textbook-bg);
   border: 2px solid var(--color-textbook-border);
   box-shadow: 0 5px 0 var(--sc-shade);
 }
 
-.folio-quote-head {
+:root[data-theme='suncoast'] .folio-quote-head {
   border-bottom: 2px dashed var(--color-border);
 }
 
-.folio-index-pill,
-.folio-page-pill,
-.folio-priority-pill,
-.folio-topic-pill,
-.folio-copy-btn,
-.folio-card-link {
+:root[data-theme='suncoast'] .folio-index-pill,
+:root[data-theme='suncoast'] .folio-page-pill,
+:root[data-theme='suncoast'] .folio-priority-pill,
+:root[data-theme='suncoast'] .folio-topic-pill,
+:root[data-theme='suncoast'] .folio-copy-btn,
+:root[data-theme='suncoast'] .folio-card-link {
   border-radius: 9999px;
 }
 
-.folio-index-pill {
+:root[data-theme='suncoast'] .folio-index-pill {
   background: #1f2340;
   border-color: #1f2340;
   color: #ffd84d;
 }
 
-.verbatim-mark {
+:root[data-theme='suncoast'] .verbatim-mark {
   background: linear-gradient(180deg, rgba(255, 229, 143, 0.42) 0%, rgba(255, 216, 77, 0.82) 100%);
   border-bottom: 2px solid var(--sc-hl);
   border-radius: 6px;
@@ -1053,52 +947,43 @@
   color: var(--color-textbook-mark-ink);
 }
 
-:root[data-theme='dark'] .verbatim-mark {
-  background: rgba(255, 216, 77, 0.26);
-  border-bottom: 2px solid #ffd84d;
-  color: #fff8e6;
-}
-
-.cram-card--memorized {
+:root[data-theme='suncoast'] .cram-card--memorized {
   background: var(--color-success-soft);
   border-color: var(--color-success-border);
   border-left: 2px solid var(--color-success-border);
   box-shadow: 0 6px 0 var(--sc-pastel-mint-shade);
 }
 
-.cram-card__prompt {
+:root[data-theme='suncoast'] .cram-card__prompt {
   border-radius: 14px;
   border: 2px dashed var(--color-border-strong);
   background: var(--sc-cream);
 }
 
-.cram-card__prompt-tag {
+:root[data-theme='suncoast'] .cram-card__prompt-tag {
   border-radius: 9999px;
   background: #1f2340;
   color: #ffd84d;
   padding: 2px 9px;
 }
 
-.cram-check-pill {
+:root[data-theme='suncoast'] .cram-check-pill {
   border-radius: 9999px;
   border: 2px solid var(--color-border);
   background: var(--sc-cream);
 }
 
-.cram-check-pill--done {
+:root[data-theme='suncoast'] .cram-check-pill--done {
   background: var(--sc-pastel-mint);
   border-color: var(--sc-pastel-mint-shade);
   color: var(--color-text);
 }
 
-.cram-group__head {
+:root[data-theme='suncoast'] .cram-group__head {
   border-bottom: 2px dashed var(--color-border);
 }
 
-/* ---------------------------------------------------------------------
- * 6. Quiz Option Cards & Answer Sheet Cells (Suncoast Practice Style)
- * --------------------------------------------------------------------- */
-.option-card {
+:root[data-theme='suncoast'] .option-card {
   border-radius: 16px;
   border: 2px solid var(--color-border);
   background: var(--color-surface);
@@ -1106,19 +991,19 @@
   padding: 13px 16px;
 }
 
-.option-card:hover:not(:disabled) {
+:root[data-theme='suncoast'] .option-card:hover:not(:disabled) {
   border-color: var(--sc-yellow-shade);
   background: var(--sc-cream);
   transform: translateY(-1px);
   box-shadow: 0 5px 0 var(--sc-yellow-shade);
 }
 
-.option-card:active:not(:disabled) {
+:root[data-theme='suncoast'] .option-card:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--sc-shade);
 }
 
-.option-card__bubble {
+:root[data-theme='suncoast'] .option-card__bubble {
   width: 32px;
   height: 32px;
   border-radius: 10px;
@@ -1126,57 +1011,53 @@
   background: var(--sc-cream);
 }
 
-.option-card--selected {
+:root[data-theme='suncoast'] .option-card--selected {
   border-color: #1f2340;
   background: var(--sc-butter);
   box-shadow: 0 4px 0 var(--sc-yellow-shade);
 }
 
-:root[data-theme='dark'] .option-card--selected {
-  border-color: var(--sc-yellow);
-}
-
-.option-card--selected .option-card__bubble {
+:root[data-theme='suncoast'] .option-card--selected .option-card__bubble {
   background: #1f2340;
   border-color: #1f2340;
   color: #ffd84d;
 }
 
-.option-card--correct {
+:root[data-theme='suncoast'] .option-card--correct {
   border-color: var(--color-success);
   background: var(--color-success-soft);
   box-shadow: 0 4px 0 var(--sc-pastel-mint-shade);
 }
 
-.option-card--wrong {
+:root[data-theme='suncoast'] .option-card--wrong {
   border-color: var(--color-error);
   background: var(--color-error-soft);
   box-shadow: 0 4px 0 var(--sc-pastel-pink-shade);
 }
 
-.option-lock-bar {
+:root[data-theme='suncoast'] .option-lock-bar {
   border-radius: 14px;
   border: 2px dashed var(--color-border-strong);
   background: var(--sc-cream);
 }
 
-.quiz-nav-footer {
+:root[data-theme='suncoast'] .quiz-nav-footer {
   border-top: 2px dashed var(--color-border);
 }
 
-.sheet-cell {
+:root[data-theme='suncoast'] .sheet-cell {
   border-radius: 11px;
   border: 2px solid var(--color-border);
   background: var(--sc-cream);
   font-weight: 700;
 }
 
-.sheet-cell:hover {
+:root[data-theme='suncoast'] .sheet-cell:hover {
   border-color: var(--color-border-strong);
   background: var(--sc-butter);
 }
 
-.sheet-cell--active {
+:root[data-theme='suncoast'] .sheet-cell--active {
   outline: 0;
   border-color: var(--color-text);
   background: var(--color-surface);
@@ -1184,213 +1065,217 @@
   box-shadow: 0 0 0 3px var(--sc-butter);
 }
 
-.sheet-cell--ok {
+:root[data-theme='suncoast'] .sheet-cell--ok {
   background: var(--sc-pastel-mint);
   border-color: var(--sc-pastel-mint-shade);
   color: var(--color-text);
 }
 
-.sheet-cell--wrong {
+:root[data-theme='suncoast'] .sheet-cell--wrong {
   background: var(--sc-pastel-pink);
   border-color: var(--sc-pastel-pink-shade);
   color: var(--color-text);
 }
 
-.sheet-cell--fuzzy {
+:root[data-theme='suncoast'] .sheet-cell--fuzzy {
   background: var(--sc-pastel-yellow);
   border-color: var(--sc-pastel-yellow-shade);
   color: var(--color-text);
 }
 
-.sheet-cell--picked {
+:root[data-theme='suncoast'] .sheet-cell--picked {
   background: var(--sc-pastel-sky);
   border-color: var(--sc-pastel-sky-shade);
   color: var(--color-text);
 }
 
-.sheet-cell__dot {
+:root[data-theme='suncoast'] .sheet-cell__dot {
   border-radius: 9999px;
 }
 
-.sheet-legend__dot {
+:root[data-theme='suncoast'] .sheet-legend__dot {
   border-radius: 6px;
 }
 
-/* ---------------------------------------------------------------------
- * 7. Modals, Drawers, Popovers, Callouts & Sidebar List Items
- * --------------------------------------------------------------------- */
-.viewer-modal,
-.palette-modal,
-.shortcuts-modal,
-.tip-popover,
-.combobox__menu {
+:root[data-theme='suncoast'] .viewer-modal,
+:root[data-theme='suncoast'] .palette-modal,
+:root[data-theme='suncoast'] .shortcuts-modal,
+:root[data-theme='suncoast'] .tip-popover,
+:root[data-theme='suncoast'] .combobox__menu {
   border-radius: var(--radius-modal);
   border: 2px solid var(--color-border);
   box-shadow: var(--shadow-lg);
 }
 
-.callout {
+:root[data-theme='suncoast'] .callout {
   border-radius: 16px;
   border-width: 2px;
 }
 
-.empty-state {
+:root[data-theme='suncoast'] .empty-state {
   border-radius: 24px;
   border: 2px dashed var(--color-border-strong);
 }
 
-.empty-state__icon {
+:root[data-theme='suncoast'] .empty-state__icon {
   border-radius: 16px;
   background: var(--sc-butter);
   color: #1f2340;
 }
 
-.rail-item,
-.list-item,
-.card-nav-item {
+:root[data-theme='suncoast'] .rail-item,
+:root[data-theme='suncoast'] .list-item,
+:root[data-theme='suncoast'] .card-nav-item {
   border-radius: 14px;
 }
 
-.data-table-wrap,
-.table-wrap {
+:root[data-theme='suncoast'] .data-table-wrap,
+:root[data-theme='suncoast'] .table-wrap {
   border-radius: 18px;
   border: 2px solid var(--color-border);
   overflow: hidden;
 }
 
-.data-table thead th {
+:root[data-theme='suncoast'] .data-table thead th {
   background: var(--sc-cream);
   border-bottom: 2px solid var(--color-border);
 }
 
-/* Switch to concise 2-char tabs below 1460px so 7 tabs + SRS pill never overflow on 1440px */
-@media (max-width: 1460px) {
-  .primary-tab__full {
+/* Switch to concise 2-char tabs below 1480px in Suncoast mode so 7 tabs + SRS + 3-way UI button never overflow */
+@media (max-width: 1480px) {
+  :root[data-theme='suncoast'] .primary-tab__full {
     display: none;
   }
-  .primary-tab__short {
+  :root[data-theme='suncoast'] .primary-tab__short {
     display: inline;
   }
-  .primary-tab {
+  :root[data-theme='suncoast'] .primary-tab {
     padding: 0 9px;
   }
 }
 
-/* Mobile Responsive Adjustments for Floating Pill Topbar & KPI Strip */
 @media (max-width: 1024px) {
-  .hero-panel .kpi-grid {
+  :root[data-theme='suncoast'] .hero-panel .kpi-grid {
     padding: 8px;
     gap: 8px;
   }
-  .hero-panel .kpi-tile + .kpi-tile {
+  :root[data-theme='suncoast'] .hero-panel .kpi-tile + .kpi-tile {
     border-left: 0;
   }
-  .hero-panel .kpi-tile {
+  :root[data-theme='suncoast'] .hero-panel .kpi-tile {
     border: 2px dashed var(--color-border);
     border-radius: 16px;
   }
 }
 
 @media (max-width: 768px) {
-  .topbar {
+  :root[data-theme='suncoast'] {
+    --banner-height: 66px;
+  }
+  :root[data-theme='suncoast'] .topbar {
     padding: 8px 10px 2px;
   }
-  .topbar__inner {
+  :root[data-theme='suncoast'] .topbar__inner {
     min-height: 50px;
     padding: 5px 8px;
     gap: 6px;
     border-radius: 18px;
   }
-  .topbar__actions {
+  :root[data-theme='suncoast'] .topbar__actions {
     gap: 5px;
   }
-  .topbar-search-btn,
-  .progress-widget {
+  :root[data-theme='suncoast'] .topbar-search-btn,
+  :root[data-theme='suncoast'] .progress-widget,
+  :root[data-theme='suncoast'] .theme-cycle-btn {
     height: 34px;
     padding: 0 8px;
     border-radius: 12px;
   }
-  .topbar .icon-btn {
+  :root[data-theme='suncoast'] .topbar .icon-btn {
     width: 34px;
     height: 34px;
     border-radius: 11px;
   }
-  .brand__mark {
+  :root[data-theme='suncoast'] .brand__mark {
     min-width: 34px;
     height: 28px;
     padding: 0 7px;
     font-size: 13.5px;
     border-radius: 9px;
   }
-  .brand__name {
+  :root[data-theme='suncoast'] .brand__name {
     font-size: 15px;
   }
-  .hero-panel {
+  :root[data-theme='suncoast'] .hero-panel {
     padding: 16px;
     border-radius: 22px;
   }
-  .hero-panel__note {
+  :root[data-theme='suncoast'] .hero-panel__note {
     padding: 20px 16px 16px;
     border-radius: 18px;
   }
-  .hero-panel .kpi-tile__val {
+  :root[data-theme='suncoast'] .hero-panel .kpi-tile__val {
     font-size: 24px;
   }
-  .module-card {
+  :root[data-theme='suncoast'] .module-card {
     padding: 16px;
     border-radius: 20px;
   }
-  .module-card__title {
+  :root[data-theme='suncoast'] .module-card__title {
     font-size: 18px;
   }
-  .mobile-bottom-nav {
+  :root[data-theme='suncoast'] .mobile-bottom-nav {
     border-top: 2px solid var(--color-border);
     background: var(--color-surface-translucent);
   }
-  .mobile-bottom-nav__btn[aria-selected='true'] {
+  :root[data-theme='suncoast'] .mobile-bottom-nav__btn[aria-selected='true'] {
     color: var(--sc-deep);
     font-weight: 700;
   }
-  .viewer-modal {
+  :root[data-theme='suncoast'] .viewer-modal {
     border-radius: 0;
     border: 0;
   }
 }
 
-/* ---------------------------------------------------------------------
- * 8. Clean Ink-Saving A4 Print Reset (preserve open-book exam readability)
- * --------------------------------------------------------------------- */
+@media (max-width: 520px) {
+  :root[data-theme='suncoast'] .theme-cycle-btn {
+    width: 34px;
+    padding: 0;
+  }
+}
+
 @media print {
-  body,
-  .app-shell {
+  :root[data-theme='suncoast'] body,
+  :root[data-theme='suncoast'] .app-shell {
     background: #ffffff !important;
     color: #000000 !important;
   }
-  .surface-card,
-  .role-card,
-  .blueprint-card,
-  .cram-card,
-  .cheat-card,
-  .hero-panel,
-  .hero-panel__note,
-  .module-card,
-  .badge,
-  .btn {
+  :root[data-theme='suncoast'] .surface-card,
+  :root[data-theme='suncoast'] .role-card,
+  :root[data-theme='suncoast'] .blueprint-card,
+  :root[data-theme='suncoast'] .cram-card,
+  :root[data-theme='suncoast'] .cheat-card,
+  :root[data-theme='suncoast'] .hero-panel,
+  :root[data-theme='suncoast'] .hero-panel__note,
+  :root[data-theme='suncoast'] .module-card,
+  :root[data-theme='suncoast'] .badge,
+  :root[data-theme='suncoast'] .btn {
     background: #ffffff !important;
     color: #000000 !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     outline: none !important;
   }
-  .hero-panel__tape,
-  .fw-section__title::before,
-  .cram-group__title::before {
+  :root[data-theme='suncoast'] .hero-panel__tape,
+  :root[data-theme='suncoast'] .fw-section__title::before,
+  :root[data-theme='suncoast'] .cram-group__title::before {
     display: none !important;
   }
-  h1,
-  h2,
-  .fw-section__title,
-  .cram-group__title {
+  :root[data-theme='suncoast'] h1,
+  :root[data-theme='suncoast'] h2,
+  :root[data-theme='suncoast'] .fw-section__title,
+  :root[data-theme='suncoast'] .cram-group__title {
     font-family: var(--font-sans) !important;
     font-weight: 700 !important;
   }

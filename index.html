@@ -27,12 +27,17 @@
         try {
           var saved = localStorage.getItem('ds-exam-studio-theme-v1');
           var theme =
-            saved === 'light' || saved === 'dark'
+            saved === 'suncoast' || saved === 'light' || saved === 'dark'
               ? saved
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+              : 'suncoast';
           document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute(
+              'content',
+              theme === 'dark' ? '#141311' : theme === 'light' ? '#ECE4D2' : '#FFF6E6'
+            );
+          }
         } catch (e) {}
       })();
     </script>

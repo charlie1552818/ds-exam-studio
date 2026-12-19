@@ -13,6 +13,7 @@ import {
   Search,
   Sigma,
   Sun,
+  Waves,
   X,
 } from 'lucide-react';
 import { STUDY_INDEX } from './data/studyIndex.generated';
@@ -100,19 +101,42 @@ type WorkspaceView =
   | 'problems'
   | 'mockbank'
   | 'reader';
-type ThemeMode = 'light' | 'dark';
+type ThemeMode = 'suncoast' | 'light' | 'dark';
+
+const THEME_CYCLE: ThemeMode[] = ['suncoast', 'light', 'dark'];
+
+const THEME_META: Record<
+  ThemeMode,
+  { short: string; label: string; nextLabel: string; themeColor: string }
+> = {
+  suncoast: {
+    short: '海岸',
+    label: '阳光海岸 UI（圆角暖沙风格）',
+    nextLabel: '米纸白天',
+    themeColor: '#FFF6E6',
+  },
+  light: {
+    short: '白天',
+    label: '米纸白天 UI（原浅色直角风格）',
+    nextLabel: '暗炭黑夜',
+    themeColor: '#ECE4D2',
+  },
+  dark: {
+    short: '黑夜',
+    label: '暗炭黑夜 UI（原深色直角风格）',
+    nextLabel: '阳光海岸',
+    themeColor: '#141311',
+  },
+};
 
 function detectInitialTheme(): ThemeMode {
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
+    if (saved === 'suncoast' || saved === 'light' || saved === 'dark') return saved;
   } catch {
     // Ignore storage read errors
   }
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    return 'dark';
-  }
-  return 'light';
+  return 'suncoast';
 }
 
 const NAV_ITEMS: Array<{
@@ -410,34 +434,35 @@ export default function App() {
   const inWeChat = useMemo(() => isWeChatBrowser(), []);
   const [wechatDismissed, setWechatDismissed] = useState(false);
 
-  // Theme sync + Suncoast theme-color meta sync
+  // Theme sync + meta theme-color sync across all 3 UI modes
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#141629' : '#FFF6E6');
+      metaTheme.setAttribute('content', THEME_META[theme].themeColor);
     }
   }, [theme]);
 
   const handleToggleTheme = useCallback(() => {
     const root = document.documentElement;
     root.classList.add('theme-switching');
-    setTheme((prev) => {
-      const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
-      root.setAttribute('data-theme', next);
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch {
-        // Ignore storage write errors
-      }
-      return next;
-    });
+    const idx = THEME_CYCLE.indexOf(theme);
+    const next: ThemeMode = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
+    root.setAttribute('data-theme', next);
+    setTheme(next);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage write errors
+    }
+    setGlobalToast(`已切换至：${THEME_META[next].label}`);
+    window.setTimeout(() => setGlobalToast(null), 2200);
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         root.classList.remove('theme-switching');
       });
     });
-  }, []);
+  }, [theme]);
 
   // Scroll state
   useEffect(() => {
@@ -1704,7 +1729,20 @@ export default function App() {
             }}
           >
             <span className="brand__mark" aria-hidden="true">
-              DS.
+              {theme === 'suncoast' ? (
+                'DS.'
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="3" width="7" height="7" fill="currentColor" />
+                  <rect x="14" y="3" width="7" height="7" stroke="currentColor" strokeWidth="2" />
+                  <rect x="3" y="14" width="7" height="7" stroke="currentColor" strokeWidth="2" />
+                  <path
+                    d="M10 6.5h4M6.5 10v4M17.5 10v7.5H10"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
+                </svg>
+              )}
             </span>
             <span className="brand__name">数据结构工作台</span>
           </a>
@@ -1789,16 +1827,19 @@ export default function App() {
 
             <button
               type="button"
-              className="icon-btn"
+              className="theme-cycle-btn"
               onClick={handleToggleTheme}
-              aria-label={theme === 'dark' ? '切换至浅色模式' : '切换至深色模式'}
-              title={theme === 'dark' ? '切换至浅色模式' : '切换至深色模式'}
+              aria-label={`当前：${THEME_META[theme].label}，点击切换至${THEME_META[theme].nextLabel} UI`}
+              title={`当前：${THEME_META[theme].label} · 点击切换至「${THEME_META[theme].nextLabel}」`}
             >
-              {theme === 'dark' ? (
-                <Sun size={17} aria-hidden="true" />
+              {theme === 'suncoast' ? (
+                <Waves size={16} aria-hidden="true" />
+              ) : theme === 'light' ? (
+                <Sun size={16} aria-hidden="true" />
               ) : (
-                <Moon size={17} aria-hidden="true" />
+                <Moon size={16} aria-hidden="true" />
               )}
+              <span className="theme-cycle-btn__label">{THEME_META[theme].short}</span>
             </button>
           </div>
         </div>

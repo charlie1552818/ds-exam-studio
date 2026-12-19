@@ -349,7 +349,7 @@ export function KnowledgeFramework({
               </div>
             </div>
             <h1 className="hero-panel__title">
-              导图与考纲<span className="hero-panel__hl">清清爽爽</span>总览
+              导图与考纲<span className="hero-panel__hl">总览</span>
             </h1>
             <p className="hero-panel__lead">
               一站汇聚 2026 最新版课堂课件、广工 2026 随堂笔记与考情、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 1,084 道在线刷题库（含 9 份本地 PPT 全量例题与课堂实拍真题）。
