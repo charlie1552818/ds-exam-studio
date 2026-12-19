@@ -5,6 +5,10 @@ import type {
   MockPracticeState,
   MockQuestion,
 } from '../types';
+import {
+  findAllRelatedDsQuestions,
+  type DsClassificationProfile,
+} from './dsReinforcementEngine';
 
 export type Exam100Preset = 'tree_graph_65' | 'balanced' | 'weak_unseen';
 
@@ -36,6 +40,7 @@ export interface ReinforceEntry {
   repeatTotal?: number;
   tag: string;
   reasons: string[];
+  triggerCategories?: string[];
   question: MockQuestion;
 }
 
@@ -56,6 +61,7 @@ export interface StoredReinforceEntry {
   repeatTotal?: number;
   tag: string;
   reasons: string[];
+  triggerCategories?: string[];
   questionId: string;
 }
 
@@ -64,11 +70,12 @@ export interface StoredDeckReinforcement {
   seq: number;
   entries: StoredReinforceEntry[];
   attempts: Record<string, ReinforceAttemptState>;
+  categories?: string[];
 }
 
 export type StoredReinforcementMap = Record<string, StoredDeckReinforcement>;
 
-export const REINF_STORAGE_KEY = 'ds-exam-studio-reinf-v1';
+export const REINF_STORAGE_KEY = 'ds-exam-studio-reinf-v2';
 
 export const EXAM_100_PRESET_META: Array<{
   id: Exam100Preset;
@@ -252,31 +259,6 @@ export function buildStandardExam100(
   };
 }
 
-const DS_CONCEPT_KEYWORDS = [
-  '时间复杂度', '空间复杂度', '顺序表', '单链表', '双链表', '循环链表', '头结点',
-  '顺序栈', '链栈', '共享栈', '循环队列', '假溢出', '链队列', '中缀', '后缀', '前缀', '波兰',
-  'KMP', 'next', 'BF', '模式匹配', '对称矩阵', '三角矩阵', '三对角', '稀疏矩阵', '三元组', '快速转置', '广义表', '共用体',
-  '先序', '中序', '后序', '层次遍历', '满二叉树', '完全二叉树', '线索二叉树', '哈夫曼', '霍夫曼', 'WPL', '森林', '孩子兄弟',
-  '邻接矩阵', '邻接表', 'DFS', 'BFS', '深度优先', '广度优先', '最小生成树', 'Prim', 'Kruskal', 'Dijkstra', 'Floyd', '最短路径',
-  '拓扑排序', 'AOV', 'AOE', '关键路径', '关键活动',
-  '顺序查找', '折半查找', '二分查找', '分块查找', '二叉排序树', 'BST', '平衡二叉树', 'AVL', 'B树', '散列', '哈希', '装填因子', '线性探测', '拉链法',
-  '直接插入', '折半插入', '希尔排序', '冒泡排序', '快速排序', '简单选择', '堆排序', '归并排序', '基数排序', '稳定性',
-];
-
-function extractConceptSignals(q: MockQuestion): Set<string> {
-  const hay = `${q.stemMarkdown} ${q.searchKeyword ?? ''} ${q.sourceLabel ?? ''} ${q.answerMarkdown.slice(0, 260)}`.toLowerCase();
-  const out = new Set<string>();
-  for (const kw of DS_CONCEPT_KEYWORDS) {
-    if (hay.includes(kw.toLowerCase())) {
-      out.add(kw.toLowerCase());
-    }
-  }
-  for (const part of (q.searchKeyword ?? '').toLowerCase().split(/[\s,，、/·]+/)) {
-    if (part.length >= 2) out.add(part);
-  }
-  return out;
-}
-
 export function loadStoredReinforcementMap(): StoredReinforcementMap {
   try {
     const raw = window.localStorage.getItem(REINF_STORAGE_KEY);
@@ -307,6 +289,7 @@ export function serializeReinforceEntries(entries: ReinforceEntry[]): StoredRein
     repeatTotal: e.repeatTotal,
     tag: e.tag,
     reasons: e.reasons,
+    triggerCategories: e.triggerCategories,
     questionId: e.question.id,
   }));
 }
@@ -328,6 +311,7 @@ export function hydrateReinforceEntries(
       repeatTotal: item.repeatTotal,
       tag: item.tag,
       reasons: Array.isArray(item.reasons) ? item.reasons : [],
+      triggerCategories: Array.isArray(item.triggerCategories) ? item.triggerCategories : undefined,
       question: q,
     });
   }
@@ -336,11 +320,13 @@ export function hydrateReinforceEntries(
 
 /**
  * Interleaves pending reinforcement entries so copies of the same base question
- * never appear consecutively back-to-back whenever other pending questions exist.
+ * are spread evenly across all related same-knowledge-point questions and never
+ * appear consecutively back-to-back whenever other distinct questions remain.
  */
 function interleavePendingReinforce(
   pending: ReinforceEntry[],
   prevTailKey?: string,
+  prevTailRunLen = 0,
 ): ReinforceEntry[] {
   if (pending.length <= 1) return pending;
 
@@ -361,7 +347,7 @@ function interleavePendingReinforce(
         baseKey,
         isRetry: entry.role === 'retry',
         items: [],
-        lastPlacedAt: -100,
+        lastPlacedAt: -1000,
         priority: idx,
       };
       map.set(baseKey, b);
@@ -380,6 +366,7 @@ function interleavePendingReinforce(
   const total = pending.length;
   const out: ReinforceEntry[] = [];
   let lastKey = prevTailKey ?? '';
+  let runLen = prevTailRunLen;
 
   for (let step = 0; step < total; step += 1) {
     const remaining = total - step;
@@ -387,7 +374,8 @@ function interleavePendingReinforce(
     if (nonEmpty.length === 0) break;
 
     const diffFromLast = nonEmpty.filter((b) => b.baseKey !== lastKey);
-    const pool = diffFromLast.length > 0 ? diffFromLast : nonEmpty;
+    const safeFromTriple = nonEmpty.filter((b) => !(b.baseKey === lastKey && runLen >= 2));
+    const pool = diffFromLast.length > 0 ? diffFromLast : safeFromTriple.length > 0 ? safeFromTriple : nonEmpty;
 
     const dueRetries = pool.filter((b) => {
       if (!b.isRetry) return false;
@@ -396,7 +384,7 @@ function interleavePendingReinforce(
       const idealGap = Math.max(2, Math.floor(remaining / (k + 1)));
       if (b.lastPlacedAt < 0) {
         const hasRelated = pool.some((x) => !x.isRetry);
-        return !hasRelated || step >= 1;
+        return !hasRelated || step >= Math.min(2, idealGap);
       }
       return step - b.lastPlacedAt >= idealGap;
     });
@@ -419,15 +407,20 @@ function interleavePendingReinforce(
     const next = chosen.items.shift()!;
     chosen.lastPlacedAt = step;
     out.push(next);
-    lastKey = chosen.baseKey;
+    if (chosen.baseKey === lastKey) {
+      runLen += 1;
+    } else {
+      lastKey = chosen.baseKey;
+      runLen = 1;
+    }
   }
 
   return out;
 }
 
 /**
- * Appends 3 interleaved original-question retries + up to 3 high-relevance same-concept
- * questions (matched across textbook corpusId, PPT slides, chapter, and DS concepts)
+ * Appends 3 interleaved original-question retries + ALL matching same-knowledge-point
+ * questions across the entire 1,084-question bank (uncapped for objective misses!)
  * while pinning already-viewed/answered reinforcement entries in place.
  */
 export function appendReinforcementForMisses(opts: {
@@ -439,12 +432,13 @@ export function appendReinforcementForMisses(opts: {
   seqStart: number;
   pinnedQueueIndex?: number;
   allowRetrigger?: boolean;
-  maxTotalReinforce?: number;
+  profileCache?: Map<string, DsClassificationProfile>;
 }): {
   nextQueue: ReinforceEntry[];
   nextSeq: number;
   addedRepeats: number;
   addedRelated: number;
+  triggerCategories: string[];
 } {
   const {
     missedList,
@@ -454,12 +448,18 @@ export function appendReinforcementForMisses(opts: {
     attemptMap,
     pinnedQueueIndex,
     allowRetrigger = false,
-    maxTotalReinforce = 30,
+    profileCache,
   } = opts;
 
   let seq = opts.seqStart;
-  if (missedList.length === 0 || existingQueue.length >= maxTotalReinforce) {
-    return { nextQueue: existingQueue, nextSeq: seq, addedRepeats: 0, addedRelated: 0 };
+  if (missedList.length === 0) {
+    return {
+      nextQueue: existingQueue,
+      nextSeq: seq,
+      addedRepeats: 0,
+      addedRelated: 0,
+      triggerCategories: [],
+    };
   }
 
   const frozenCount =
@@ -490,11 +490,9 @@ export function appendReinforcementForMisses(opts: {
   const newItems: ReinforceEntry[] = [];
   let addedRepeats = 0;
   let addedRelated = 0;
+  const catSet = new Set<string>();
 
   for (const wrongQ of missedList) {
-    const currentTotal = locked.length + pending.length + newItems.length;
-    if (currentTotal >= maxTotalReinforce) break;
-
     const alreadyTriggeredBase = existingQueue.some(
       (e) => e.originDedupeKey === wrongQ.dedupeKey && e.role === 'retry',
     );
@@ -502,82 +500,20 @@ export function appendReinforcementForMisses(opts: {
       continue;
     }
 
-    const repeatCount = allowRetrigger ? 1 : 3;
-    const relatedLimit = allowRetrigger ? 1 : 3;
-    const remainingBudget = maxTotalReinforce - currentTotal;
+    const { triggerProfile, matches } = findAllRelatedDsQuestions(
+      wrongQ,
+      allQuestions,
+      usedRelatedDedupeKeys,
+      profileCache,
+    );
+    for (const lbl of triggerProfile.categoryLabels) {
+      catSet.add(lbl);
+    }
 
-    const targetCids = new Set<string>([
-      ...(wrongQ.textbookRefs ?? []).map((r) => r.corpusId),
-      ...(wrongQ.anchors ?? []).map((a) => a.corpusId),
-    ]);
-    const targetPpts = wrongQ.pptAnchors ?? [];
-    const targetSignals = extractConceptSignals(wrongQ);
-    const wrongIsObj = Boolean(wrongQ.answerKeys && wrongQ.answerKeys.length > 0);
-
-    const candidates = allQuestions
-      .filter((cand) => {
-        if (cand.dedupeKey === wrongQ.dedupeKey) return false;
-        if (usedRelatedDedupeKeys.has(cand.dedupeKey)) return false;
-        if (wrongIsObj && !(cand.answerKeys && cand.answerKeys.length > 0)) return false;
-        return true;
-      })
-      .map((cand) => {
-        let score = 0;
-        const reasons: string[] = [];
-
-        if (cand.chapterId === wrongQ.chapterId) {
-          score += 6;
-        }
-
-        const candCids = [
-          ...(cand.textbookRefs ?? []).map((r) => r.corpusId),
-          ...(cand.anchors ?? []).map((a) => a.corpusId),
-        ];
-        const sharedCids = new Set(candCids.filter((cid) => targetCids.has(cid)));
-        if (sharedCids.size > 0) {
-          score += Math.min(3, sharedCids.size) * 12;
-          reasons.push(`同教材溯源(${sharedCids.size}处)`);
-        }
-
-        let pptMatched = false;
-        for (const p1 of targetPpts) {
-          for (const p2 of cand.pptAnchors ?? []) {
-            if (p1.docFile === p2.docFile && Math.abs(p1.slideNum - p2.slideNum) <= 8) {
-              score += 10;
-              reasons.push(`同PPT出处(P${p2.slideNum})`);
-              pptMatched = true;
-              break;
-            }
-          }
-          if (pptMatched) break;
-        }
-
-        const candSignals = extractConceptSignals(cand);
-        const sharedSig: string[] = [];
-        for (const sig of candSignals) {
-          if (targetSignals.has(sig)) sharedSig.push(sig);
-        }
-        if (sharedSig.length > 0) {
-          score += Math.min(4, sharedSig.length) * 6;
-          reasons.push(`同考点：${sharedSig.slice(0, 2).join('/')}`);
-        }
-
-        if (cand.type === wrongQ.type) score += 2;
-        if (cand.answerKeys && cand.answerKeys.length > 0) score += 2;
-        if (reasons.length === 0 && cand.chapterId === wrongQ.chapterId) {
-          reasons.push('同章巩固');
-        }
-
-        return { cand, score: score + Math.random() * 0.4, reasons };
-      })
-      .filter((x) => x.score >= 8)
-      .sort((a, b) => b.score - a.score);
-
-    const chosenRelated = candidates.slice(0, Math.min(relatedLimit, Math.max(0, remainingBudget - 1)));
+    const repeatCount = allowRetrigger ? 2 : 3;
     const batch: ReinforceEntry[] = [];
 
-    const actualRepeats = Math.min(repeatCount, remainingBudget);
-    for (let repIdx = 1; repIdx <= actualRepeats; repIdx += 1) {
+    for (let repIdx = 1; repIdx <= repeatCount; repIdx += 1) {
       seq += 1;
       batch.push({
         uid: `rf-retry-${wrongQ.id}-r${repIdx}-${seq}`,
@@ -585,26 +521,33 @@ export function appendReinforcementForMisses(opts: {
         originId: wrongQ.id,
         originDedupeKey: wrongQ.dedupeKey,
         repeatIndex: repIdx,
-        repeatTotal: actualRepeats,
-        tag: allowRetrigger ? '原题再刷' : `原题重刷 ${repIdx}/${actualRepeats}`,
-        reasons: [allowRetrigger ? '强化错题再次重练' : `错题原题乱序重刷（第 ${repIdx}/${actualRepeats} 遍）`],
+        repeatTotal: repeatCount,
+        tag: allowRetrigger
+          ? `原题再刷 ${repIdx}/${repeatCount}`
+          : `原题重刷 ${repIdx}/${repeatCount}`,
+        reasons: [
+          allowRetrigger
+            ? `强化区再错原题重练（第 ${repIdx}/${repeatCount} 遍）`
+            : `错题原题乱序重刷（第 ${repIdx}/${repeatCount} 遍）`,
+        ],
+        triggerCategories: triggerProfile.categoryLabels,
         question: wrongQ,
       });
       addedRepeats += 1;
     }
 
-    for (const rel of chosenRelated) {
-      if (batch.length >= remainingBudget) break;
+    for (const rel of matches) {
       seq += 1;
-      usedRelatedDedupeKeys.add(rel.cand.dedupeKey);
+      usedRelatedDedupeKeys.add(rel.question.dedupeKey);
       batch.push({
-        uid: `rf-rel-${wrongQ.id}-${rel.cand.id}-${seq}`,
+        uid: `rf-rel-${wrongQ.id}-${rel.question.id}-${seq}`,
         role: 'related',
         originId: wrongQ.id,
         originDedupeKey: wrongQ.dedupeKey,
-        tag: rel.reasons[0] ?? '同考点强化',
+        tag: rel.reasons[0] ?? '同知识点强化',
         reasons: rel.reasons,
-        question: rel.cand,
+        triggerCategories: triggerProfile.categoryLabels,
+        question: rel.question,
       });
       addedRelated += 1;
     }
@@ -613,17 +556,33 @@ export function appendReinforcementForMisses(opts: {
   }
 
   if (newItems.length === 0) {
-    return { nextQueue: existingQueue, nextSeq: seq, addedRepeats: 0, addedRelated: 0 };
+    return {
+      nextQueue: existingQueue,
+      nextSeq: seq,
+      addedRepeats: 0,
+      addedRelated: 0,
+      triggerCategories: Array.from(catSet),
+    };
   }
 
-  const prevTailKey = locked.length > 0 ? locked[locked.length - 1].question.dedupeKey : undefined;
-  const interleaved = interleavePendingReinforce([...pending, ...newItems], prevTailKey);
+  let prevKey = '';
+  let prevRun = 0;
+  for (const it of locked) {
+    if (it.question.dedupeKey === prevKey) prevRun += 1;
+    else {
+      prevKey = it.question.dedupeKey;
+      prevRun = 1;
+    }
+  }
+
+  const interleaved = interleavePendingReinforce([...pending, ...newItems], prevKey, prevRun);
 
   return {
     nextQueue: [...locked, ...interleaved],
     nextSeq: seq,
     addedRepeats,
     addedRelated,
+    triggerCategories: Array.from(catSet),
   };
 }
 

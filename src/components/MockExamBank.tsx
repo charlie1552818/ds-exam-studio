@@ -77,6 +77,7 @@ import {
   type ReinforceEntry,
   type StandardExam100Deck,
 } from '../utils/quizBankTools';
+import type { DsClassificationProfile } from '../utils/dsReinforcementEngine';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import { AnswerTextbookFolioSection, buildLedgerAnchorMap } from './TextbookFolioCard';
@@ -469,6 +470,7 @@ export function MockExamBank({
   const reinforceRetryMapRef = useRef<Record<string, ReinforceAttemptState>>(reinforceRetryMap);
   reinforceRetryMapRef.current = reinforceRetryMap;
   const reinfSeqRef = useRef<number>(0);
+  const reinfProfileCacheRef = useRef<Map<string, DsClassificationProfile>>(new Map());
   const practiceStateRef = useRef<MockPracticeState>(practiceState);
   practiceStateRef.current = practiceState;
   const hydratedReinfKeyRef = useRef<string | null>(null);
@@ -890,6 +892,7 @@ export function MockExamBank({
           attemptMap: curAttempts,
           seqStart: reinfSeqRef.current,
           allowRetrigger: false,
+          profileCache: reinfProfileCacheRef.current,
         });
         curQueue = res.nextQueue;
         reinfSeqRef.current = res.nextSeq;
@@ -997,7 +1000,7 @@ export function MockExamBank({
     safeIndex,
   ]);
 
-  // Trigger persistent interleaved reinforcement queue on misses (3 repeats + up to 3 same-concept related)
+  // Trigger persistent interleaved reinforcement queue on misses (3 repeats + ALL matching same-knowledge-point questions)
   const triggerReinforcementForMisses = (
     missedList: MockQuestion[],
     allowRetrigger = false,
@@ -1014,6 +1017,7 @@ export function MockExamBank({
       seqStart: reinfSeqRef.current,
       pinnedQueueIndex,
       allowRetrigger,
+      profileCache: reinfProfileCacheRef.current,
     });
     if (res.addedRepeats + res.addedRelated === 0) return;
 
@@ -1023,9 +1027,10 @@ export function MockExamBank({
     persistReinforceState(deckReinfKey, res.nextQueue, reinforceRetryMapRef.current, false);
 
     if (!silent) {
-      const totalAdded = res.addedRepeats + res.addedRelated;
+      const catHint =
+        res.triggerCategories.length > 0 ? `【${res.triggerCategories.slice(0, 2).join(' / ')}】` : '';
       showToast(
-        `错题强化已追加 +${totalAdded} 题（${res.addedRepeats} 遍原题重刷${res.addedRelated > 0 ? ` + ${res.addedRelated} 道同考点` : ''}，已交错排布在答题卡末尾）`,
+        `全量强化已追加${catHint}：+${res.addedRepeats} 遍原题重刷${res.addedRelated > 0 ? ` + 全库 ${res.addedRelated} 道同知识点题` : ''}（已防连续交错排布）`,
       );
     }
   };
@@ -1863,93 +1868,117 @@ export function MockExamBank({
         )}
 
         {/* Dynamic Wrong-Question Reinforcement Queue Section */}
-        {reinforceQueue.length > 0 && (
-          <div className="sheet-reinforce-block" aria-label="错题强化追加题号">
-            <div className="sheet-reinforce-block__head">
-              <span className="sheet-reinforce-block__title num">
-                <Zap size={12} aria-hidden="true" />
-                错题强化追加（+{reinforceQueue.length} 题）
-              </span>
-              <button
-                type="button"
-                className="btn btn--ghost btn--xs"
-                onClick={() => {
-                  reinforceQueueRef.current = [];
-                  reinforceRetryMapRef.current = {};
-                  setReinforceQueue([]);
-                  setReinforceRetryMap({});
-                  persistReinforceState(deckReinfKey, [], {}, true);
-                  if (safeIndex >= activeQuestions.length) {
-                    setCurIndex(Math.max(0, activeQuestions.length - 1));
-                  }
-                  showToast('已清空本轮错题强化追加队列');
-                }}
-              >
-                清空
-              </button>
-            </div>
-            <div className="sheet-grid sheet-grid--unbounded">
-              {reinforceQueue.map((entry, rIdx) => {
-                const slotIndex = activeQuestions.length + rIdx;
-                const q = entry.question;
-                const isCurrent = slotIndex === safeIndex;
-                let isOk = false;
-                let isWrong = false;
-                let isFuzzy = false;
-                let isDone = false;
-
-                const st = reinforceRetryMap[entry.uid];
-                if (st?.submitted) {
-                  if (q.answerKeys?.length) {
-                    isOk = isExactMatch(st.selected, q.answerKeys);
-                    isWrong = !isOk;
-                  } else if (st.rating === 'mastered') {
-                    isOk = true;
-                  } else if (st.rating === 'missed') {
-                    isWrong = true;
-                  } else if (st.rating === 'fuzzy') {
-                    isFuzzy = true;
-                  } else {
-                    isDone = true;
-                  }
-                } else if (st?.note && st.note.trim().length > 0) {
-                  isDone = true;
+        {reinforceQueue.length > 0 && (() => {
+          const retryTotal = reinforceQueue.filter((e) => e.role === 'retry').length;
+          const relTotal = reinforceQueue.length - retryTotal;
+          let relCounter = 0;
+          return (
+            <div className="sheet-reinforce-block" aria-label="错题强化追加题号">
+              <div className="sheet-reinforce-block__head">
+                <span className="sheet-reinforce-block__title num">
+                  <Zap size={12} aria-hidden="true" />
+                  错题强化追加（重 {retryTotal} · 关 {relTotal}）
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--xs"
+                  onClick={() => {
+                    reinforceQueueRef.current = [];
+                    reinforceRetryMapRef.current = {};
+                    setReinforceQueue([]);
+                    setReinforceRetryMap({});
+                    persistReinforceState(deckReinfKey, [], {}, true);
+                    if (safeIndex >= activeQuestions.length) {
+                      setCurIndex(Math.max(0, activeQuestions.length - 1));
+                    }
+                    showToast('已清空本轮错题强化追加队列');
+                  }}
+                >
+                  清空
+                </button>
+              </div>
+              <div
+                className={
+                  reinforceQueue.length > 15
+                    ? 'sheet-grid-tray sheet-grid-tray--reinf'
+                    : 'sheet-grid-tray'
                 }
+              >
+                <div className="sheet-grid sheet-grid--unbounded">
+                  {reinforceQueue.map((entry, rIdx) => {
+                    const slotIndex = activeQuestions.length + rIdx;
+                    const q = entry.question;
+                    const isCurrent = slotIndex === safeIndex;
+                    let isOk = false;
+                    let isWrong = false;
+                    let isFuzzy = false;
+                    let isDone = false;
 
-                let cls = 'sheet-cell sheet-cell--reinforce num';
-                if (isCurrent) cls += ' sheet-cell--active';
-                if (isOk) cls += ' sheet-cell--ok';
-                else if (isWrong) cls += ' sheet-cell--wrong';
-                else if (isFuzzy) cls += ' sheet-cell--fuzzy';
-                else if (isDone) cls += ' sheet-cell--done';
+                    const st = reinforceRetryMap[entry.uid];
+                    if (st?.submitted) {
+                      if (q.answerKeys?.length) {
+                        isOk = isExactMatch(st.selected, q.answerKeys);
+                        isWrong = !isOk;
+                      } else if (st.rating === 'mastered') {
+                        isOk = true;
+                      } else if (st.rating === 'missed') {
+                        isWrong = true;
+                      } else if (st.rating === 'fuzzy') {
+                        isFuzzy = true;
+                      } else {
+                        isDone = true;
+                      }
+                    } else if (st?.note && st.note.trim().length > 0) {
+                      isDone = true;
+                    }
 
-                const badgeLabel =
-                  entry.role === 'retry'
-                    ? entry.repeatIndex
-                      ? `重${entry.repeatIndex}`
-                      : '重'
-                    : `关${rIdx + 1}`;
-                return (
-                  <button
-                    key={entry.uid}
-                    type="button"
-                    className={cls}
-                    onClick={() => {
-                      setCurIndex(slotIndex);
-                      onSelectCell?.();
-                    }}
-                    aria-label={`强化第 ${rIdx + 1} 题（${entry.tag}）`}
-                    title={`强化 +${rIdx + 1} · ${entry.tag}（${q.id}）`}
-                  >
-                    <span className="sheet-cell__num">{badgeLabel}</span>
-                    {isOk && <Check size={10} className="sheet-cell__mark" aria-hidden="true" />}
-                    {isWrong && <X size={10} className="sheet-cell__mark" aria-hidden="true" />}
-                  </button>
-                );
-              })}
+                    const isRetryEntry = entry.role === 'retry';
+                    if (!isRetryEntry) relCounter += 1;
+                    const badgeLabel = isRetryEntry
+                      ? entry.repeatIndex
+                        ? `重${entry.repeatIndex}`
+                        : '重'
+                      : `关${relCounter}`;
+
+                    let cls = `sheet-cell sheet-cell--reinforce ${
+                      isRetryEntry ? 'sheet-cell--reinf-retry' : 'sheet-cell--reinf-rel'
+                    } num`;
+                    if (isCurrent) cls += ' sheet-cell--active';
+                    if (isOk) cls += ' sheet-cell--ok';
+                    else if (isWrong) cls += ' sheet-cell--wrong';
+                    else if (isFuzzy) cls += ' sheet-cell--fuzzy';
+                    else if (isDone) cls += ' sheet-cell--done';
+
+                    const reasonSummary = entry.reasons.length > 0 ? entry.reasons.join(' · ') : entry.tag;
+                    return (
+                      <button
+                        key={entry.uid}
+                        type="button"
+                        className={cls}
+                        onClick={() => {
+                          setCurIndex(slotIndex);
+                          onSelectCell?.();
+                        }}
+                        aria-label={`强化第 ${rIdx + 1} 题（${badgeLabel} · ${reasonSummary}）`}
+                        title={`强化 +${rIdx + 1}（${badgeLabel}）· ${reasonSummary}（${q.id}）`}
+                      >
+                        <span className="sheet-cell__num">{badgeLabel}</span>
+                        {isOk && <Check size={10} className="sheet-cell__mark" aria-hidden="true" />}
+                        {isWrong && <X size={10} className="sheet-cell__mark" aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              {reinforceQueue.length > 15 && (
+                <div className="sheet-reinf-tray-foot num">
+                  <span>共追加 {reinforceQueue.length} 题（重刷 {retryTotal} + 同考点 {relTotal}）</span>
+                  <span>↕ 框内滚动查看</span>
+                </div>
+              )}
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         <div className="sheet-legend" aria-label="答题卡状态图例">
           <span className="sheet-legend__item">
@@ -1968,7 +1997,10 @@ export function MockExamBank({
             <span className="sheet-legend__dot sheet-legend__dot--picked">•</span>待交
           </span>
           <span className="sheet-legend__item">
-            <span className="sheet-legend__dot sheet-legend__dot--reinforce">重</span>强化追加
+            <span className="sheet-legend__dot sheet-legend__dot--reinf-retry">重</span>原题重刷
+          </span>
+          <span className="sheet-legend__item">
+            <span className="sheet-legend__dot sheet-legend__dot--reinf-rel">关</span>同考点题
           </span>
           <span className="sheet-legend__item">
             <span className="sheet-legend__dot sheet-legend__dot--cur" />当前
@@ -2878,43 +2910,53 @@ export function MockExamBank({
       )}
 
       {/* Dynamic Wrong-Question Reinforcement Banner */}
-      {bankTab !== 'browse' && reinforceQueue.length > 0 && (
-        <div className="reinforce-banner" role="status" aria-live="polite">
-          <div className="reinforce-banner__main">
-            <Zap size={16} aria-hidden="true" />
-            <span>
-              <strong>错题动态强化已激活：</strong>
-              已在本卷末尾追加 <strong className="num">+{reinforceQueue.length}</strong> 题（3 遍原题乱序重刷 + 同教材/同考点关联巩固，已持久化保存），原卷正确率独立统计不受干扰。
-            </span>
+      {bankTab !== 'browse' && reinforceQueue.length > 0 && (() => {
+        const retryCnt = reinforceQueue.filter((e) => e.role === 'retry').length;
+        const relCnt = reinforceQueue.length - retryCnt;
+        const catLabels = Array.from(
+          new Set(reinforceQueue.flatMap((e) => e.triggerCategories ?? [])),
+        ).slice(0, 3);
+        return (
+          <div className="reinforce-banner" role="status" aria-live="polite">
+            <div className="reinforce-banner__main">
+              <Zap size={16} aria-hidden="true" />
+              <span>
+                <strong>全量同知识点强化已激活</strong>
+                {catLabels.length > 0 ? `（命中考点：${catLabels.join(' / ')}）` : ''}：
+                已在本卷末尾追加 <strong className="num">+{reinforceQueue.length}</strong> 题（
+                <strong className="num">重 {retryCnt}</strong> 遍原题重刷 +{' '}
+                <strong className="num">关 {relCnt}</strong> 道全库同知识点题，已按防连续交错排布并持久化保存），原卷正确率独立统计不受干扰。
+              </span>
+            </div>
+            <div className="btn-group">
+              <button
+                type="button"
+                className="btn btn--primary btn--xs"
+                onClick={() => setCurIndex(activeQuestions.length)}
+              >
+                跳至强化区
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost btn--xs"
+                onClick={() => {
+                  reinforceQueueRef.current = [];
+                  reinforceRetryMapRef.current = {};
+                  setReinforceQueue([]);
+                  setReinforceRetryMap({});
+                  persistReinforceState(deckReinfKey, [], {}, true);
+                  if (safeIndex >= activeQuestions.length) {
+                    setCurIndex(Math.max(0, activeQuestions.length - 1));
+                  }
+                  showToast('已清空本轮错题强化追加队列');
+                }}
+              >
+                清空追加
+              </button>
+            </div>
           </div>
-          <div className="btn-group">
-            <button
-              type="button"
-              className="btn btn--primary btn--xs"
-              onClick={() => setCurIndex(activeQuestions.length)}
-            >
-              跳至强化区
-            </button>
-            <button
-              type="button"
-              className="btn btn--ghost btn--xs"
-              onClick={() => {
-                reinforceQueueRef.current = [];
-                reinforceRetryMapRef.current = {};
-                setReinforceQueue([]);
-                setReinforceRetryMap({});
-                persistReinforceState(deckReinfKey, [], {}, true);
-                if (safeIndex >= activeQuestions.length) {
-                  setCurIndex(Math.max(0, activeQuestions.length - 1));
-                }
-                showToast('已清空本轮错题强化追加队列');
-              }}
-            >
-              清空追加
-            </button>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Interactive Quiz Workbench */}
       {bankTab !== 'browse' && (
@@ -3004,9 +3046,17 @@ export function MockExamBank({
                         </button>
                       )}
                       {currentSlot.isReinforce && currentSlot.reinforceEntry && (
-                        <span className="badge badge--warning">
+                        <span
+                          className={
+                            currentSlot.reinforceEntry.role === 'retry'
+                              ? 'badge badge--reinf-retry'
+                              : 'badge badge--reinf-rel'
+                          }
+                          title={currentSlot.reinforceEntry.reasons.join(' · ')}
+                        >
                           <Zap size={11} aria-hidden="true" />
-                          错题强化 · {currentSlot.reinforceEntry.tag}
+                          {currentSlot.reinforceEntry.role === 'retry' ? '原题重刷' : '同考点关联'} ·{' '}
+                          {currentSlot.reinforceEntry.tag}
                         </span>
                       )}
                       <span className="badge badge--accent">{activeDeckInfo.title}</span>
