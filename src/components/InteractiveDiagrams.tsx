@@ -53,7 +53,7 @@ function OriginalDiagramShell({
             onClick={() => setMode('original')}
           >
             <ImageIcon size={13} aria-hidden="true" />
-            <span>{originals.length > 1 ? `原卷 / 原PPT原图（${originals.length}）` : '原卷 / 原PPT原图'}</span>
+            <span>{originals.length > 1 ? `原试卷 / 原PPT图（${originals.length}）` : '原试卷原图'}</span>
           </button>
           {hasInteractive && (
             <button
@@ -130,6 +130,7 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'lower_tri_654':
       return (
         <OriginalDiagramShell
+          key={type}
           title="原卷与原PPT图示 · A卷654 综1：0-based 下三角矩阵压缩映射"
           badge="原卷P5 + 课件P23"
           defaultMode="original"
@@ -154,6 +155,7 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'chain_stack_592':
       return (
         <OriginalDiagramShell
+          key={type}
           title="原卷与原PPT图示 · A卷592 填16：带头结点链栈栈顶识图"
           badge="A卷592 原卷实拍"
           defaultMode="original"
@@ -178,11 +180,19 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'stack_pop':
       return (
         <OriginalDiagramShell
-          title="图示对照 · A卷654 选3：栈态快照与 LIFO 出栈序锁定"
-          badge="含复习PPT原图"
-          defaultMode="interactive"
-          interactiveLabel="本题栈态快照"
+          key={type}
+          title="原卷与原PPT图示 · A卷654 选3：栈态快照与 LIFO 出栈序锁定"
+          badge="A卷654 第1页原卷图"
+          defaultMode="original"
+          interactiveLabel="栈态解析图"
           originals={[
+            {
+              id: 'exam654-p1-q03',
+              tabLabel: 'A卷654 第1页第3题原卷图',
+              src: 'materials/exam-crops/exam654-p1-q03-full.png',
+              alt: 'A卷654 第1页 选择第3题 栈状态原卷图示',
+              caption: '出处：2022–2023 A卷闭卷(654) 原卷第 1 页选择第 3 题（栈顶 a3、栈底 a1 原卷图示）',
+            },
             {
               id: 'ppt-rev-p34',
               tabLabel: '总复习 PPT P34 栈 LIFO 原图',
@@ -197,6 +207,7 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'sparse_transpose':
       return (
         <OriginalDiagramShell
+          key={type}
           title="原卷 & 课堂同题PPT原图 · A卷654 综3：稀疏矩阵快速转置"
           badge="原卷P6 + Ch5 PPT P71–72 原图"
           defaultMode="original"
@@ -230,11 +241,19 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'kmp_next':
       return (
         <OriginalDiagramShell
-          title="图解与原PPT对照 · A卷654 综4：KMP 模式串 next 推导"
-          badge="含 KMP PPT 原图"
-          defaultMode="interactive"
-          interactiveLabel="本题交互手算 ('abaabcabc')"
+          key={type}
+          title="原卷与原PPT图示 · A卷654 综4：KMP 模式串 next 推导"
+          badge="A卷654 第6页原卷 + KMP PPT P21"
+          defaultMode="original"
+          interactiveLabel="交互手算 ('abaabcabc')"
           originals={[
+            {
+              id: 'exam654-p6-q04',
+              tabLabel: 'A卷654 第6页第4题原卷图',
+              src: 'materials/exam-crops/exam654-p6-q04-kmp.png',
+              alt: 'A卷654 第6页 综合第4题 KMP算法原卷图示',
+              caption: '出处：2022–2023 A卷闭卷(654) 原卷第 6 页综合第 4 题原卷截页（原卷无配图；可切换标签查看 KMP PPT P21 原图）',
+            },
             {
               id: 'ppt-kmp-p21',
               tabLabel: 'KMP PPT P21 NEXT 推导原图',
@@ -249,11 +268,19 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'btree_654':
       return (
         <OriginalDiagramShell
-          title="图解与原PPT对照 · A卷654 综5：由先序与中序还原二叉树"
-          badge="含 Ch6 PPT 原图"
-          defaultMode="interactive"
-          interactiveLabel="本题交互还原树 (ABDFHCEG)"
+          key={type}
+          title="原卷与原PPT图示 · A卷654 综5：由先序与中序还原二叉树"
+          badge="A卷654 第7页原卷 + Ch6 PPT P133"
+          defaultMode="original"
+          interactiveLabel="答案还原树 (ABDFHCEG)"
           originals={[
+            {
+              id: 'exam654-p7-q05',
+              tabLabel: 'A卷654 第7页第5题原卷图',
+              src: 'materials/exam-crops/exam654-p7-q05-btree.png',
+              alt: 'A卷654 第7页 综合第5题 由前序和中序还原二叉树原卷图示',
+              caption: '出处：2022–2023 A卷闭卷(654) 原卷第 7 页综合第 5 题原卷截页（原卷由考生作图、未附答案图；可切标签看 Ch6 PPT P133 或答案还原树）',
+            },
             {
               id: 'ppt-ch06-p133',
               tabLabel: 'Ch6 PPT P133 遍历还原示图',
@@ -268,11 +295,19 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'huffman_654':
       return (
         <OriginalDiagramShell
-          title="原PPT规范与本题树图 · A卷654 综6 / 教材P207 3-6 规范哈夫曼树"
-          badge="Ch6 PPT P127–128 + WPL=2.61"
-          defaultMode="interactive"
-          interactiveLabel="本题答案树 (A..H · 15结点)"
+          key={type}
+          title="原卷与原PPT图示 · A卷654 综6 / 教材P207 3-6 规范哈夫曼树"
+          badge="A卷654 第7页原卷 + Ch6 PPT P127–128"
+          defaultMode="original"
+          interactiveLabel="答案树对照 (A..H · 15结点)"
           originals={[
+            {
+              id: 'exam654-p7-q06',
+              tabLabel: 'A卷654 第7页第6题原卷图',
+              src: 'materials/exam-crops/exam654-p7-q06-huffman.png',
+              alt: 'A卷654 第7页 综合第6题 8字母哈夫曼编码原卷图示',
+              caption: '出处：2022–2023 A卷闭卷(654) 原卷第 7 页综合第 6 题原卷截页（原卷未附答案树图；可切标签看 Ch6 PPT P127–128 规范原图或答案树对照）',
+            },
             {
               id: 'ppt-ch06-p127',
               tabLabel: 'Ch6 PPT P127 五步建树与左0右1原图',
@@ -294,6 +329,7 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'mst_592':
       return (
         <OriginalDiagramShell
+          key={type}
           title="原卷实拍与算法对照 · A卷592 填16–17：链栈图与 Kruskal/Prim 无向网"
           badge="A卷592 第3页原卷实拍"
           defaultMode="original"
@@ -313,6 +349,7 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'aoe_592':
       return (
         <OriginalDiagramShell
+          key={type}
           title="原卷实拍与关键路径 · A卷592 计算1：12 项工序 AOE 网"
           badge="A卷592 第6页原卷实拍"
           defaultMode="original"
@@ -332,6 +369,7 @@ export function DiagramRenderer({ type }: { type?: DiagramType }) {
     case 'maze_592':
       return (
         <OriginalDiagramShell
+          key={type}
           title="原卷实拍与栈追踪 · A卷592 计算2：4×4 迷宫机器人"
           badge="A卷592 第7页原卷实拍"
           defaultMode="original"
@@ -778,7 +816,7 @@ export function Mst592Diagram() {
   };
   const edges: Array<{ u: keyof typeof verts; v: keyof typeof verts; w: number; lx: number; ly: number }> = [
     { u: 'V1', v: 'V2', w: 10, lx: 240, ly: 35 },
-    { u: 'V1', v: 'V3', w: 9, lx: 122, ly: 108 },
+    { u: 'V1', v: 'V3', w: 8, lx: 122, ly: 108 },
     { u: 'V1', v: 'V4', w: 5, lx: 205, ly: 82 },
     { u: 'V2', v: 'V3', w: 8, lx: 274, ly: 82 },
     { u: 'V2', v: 'V4', w: 11, lx: 358, ly: 108 },
@@ -809,7 +847,7 @@ export function Mst592Diagram() {
       <div className="diagram-meta-strip">
         {algo === 'kruskal' ? (
           <span>
-            第 1 步选 <code>(V1,V4)=5</code>；第 2 步全局剩余最小权为 8，故 <code>(V3,V4)=8</code> 与{' '}
+            第 1 步选 <code>(V1,V4)=5</code>；第 2 步全局剩余最小权为 8，故 <code>(V1,V3)=8</code>、<code>(V3,V4)=8</code> 与{' '}
             <strong>
               <code>(V2,V3)=8</code>（不连通也可直接选！）
             </strong>{' '}
@@ -817,7 +855,7 @@ export function Mst592Diagram() {
           </span>
         ) : (
           <span>
-            第 1 步后已选点集 <code>U = {'{V4, V1}'}</code>；第 2 步只能从跨割边中选最小，必选 <code>(V3,V4)=8</code>，
+            第 1 步后已选点集 <code>U = {'{V4, V1}'}</code>；第 2 步只能从跨割边中选最小，可选 <code>(V3,V4)=8</code> 或 <code>(V1,V3)=8</code>，
             <strong>
               <code>(V2,V3)=8</code> 两端均在 V-U 内，绝不可选！
             </strong>
@@ -831,6 +869,7 @@ export function Mst592Diagram() {
           const p2 = verts[e.v];
           const isStep1 = e.u === 'V1' && e.v === 'V4';
           const isV2V3 = e.u === 'V2' && e.v === 'V3';
+          const isV1V3 = e.u === 'V1' && e.v === 'V3';
           const isV3V4 = e.u === 'V3' && e.v === 'V4';
           let stroke = '#A79F8F';
           let width = 1.4;
@@ -838,11 +877,11 @@ export function Mst592Diagram() {
           if (isStep1) {
             stroke = '#2B6B46';
             width = 3;
-          } else if (algo === 'kruskal' && (isV2V3 || isV3V4)) {
+          } else if (algo === 'kruskal' && (isV2V3 || isV3V4 || isV1V3)) {
             stroke = '#A83324';
             width = 2.8;
             dash = isV2V3 ? '6 3' : undefined;
-          } else if (algo === 'prim' && isV3V4) {
+          } else if (algo === 'prim' && (isV3V4 || isV1V3)) {
             stroke = '#1C1B18';
             width = 2.8;
           } else if (algo === 'prim' && isV2V3) {
@@ -877,7 +916,7 @@ export function Mst592Diagram() {
           {algo === 'kruskal' ? '┅┅ Kruskal 可选 (V2,V3)=8' : '┅┅ Prim 不可选 (V2,V3)'}
         </text>
         <text x="420" y="130" fontSize="11" fill="#1C1B18" fontWeight="600">
-          {algo === 'kruskal' ? '━━ Kruskal 也可选 (V3,V4)' : '━━ Prim 第2步必选 (V3,V4)'}
+          {algo === 'kruskal' ? '━━ Kruskal 也可选 (V1,V3)/(V3,V4)' : '━━ Prim 可选 (V1,V3)/(V3,V4)=8'}
         </text>
         <text x="420" y="156" fontSize="11.5" fontWeight="700" fill="#161614">答案：V2 和 V3</text>
       </svg>
