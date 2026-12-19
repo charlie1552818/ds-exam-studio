@@ -6075,7 +6075,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "ch02-linear-list.ppt S7 · final-review.pptx S22",
       "title": "线性表求集合并集 `Union(LA, LB)` 代码填空",
-      "stem": "1. 假设利用线性表 `LA` 和 `LB` 分别表示两个集合 $A$ 和 $B$（线性表中的数据元素即为集合中的成员），现求一个新的集合 $A \\cup B$，并用 `LA` 表示结果集合。请补全下面程序中的两处空缺 `①`、`②`：\n\n```cpp\nvoid Union( List LA, List LB ) {\n    int n;\n    for ( int i = 1; i <= LB.size ) {\n        x = LB.GetElem(i);        // 在 LB 中取一元素\n        k = (     ①     );        // 在 LA 中搜索它\n        if ( k == -1 ) {          // 在 LA 中未找到，则在 LA 中插入它\n            n = LA.size + 1;\n            (     ②     );\n            LA.size++;\n            i++;\n        }\n    }\n} // Intersection\n```",
+      "stem": "1. 假设利用线性表 `LA` 和 `LB` 分别表示两个集合 $A$ 和 $B$（线性表中的数据元素即为集合中的成员），现求一个新的集合 $A \\cup B$，并用 `LA` 表示结果集合。请补全下面程序中的两处空缺 `①`、`②`：\n\n![A卷654 填空1 原卷代码截图（Union 集合并集）](materials/exam-crops/exam654-p3-fill1-union.png)\n\n```cpp\nvoid Union( List LA, List LB ) {\n    int n;\n    for ( int i = 1; i <= LB.size ) {\n        x = LB.GetElem(i);        // 在 LB 中取一元素\n        k = (     ①     );        // 在 LA 中搜索它\n        if ( k == -1 ) {          // 在 LA 中未找到，则在 LA 中插入它\n            n = LA.size + 1;\n            (     ②     );\n            LA.size++;\n            i++;\n        }\n    }\n} // Intersection\n```",
       "triggers": [
         {
           "stemClause": "在 LA 中搜索它；未找到则在 LA 第 n=LA.size+1 位插入它",
@@ -6185,7 +6185,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "ch02-linear-list.ppt S18 · final-review.pptx S22",
       "title": "顺序表按值定位 `Locate(DataType e)` 代码填空",
-      "stem": "2. 基本操作在顺序表中的实现——定位操作。请补全下面程序中的两处空缺 `①`、`②`：\n\n```cpp\nint Locate (DataType e) {\n    int i = 0;\n    while (     ①     )\n        i++;\n\n    if ( i >= size ) return (     ②     );  // 没有找到\n    else\n        return i;  // 找到此元素，返回其下标\n} // Locate\n```",
+      "stem": "2. 基本操作在顺序表中的实现——定位操作。请补全下面程序中的两处空缺 `①`、`②`：\n\n![A卷654 填空2 原卷代码截图（Locate 顺序表定位）](materials/exam-crops/exam654-p3-fill2-locate.png)\n\n```cpp\nint Locate (DataType e) {\n    int i = 0;\n    while (     ①     )\n        i++;\n\n    if ( i >= size ) return (     ②     );  // 没有找到\n    else\n        return i;  // 找到此元素，返回其下标\n} // Locate\n```",
       "triggers": [
         {
           "stemClause": "while( ① ) i++; if (i >= size) return ( ② );",
@@ -6295,7 +6295,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "final-review.pptx S26 · ch02-linear-list.ppt S52",
       "title": "单链表尾插法建表 `Create(int n)` 代码填空",
-      "stem": "3. 尾插法建表。请补全下面单链表尾插法建表程序中的两处空缺 `①`、`②`：\n\n```cpp\nvoid Create (int n) {\n    head = new Node();\n    head->next = NULL;\n    r = head;\n    for (     ①     ) {\n        p = new Node();\n        if (p == NULL) exit;\n        cin >> p->data;\n        (     ②     );\n        r = p;\n    }\n    size = n;\n}\n```",
+      "stem": "3. 尾插法建表。请补全下面单链表尾插法建表程序中的两处空缺 `①`、`②`：\n\n![A卷654 填空3 原卷代码截图（Create 尾插法建表）](materials/exam-crops/exam654-p4-fill3-tail.png)\n\n```cpp\nvoid Create (int n) {\n    head = new Node();\n    head->next = NULL;\n    r = head;\n    for (     ①     ) {\n        p = new Node();\n        if (p == NULL) exit;\n        cin >> p->data;\n        (     ②     );\n        r = p;\n    }\n    size = n;\n}\n```",
       "triggers": [
         {
           "stemClause": "尾插法建表，循环读入 n 个结点，尾指针 r 后移",
@@ -6425,7 +6425,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "final-review.pptx S43–S44 · ch03-stack-queue.ppt S73",
       "title": "循环队列出队操作 `Leave()` 代码填空",
-      "stem": "4. 循环队列类的操作算法描述——出队操作。请补全下面程序中的两处空缺 `①`、`②`：\n\n```cpp\nDataType Leave() {\n    if (     ①     ) { // 判断是否队空\n        cout << \"队列已空，不能出队\" << endl;\n        return nulldata;\n    }\n    e = QueueList[front]; // 原卷实印为 e=QueueList[front]);\n    (     ②     );\n    return e;\n} // Leave\n```",
+      "stem": "4. 循环队列类的操作算法描述——出队操作。请补全下面程序中的两处空缺 `①`、`②`：\n\n![A卷654 填空4 原卷代码截图（Leave 循环队列出队）](materials/exam-crops/exam654-p4-fill4-cqueue.png)\n\n```cpp\nDataType Leave() {\n    if (     ①     ) { // 判断是否队空\n        cout << \"队列已空，不能出队\" << endl;\n        return nulldata;\n    }\n    e = QueueList[front]; // 原卷实印为 e=QueueList[front]);\n    (     ②     );\n    return e;\n} // Leave\n```",
       "triggers": [
         {
           "stemClause": "判断是否队空；取队头元素后移动 front 指针",
@@ -6661,7 +6661,7 @@
       "typeLabel": "算法分析题",
       "pptRef": "final-review.pptx S23/S30 · ch02-linear-list.ppt S26",
       "title": "顺序表 `Delete(int i)` 功能识别与最好/最坏/平均时间复杂度分析",
-      "stem": "2. 请分析该算法实现何种操作？并分析该算法的时间复杂度。（按照最好情况、最坏情况和平均情况分别进行分析）\n\n```cpp\nDataType Delete ( int i ) {\n    if (i < 0 || i >= size)\n        return nulldata;\n    else {\n        size--;\n        e = data[i];\n        for ( int j = i; j < size; j++ )\n            data[j] = data[j+1];\n        return e;\n    }\n} // Delete\n```",
+      "stem": "2. 请分析该算法实现何种操作？并分析该算法的时间复杂度。（按照最好情况、最坏情况和平均情况分别进行分析）\n\n![A卷654 综合2 原卷代码截图（Delete 时间复杂度分析）](materials/exam-crops/exam654-p5-comp2-delete.png)\n\n```cpp\nDataType Delete ( int i ) {\n    if (i < 0 || i >= size)\n        return nulldata;\n    else {\n        size--;\n        e = data[i];\n        for ( int j = i; j < size; j++ )\n            data[j] = data[j+1];\n        return e;\n    }\n} // Delete\n```",
       "triggers": [
         {
           "stemClause": "for (int j = i; j < size; j++) data[j] = data[j+1];",
@@ -7794,7 +7794,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "final-review.pptx S28–S29 · ch02-linear-list.ppt S71",
       "title": "约瑟夫环循环链表代码填空精讲",
-      "stem": "18-20. 约瑟夫问题：编号为 $1, 2, \\dots, N$ 的 $N$ 个人按顺时针方向围坐一圈，每人持有一个密码。开始时任选一个整数作为报数上限值 $m$，从第一个人开始顺时针自 1 开始顺序报数，报到 $m$ 时停止报数。报 $m$ 的人出列，将他的密码作为新的 $m$ 值，从他开始顺时针方向上下一个人开始重新从 1 报数，如此下去，直至所有人出列。下面程序解决了约瑟夫问题，请在空格位置选择适当的语句填充。\n\n```c\ntypedef struct Node{ int id ;  int key;  struct Node *next; } Node, *Linklist;\n// createYueSeFuLink 函数完成用链表存储的约瑟夫链的建立，且每个人的数据已用一个 Node 结构来具体表示。\nLinklist head = createYueSeFuLink( );\nNode *pre, *rear ;  // pre 指向准备要出列的节点的前面节点；rear 指向要准备出列的节点\nint i = 0 ;\nint m = 20 ;    // 给定的初始密码\npre = head ;\nwhile(i < N) {\n    int k = 0;\n    // 下面 while 循环语句作用：通过不停地跳转 pre，\n    // 找到下一个要出列的节点（注意上面 pre 的解释）\n    while( pre->next != NULL && k < m - 1 ) { pre = ____18____ ;  k++; }\n    rear = pre->next ;   // 定位 rear 指针（注意上面 rear 的解释）\n    // 把节点出列\n    pre->next = ____19____ ;\n    // 如果被出列的节点刚好是头节点指向的节点时\n    if(rear == head->next)  head->next = rear->next ;\n    m = ____20____ ;  // 更新 m 密码数值\n    printf(\"%d\\n\", rear->id ); // 打印输出出列的节点\n    i++;\n}\n```",
+      "stem": "18-20. 约瑟夫问题：编号为 $1, 2, \\dots, N$ 的 $N$ 个人按顺时针方向围坐一圈，每人持有一个密码。开始时任选一个整数作为报数上限值 $m$，从第一个人开始顺时针自 1 开始顺序报数，报到 $m$ 时停止报数。报 $m$ 的人出列，将他的密码作为新的 $m$ 值，从他开始顺时针方向上下一个人开始重新从 1 报数，如此下去，直至所有人出列。下面程序解决了约瑟夫问题，请在空格位置选择适当的语句填充。\n\n![A卷592 填18–20 原卷代码截图（约瑟夫环循环链表）](materials/exam-crops/exam592-p4-q18-20-josephus.png)\n\n```c\ntypedef struct Node{ int id ;  int key;  struct Node *next; } Node, *Linklist;\n// createYueSeFuLink 函数完成用链表存储的约瑟夫链的建立，且每个人的数据已用一个 Node 结构来具体表示。\nLinklist head = createYueSeFuLink( );\nNode *pre, *rear ;  // pre 指向准备要出列的节点的前面节点；rear 指向要准备出列的节点\nint i = 0 ;\nint m = 20 ;    // 给定的初始密码\npre = head ;\nwhile(i < N) {\n    int k = 0;\n    // 下面 while 循环语句作用：通过不停地跳转 pre，\n    // 找到下一个要出列的节点（注意上面 pre 的解释）\n    while( pre->next != NULL && k < m - 1 ) { pre = ____18____ ;  k++; }\n    rear = pre->next ;   // 定位 rear 指针（注意上面 rear 的解释）\n    // 把节点出列\n    pre->next = ____19____ ;\n    // 如果被出列的节点刚好是头节点指向的节点时\n    if(rear == head->next)  head->next = rear->next ;\n    m = ____20____ ;  // 更新 m 密码数值\n    printf(\"%d\\n\", rear->id ); // 打印输出出列的节点\n    i++;\n}\n```",
       "triggers": [
         {
           "stemClause": "pre 指向待出列结点前驱，rear 指向待出列结点",
@@ -7911,7 +7911,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "ch05-array-glist.ppt S18",
       "title": "矩阵鞍点（行最大且列最小）代码填空精讲",
-      "stem": "21-23. 下面程序实现了寻找正整数矩阵 `a` 中“在该行最大该列最小的点”的求解，请在空格位置选择语句填充：\n\n```c\nint max = 0, min = 0, row = 0, col = 0;  // row 和 col 分别为该点的行和列\nfor (i = 0; i < n; i++ ) {\n    max = a[i][0];\n    for( j = 0; j < n ; j++ )  // 首先找出该行的最大值，并用 col 记录列下标\n        if (max < a[i][j])  { max = a[i][j]; col = ____21____ ; }\n    for( k = 0; k < n; k++ )   // 找出该列的最小值，并用 row 记录行下标\n        if(a[k][col] < min)   { min = a[k][ ____22____ ];  row = k ; }\n    if ( ____23____ )  printf(\"(该点位于矩阵的 %d, %d 位置)\", row, col);\n}\n```",
+      "stem": "21-23. 下面程序实现了寻找正整数矩阵 `a` 中“在该行最大该列最小的点”的求解，请在空格位置选择语句填充：\n\n![A卷592 填21–23 原卷代码截图（矩阵鞍点求解）](materials/exam-crops/exam592-p5-q21-23-saddle.png)\n\n```c\nint max = 0, min = 0, row = 0, col = 0;  // row 和 col 分别为该点的行和列\nfor (i = 0; i < n; i++ ) {\n    max = a[i][0];\n    for( j = 0; j < n ; j++ )  // 首先找出该行的最大值，并用 col 记录列下标\n        if (max < a[i][j])  { max = a[i][j]; col = ____21____ ; }\n    for( k = 0; k < n; k++ )   // 找出该列的最小值，并用 row 记录行下标\n        if(a[k][col] < min)   { min = a[k][ ____22____ ];  row = k ; }\n    if ( ____23____ )  printf(\"(该点位于矩阵的 %d, %d 位置)\", row, col);\n}\n```",
       "triggers": [
         {
           "stemClause": "该行最大、该列最小的点",
@@ -8014,7 +8014,7 @@
       "typeLabel": "代码填空题",
       "pptRef": "final-review.pptx S74 · ch06-tree.ppt S127",
       "title": "递归统计二叉树最大宽度 `calculatewide` 代码填空",
-      "stem": "24-25. 已知高度为 $H < 100$ 的二叉树信息保存已在 `bt` 中，下面程序实现计算树的最大宽度 `maxwidth`，请选择语句填充：\n\n```c\ntypedef struct Node{ char data;  struct Node* LChild, RChild; } bitnode, *bitree;  // 建立二叉树，二叉链表（原卷实印）\nint maxwidth = 0, wide[100] = {0}; // 数组 wide 中下标 w 元素存储着树中第 w 深度对应的宽度\nvoid calculatewide(bitree bt, int w) {\n    if (bt != NULL) {\n        wide[w]++;\n        calculatewide(bt->LChild, w + 1);\n        calculatewide( ____24____ );\n    }\n}\ncalculatewide(bt, 1);\nfor(int j = 1; j <= H; j++)\n    if(wide[j] > maxwidth)  maxwidth = ____25____ ;\n```",
+      "stem": "24-25. 已知高度为 $H < 100$ 的二叉树信息保存已在 `bt` 中，下面程序实现计算树的最大宽度 `maxwidth`，请选择语句填充：\n\n![A卷592 填24–25 原卷代码截图（二叉树最大宽度 calculatewide）](materials/exam-crops/exam592-p5-q24-25-btwidth.png)\n\n```c\ntypedef struct Node{ char data;  struct Node* LChild, RChild; } bitnode, *bitree;  // 建立二叉树，二叉链表（原卷实印）\nint maxwidth = 0, wide[100] = {0}; // 数组 wide 中下标 w 元素存储着树中第 w 深度对应的宽度\nvoid calculatewide(bitree bt, int w) {\n    if (bt != NULL) {\n        wide[w]++;\n        calculatewide(bt->LChild, w + 1);\n        calculatewide( ____24____ );\n    }\n}\ncalculatewide(bt, 1);\nfor(int j = 1; j <= H; j++)\n    if(wide[j] > maxwidth)  maxwidth = ____25____ ;\n```",
       "triggers": [
         {
           "stemClause": "先序递归传参当前层号 w，统计各层结点数并求最大值",
