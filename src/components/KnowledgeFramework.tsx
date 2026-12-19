@@ -394,7 +394,7 @@ export function KnowledgeFramework({
             </span>
             <div className="kpi-tile__body">
               <span className="kpi-tile__val num">1,084</span>
-              <span className="kpi-tile__label">题库总题（684 自动判分）</span>
+              <span className="kpi-tile__label">题库总题（826 自动判分）</span>
             </div>
           </div>
           <div className="kpi-tile">
@@ -701,7 +701,7 @@ export function KnowledgeFramework({
               <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
             </div>
             <strong className="shortcut-card__title">2022–2023 A卷闭卷（654）</strong>
-            <span className="shortcut-card__meta num">26 题 · 单选 / 填空 / 综合应用</span>
+            <span className="shortcut-card__meta num">26 题 · 选择 / 解答（广工闭卷真题）</span>
           </button>
 
           <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(2)}>
@@ -710,7 +710,7 @@ export function KnowledgeFramework({
               <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
             </div>
             <strong className="shortcut-card__title">2022–2023 A卷开卷（592）</strong>
-            <span className="shortcut-card__meta num">30 题 · 填空 / 代码 / 计算 / 设计</span>
+            <span className="shortcut-card__meta num">30 题 · 选择 / 解答（广公开卷真题）</span>
           </button>
 
           <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(14)}>

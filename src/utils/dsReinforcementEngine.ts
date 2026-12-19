@@ -418,10 +418,7 @@ function extractTokens(text: string): Set<string> {
 }
 
 export function isObjectiveQuestion(q: MockQuestion): boolean {
-  return (
-    Boolean(q.answerKeys && q.answerKeys.length > 0) &&
-    (q.type === '单选题' || q.type === '多选题' || q.type === '判断题')
-  );
+  return Boolean(q.answerKeys && q.answerKeys.length > 0) && q.type === '选择题';
 }
 
 /**

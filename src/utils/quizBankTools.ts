@@ -13,7 +13,7 @@ import {
 export type Exam100Preset = 'tree_graph_65' | 'balanced' | 'weak_unseen';
 
 export interface Exam100Section {
-  key: 'sec1' | 'sec2' | 'sec3';
+  key: 'sec1' | 'sec2';
   title: string;
   scoreEach: number;
   count: number;
@@ -192,9 +192,8 @@ function pickByPreset(
 
 /**
  * Generates a GDUT 100-point standard exam paper:
- * 一、单项选择题 (10 × 2 = 20分)
- * 二、判断与填空题 (15 × 2 = 30分, ~7 判断 + 8 填空)
- * 三、综合应用与算法大题 (5 × 10 = 50分)
+ * 一、选择题 (20 × 2 = 40分，四选一单选)
+ * 二、解答题 (6 × 10 = 60分)
  */
 export function buildStandardExam100(
   allQuestions: MockQuestion[],
@@ -204,25 +203,22 @@ export function buildStandardExam100(
 ): StandardExam100Deck {
   const used = new Set<string>();
 
-  const mcqPool = allQuestions.filter((q) => q.type === '单选题' && Boolean(q.answerKeys?.length));
-  const tfPool = allQuestions.filter((q) => q.type === '判断题');
-  const fillPool = allQuestions.filter((q) => q.type === '填空题');
-  const compPool = allQuestions.filter((q) => q.type === '问答题');
+  const mcqPool = allQuestions.filter(
+    (q) => q.type === '选择题' && q.options.length >= 4 && q.answerKeys?.length === 1,
+  );
+  const essayPool = allQuestions.filter((q) => q.type === '解答题');
 
-  const sec1Qs = pickByPreset(mcqPool, 10, preset, practiceState, used);
-  const sec2Tf = pickByPreset(tfPool, 7, preset, practiceState, used);
-  const sec2Fill = pickByPreset(fillPool, 8, preset, practiceState, used);
-  const sec2Qs = [...sec2Tf, ...sec2Fill];
-  const sec3Qs = pickByPreset(compPool, 5, preset, practiceState, used);
+  const sec1Qs = pickByPreset(mcqPool, 20, preset, practiceState, used);
+  const sec2Qs = pickByPreset(essayPool, 6, preset, practiceState, used);
 
-  const combined = [...sec1Qs, ...sec2Qs, ...sec3Qs];
+  const combined = [...sec1Qs, ...sec2Qs];
   const tgCount = combined.filter(isTreeOrGraph).length;
   const presetMeta = EXAM_100_PRESET_META.find((p) => p.id === preset) ?? EXAM_100_PRESET_META[0];
 
   const sections: Exam100Section[] = [
     {
       key: 'sec1',
-      title: '一、单项选择题（10×2分）',
+      title: '一、选择题（20×2分）',
       scoreEach: 2,
       count: sec1Qs.length,
       startIdx: 0,
@@ -230,23 +226,15 @@ export function buildStandardExam100(
     },
     {
       key: 'sec2',
-      title: '二、判断与填空题（15×2分）',
-      scoreEach: 2,
+      title: '二、解答题（6×10分）',
+      scoreEach: 10,
       count: sec2Qs.length,
       startIdx: sec1Qs.length,
-      endIdx: sec1Qs.length + sec2Qs.length - 1,
-    },
-    {
-      key: 'sec3',
-      title: '三、综合应用大题（5×10分）',
-      scoreEach: 10,
-      count: sec3Qs.length,
-      startIdx: sec1Qs.length + sec2Qs.length,
       endIdx: combined.length - 1,
     },
   ];
 
-  const totalScore = sec1Qs.length * 2 + sec2Qs.length * 2 + sec3Qs.length * 10;
+  const totalScore = sec1Qs.length * 2 + sec2Qs.length * 10;
 
   return {
     id: deckId,

@@ -174,7 +174,7 @@ export interface UserAnnotationState {
   problemAttempts: Record<string, ProblemAttemptRecord[]>;
 }
 
-export type MockQuestionType = '单选题' | '多选题' | '判断题' | '填空题' | '问答题';
+export type MockQuestionType = '选择题' | '解答题';
 
 export interface MockQuestionAnchor {
   corpusId: string;

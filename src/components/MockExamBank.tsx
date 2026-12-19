@@ -96,7 +96,7 @@ type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
 type BankTab = 'paper' | 'exam100' | 'custom' | 'srs' | 'wrong' | 'bookmark' | 'browse';
 type QuizRuleMode = 'instant' | 'exam';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
-type TypeFilter = 'all' | 'objective' | MockQuestionType;
+type TypeFilter = 'all' | MockQuestionType;
 
 interface DisplaySlot {
   uid: string;
@@ -753,15 +753,10 @@ export function MockExamBank({
     const qs = rawDeckInfo.questions;
     const map: Record<TypeFilter, number> = {
       all: qs.length,
-      objective: 0,
-      单选题: 0,
-      多选题: 0,
-      判断题: 0,
-      填空题: 0,
-      问答题: 0,
+      选择题: 0,
+      解答题: 0,
     };
     for (const q of qs) {
-      if (q.answerKeys && q.answerKeys.length > 0) map.objective += 1;
       map[q.type] = (map[q.type] ?? 0) + 1;
     }
     return map;
@@ -771,10 +766,7 @@ export function MockExamBank({
     if (bankTab === 'exam100' || typeFilter === 'all') {
       return rawDeckInfo;
     }
-    const filtered =
-      typeFilter === 'objective'
-        ? rawDeckInfo.questions.filter((q) => Boolean(q.answerKeys && q.answerKeys.length > 0))
-        : rawDeckInfo.questions.filter((q) => q.type === typeFilter);
+    const filtered = rawDeckInfo.questions.filter((q) => q.type === typeFilter);
     return { ...rawDeckInfo, questions: filtered };
   }, [rawDeckInfo, bankTab, typeFilter]);
 
@@ -1042,7 +1034,7 @@ export function MockExamBank({
 
   const handlePickOption = (originalKey: string) => {
     if (!currentQ || !currentSlot) return;
-    const isMulti = currentQ.type === '多选题';
+    const isMulti = (currentQ.answerKeys?.length ?? 0) > 1;
     if (isReinforceSlot) {
       const cur = reinforceRetryMapRef.current[currentSlot.uid] ?? {
         selected: [],
@@ -2457,7 +2449,7 @@ export function MockExamBank({
           {(
             [
               ['paper', '按套卷刷题', dataset.papers.length],
-              ['exam100', '考场100分组卷', 30],
+              ['exam100', '考场100分组卷', 26],
               ['custom', '自由组卷冲刺', null],
               ['srs', '今日复习', srsDueQuestions.length],
               ['wrong', '错题本', wrongQuestions.length],
@@ -2578,7 +2570,7 @@ export function MockExamBank({
             <div>
               <h3 className="exam100-panel__title">
                 <Sparkles size={15} aria-hidden="true" />
-                <span>广工期末 100 分标准全真卷（一、单选 20 分 · 二、判断填空 30 分 · 三、综合大题 50 分）</span>
+                <span>广工期末 100 分标准全真卷（一、选择题 40 分 · 二、解答题 60 分）</span>
               </h3>
               <p className="exam100-panel__sub">
                 {EXAM_100_PRESET_META.find((p) => p.id === exam100Preset)?.desc}
@@ -2626,22 +2618,18 @@ export function MockExamBank({
           {bankTab === 'exam100' ? (
             <div className="type-filter-bar__exam-meta num">
               <span className="badge badge--accent">满分 {exam100Deck?.totalScore ?? 100} 分</span>
-              <span>单选 10×2分 · 判断与填空 15×2分 · 综合大题 5×10分（保持整卷结构完整）</span>
+              <span>选择题 20×2分 · 解答题 6×10分（共 26 题 · 保持整卷结构完整）</span>
             </div>
           ) : (
             <ScrollStrip role="group" ariaLabel="按题型筛选当前队列" className="type-filter-bar__strip">
               {(
                 [
                   ['all', '全部题型'],
-                  ['objective', '仅客观题'],
-                  ['单选题', '单选题'],
-                  ['多选题', '多选题'],
-                  ['判断题', '判断题'],
-                  ['填空题', '填空题'],
-                  ['问答题', '问答题'],
+                  ['选择题', '选择题'],
+                  ['解答题', '解答题'],
                 ] as Array<[TypeFilter, string]>
               )
-                .filter(([key]) => key === 'all' || key === 'objective' || typeFilterCounts[key] > 0 || typeFilter === key)
+                .filter(([key]) => key === 'all' || typeFilterCounts[key] > 0 || typeFilter === key)
                 .map(([key, label]) => (
                   <button
                     key={key}
@@ -2718,7 +2706,7 @@ export function MockExamBank({
             <ToggleSwitch
               checked={customOnlyObj}
               onChange={setCustomOnlyObj}
-              label="仅抽自动判分客观题"
+              label="仅抽选择题（自动判分）"
             />
             <ToggleSwitch
               checked={customShuffle}
@@ -2917,7 +2905,7 @@ export function MockExamBank({
               icon={bankTab === 'wrong' ? <CheckCircle2 size={24} /> : <Layers size={24} />}
               title={
                 typeFilter !== 'all'
-                  ? `当前队列下暂无「${typeFilter === 'objective' ? '自动判分客观题' : typeFilter}」`
+                  ? `当前队列下暂无「${typeFilter}」`
                   : bankTab === 'custom'
                     ? '还未生成本轮冲刺卷'
                     : bankTab === 'srs'
@@ -3013,7 +3001,14 @@ export function MockExamBank({
                       <span className="badge badge--accent">{activeDeckInfo.title}</span>
                       <span className="badge num">第 {currentRound} 轮</span>
                       <span className="badge">{currentQ.type}</span>
-                      <span className="badge num">{currentQ.score}</span>
+                      {(currentQ.answerKeys?.length ?? 0) > 1 && (
+                        <span className="badge badge--accent">多选</span>
+                      )}
+                      <span className="badge num">
+                        {bankTab === 'exam100' && exam100Deck && !currentSlot.isReinforce
+                          ? `${exam100Deck.sections.find((s) => safeIndex >= s.startIdx && safeIndex <= s.endIdx)?.scoreEach ?? (currentQ.type === '选择题' ? 2 : 10)}分`
+                          : currentQ.score}
+                      </span>
                       {currentQ.sourceLabel && <span className="badge">{currentQ.sourceLabel}</span>}
                       {formatSrsStatus(srsState[currentQ.dedupeKey]) && (
                         <span className="badge badge--warning num">
@@ -3095,7 +3090,7 @@ export function MockExamBank({
 
                   {/* Selectable Option Cards (auto-shuffled per round/retry & locked once graded) */}
                   {currentQ.options.length > 0 && currentShuffled && (() => {
-                    const isMulti = currentQ.type === '多选题';
+                    const isMulti = (currentQ.answerKeys?.length ?? 0) > 1;
                     const sel = isReinforceSlot
                       ? retryLocal?.selected ?? []
                       : isFreshRedoSlot && Boolean(practiceState.submittedKeys[currentQ.dedupeKey])
@@ -3656,11 +3651,8 @@ export function MockExamBank({
                 }}
               >
                 <option value="all">全部题型</option>
-                <option value="单选题">单选题</option>
-                <option value="多选题">多选题</option>
-                <option value="判断题">判断题</option>
-                <option value="填空题">填空题</option>
-                <option value="问答题">问答题</option>
+                <option value="选择题">选择题</option>
+                <option value="解答题">解答题</option>
               </select>
 
               <div className="search-field" style={{ width: '230px' }}>

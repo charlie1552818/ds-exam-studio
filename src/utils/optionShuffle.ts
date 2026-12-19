@@ -1,7 +1,7 @@
 const POSITIONAL_OPTION_RE =
   /以上|上述|其余|均正确|均不正确|都不正确|全对|全错|([A-D]\s*[、和与及或]\s*[A-D])|选项\s*[A-D]/;
 
-const TRUE_FALSE_RE = /^(正确|错误|对|错|T|F|True|False)$/i;
+const TRUE_FALSE_RE = /^(正确|错误|对|错|T|F|True|False)(\s*[（(][✓✗√×][）)])?$/i;
 
 const SESSION_SALT_KEY = 'ds-exam-studio-shuffle-salt-v1';
 
