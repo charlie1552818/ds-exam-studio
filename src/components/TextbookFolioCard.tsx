@@ -72,7 +72,7 @@ interface FolioCardProps {
 
 /**
  * Unified two-column golden-orange textbook highlight + `[批] 建议写在该段书旁` card.
- * Shared across 考点精读, 真题精讲 (26 problems), and 在线刷题 (all 1,074 questions).
+ * Shared across 考点精读, 真题精讲 (26 problems), and 在线刷题 (all 1,084 questions).
  */
 export function TextbookFolioCard({
   id,

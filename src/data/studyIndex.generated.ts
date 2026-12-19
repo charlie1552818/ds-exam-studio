@@ -44,7 +44,7 @@ export const STUDY_INDEX: StudyIndex = {
         "detail": "2 套完整真题 + 两次作业全 419 题 + 图/查找排序强化卷"
       }
     ],
-    "verifiedQuotesCount": 279,
+    "verifiedQuotesCount": 301,
     "wordParagraphsIndexed": 16824,
     "pptSlidesIndexed": 977
   },
@@ -160,7 +160,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch2",
       "title": "单链表头插法/尾插法与指针防断链操作",
       "syllabusTag": "2.3 单链表核心",
-      "anchorCount": 12,
+      "anchorCount": 15,
       "searchText": "单链表头插法/尾插法与指针防断链操作 2.3 单链表核心 头插法：`q->next = head->next; head->next = q;`（建表顺序与输入顺序相反，常用于单链表原地逆置）。 尾插法：维护尾指针 `r`，`r->next = p; r = p;`（建表顺序与输入一致，注意最后 `r->next = NULL`）。 在 `p` 后插入 `s`：必须先连后继 `s->next = p->next;` 再改前驱 `p->next = s;`，顺序颠倒会造成断链死循环！ 带头结点判空 `head->ne"
     },
     {
@@ -208,7 +208,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch4",
       "title": "BF 暴力回溯 vs KMP 无回溯原理与复杂度",
       "syllabusTag": "4.2 KMP 核心原理",
-      "anchorCount": 7,
+      "anchorCount": 8,
       "searchText": "BF 暴力回溯 vs KMP 无回溯原理与复杂度 4.2 KMP 核心原理 BF（Brute-Force）失配时主串指针回溯至 `i = i - j + 1`，模式串归零 `j = 0`，最坏时间复杂度 $O(n \\cdot m)$。 KMP 核心突破：失配时**主串指针 `i` 永不回溯**，仅根据模式串自身局部匹配信息将 `j` 滑动到 `next[j]` 继续比较。 KMP 匹配时间复杂度降至 $O(n + m)$，构造 `next` 数组仅依赖模式串本身，所需附加空间为 $O(m)$。"
     },
     {
@@ -248,7 +248,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch6",
       "title": "一般树度数公式与二叉树五大性质全推导",
       "syllabusTag": "6.1–6.2 必考公式",
-      "anchorCount": 13,
+      "anchorCount": 15,
       "searchText": "一般树度数公式与二叉树五大性质全推导 6.1–6.2 必考公式 一般树万能恒等式：$n = \\sum n_i = 1 + \\sum (i \\cdot n_i) \\Rightarrow n_0 = 1 + \\sum_{i\\ge 2} (i-1) n_i$。 二叉树五大性质：①第 $i$ 层至多 $2^{i-1}$ 结点；②深 $k$ 至多 $2^k-1$ 结点；③$n_0 = n_2 + 1$；④完全二叉树深 $\\lfloor\\log_2 n\\rfloor + 1$；⑤顺序编号父 $\\lfloor i/2\\rfloo"
     },
     {
@@ -256,7 +256,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch6",
       "title": "先/中/后序遍历、唯一还原二叉树、最大宽度与线索化",
       "syllabusTag": "6.3 遍历与还原必考",
-      "anchorCount": 10,
+      "anchorCount": 16,
       "searchText": "先/中/后序遍历、唯一还原二叉树、最大宽度与线索化 6.3 遍历与还原必考 唯一确定二叉树：`先序 + 中序` ✅、`中序 + 后序` ✅、`先序 + 后序` ❌（缺中序无法区分左右子树）。 还原方法：由先序首位（或后序末位）定根 $\\to$ 在中序中切分左/右子树 $\\to$ 递归建树，再按左-右-根读出后序。 所有叶子结点在先序、中序、后序遍历中的相对次序完全相同；遍历时间均为 $O(n)$。 线索二叉树利用 $n+1$ 个空链域存前驱/后继；中序线索易查前驱与后继，但**后序线索树找后继仍需栈或双亲指针**。"
     },
     {
@@ -272,7 +272,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch7",
       "title": "图术语、完全图边数、邻接矩阵/邻接表与 DFS/BFS",
       "syllabusTag": "7.1–7.3 图术语与遍历",
-      "anchorCount": 18,
+      "anchorCount": 21,
       "searchText": "图术语、完全图边数、邻接矩阵/邻接表与 DFS/BFS 7.1–7.3 图术语与遍历 完全无向图边数 $n(n-1)/2$；完全有向图弧数 $n(n-1)$；无向图度数和 $\\sum TD(v_i) = 2e$。 简单回路除首尾顶点相同外其余顶点均不重复（故共有 2 个相同顶点）；极小连通子图（$n$ 点 $n-1$ 边）为生成树。 邻接矩阵 $O(n^2)$：无向图对称；有向图第 $i$ 行非零个数为出度 $OD(v_i)$、第 $i$ 列非零个数为入度 $ID(v_i)$。 邻接表 $O(n+e)$：无向图 $"
     },
     {
@@ -296,7 +296,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch8",
       "title": "顺序查找、折半查找（二分）与二叉排序树 BST",
       "syllabusTag": "教材 8.2–8.3 查找",
-      "anchorCount": 19,
+      "anchorCount": 21,
       "searchText": "顺序查找、折半查找（二分）与二叉排序树 BST 教材 8.2–8.3 查找 顺序查找：无序/有序均可用，等概率成功 $\\text{ASL} = (n+1)/2$，失败 $\\text{ASL} = n+1$。 折半查找：要求**有序顺序表**（链表不可折半！），时间复杂度 $O(\\log_2 n)$，最多比较 $\\lfloor\\log_2 n\\rfloor + 1$ 次。 二叉排序树（BST）：左子树关键字 < 根 < 右子树关键字，**中序遍历必得有序递增序列**；删除再插同一结点后形态可能改变（如删非叶结点）。"
     },
     {
@@ -312,7 +312,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch8",
       "title": "八大内部排序时间/空间复杂度与稳定性速查",
       "syllabusTag": "教材 9.1–9.5 内部排序",
-      "anchorCount": 22,
+      "anchorCount": 27,
       "searchText": "八大内部排序时间/空间复杂度与稳定性速查 教材 9.1–9.5 内部排序 简单排序 $O(n^2)$：直接插入（稳定，基本有序时趋近 $O(n)$）、冒泡（稳定）、简单选择（不稳定，移动次数最少 $O(n)$）。 高效排序 $O(n\\log_2 n)$：快速排序（不稳定，平均最快，有序退化为 $O(n^2)$）、堆排序（不稳定，空间 $O(1)$，适合 Top-K）、二路归并（稳定，辅助空间 $O(n)$）。 稳定性黄金口诀：「**快些选堆**」不稳定（快速、希尔、简单选择、堆排），其余（直插、折半插、冒泡、归并、"
     }
   ],
