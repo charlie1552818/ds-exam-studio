@@ -312,6 +312,7 @@ export interface MockPaperSubmission {
   objectiveCorrect: number;
   objectiveTotal: number;
   subjectiveMastered?: number;
+  subjectiveRated?: number;
   subjectiveTotal?: number;
   accuracyPct: number;
   wrongQuestionIds: string[];

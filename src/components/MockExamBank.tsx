@@ -1379,41 +1379,57 @@ export function MockExamBank({
     let deckObjTotal = 0;
     let deckObjDone = 0;
     let deckObjCorrect = 0;
+    let deckObjWrong = 0;
+    let deckObjPending = 0;
     let deckSubjTotal = 0;
     let deckSubjDone = 0;
     let deckSubjMastered = 0;
     let deckSubjFuzzy = 0;
     let deckSubjMissed = 0;
+    let deckSubjUnrated = 0;
     for (const q of activeQuestions) {
+      const isFreshRedo = isReviewRedoTab && !tabRedoAnswered[q.dedupeKey];
       if (q.answerKeys && q.answerKeys.length > 0) {
         deckObjTotal += 1;
-        const g = getGradeResult(q, practiceState);
-        if (g === 'correct') {
-          deckObjDone += 1;
-          deckObjCorrect += 1;
-        } else if (g === 'wrong') {
-          deckObjDone += 1;
+        if (!isFreshRedo) {
+          const g = getGradeResult(q, practiceState);
+          const picked = (practiceState.selectedOptions[q.dedupeKey]?.length ?? 0) > 0;
+          if (g === 'correct') {
+            deckObjDone += 1;
+            deckObjCorrect += 1;
+          } else if (g === 'wrong') {
+            deckObjDone += 1;
+            deckObjWrong += 1;
+          } else if (picked) {
+            deckObjPending += 1;
+          }
         }
       } else {
         deckSubjTotal += 1;
-        const r = practiceState.selfRatings[q.dedupeKey];
-        const hasNote = (practiceState.selfNotes[q.dedupeKey]?.trim().length ?? 0) > 0;
-        const markedDone =
-          Boolean(r) ||
-          Boolean(practiceState.doneKeys[q.dedupeKey]) ||
-          Boolean(practiceState.submittedKeys[q.dedupeKey]) ||
-          hasNote ||
-          Boolean(showAnswerMap[q.dedupeKey]);
-        if (markedDone) deckSubjDone += 1;
-        if (r === 'mastered') deckSubjMastered += 1;
-        else if (r === 'fuzzy') deckSubjFuzzy += 1;
-        else if (r === 'missed') deckSubjMissed += 1;
+        if (!isFreshRedo) {
+          const r = practiceState.selfRatings[q.dedupeKey];
+          const hasNote = (practiceState.selfNotes[q.dedupeKey]?.trim().length ?? 0) > 0;
+          const markedDone =
+            Boolean(r) ||
+            Boolean(practiceState.doneKeys[q.dedupeKey]) ||
+            Boolean(practiceState.submittedKeys[q.dedupeKey]) ||
+            hasNote ||
+            Boolean(showAnswerMap[q.dedupeKey]);
+          if (markedDone) deckSubjDone += 1;
+          if (r === 'mastered') deckSubjMastered += 1;
+          else if (r === 'fuzzy') deckSubjFuzzy += 1;
+          else if (r === 'missed') deckSubjMissed += 1;
+          else if (markedDone) deckSubjUnrated += 1;
+        }
       }
     }
-    const deckObjWrong = Math.max(0, deckObjDone - deckObjCorrect);
+    const deckGradedCorrect = deckObjCorrect + deckSubjMastered;
+    const deckGradedWrong = deckObjWrong + deckSubjMissed;
+    const deckGradedFuzzy = deckSubjFuzzy;
+    const deckGradedTotal = deckGradedCorrect + deckGradedWrong + deckGradedFuzzy;
     const deckLiveAccPct =
-      deckObjDone > 0 ? Math.round((deckObjCorrect / deckObjDone) * 100) : null;
-    const deckTotalDone = deckObjDone + deckSubjDone;
+      deckGradedTotal > 0 ? Math.round((deckGradedCorrect / deckGradedTotal) * 100) : null;
+    const deckTotalDone = deckObjDone + deckObjPending + deckSubjDone;
     return {
       totalRounds,
       avgAcc,
@@ -1424,15 +1440,21 @@ export function MockExamBank({
       deckObjDone,
       deckObjCorrect,
       deckObjWrong,
+      deckObjPending,
+      deckGradedCorrect,
+      deckGradedWrong,
+      deckGradedFuzzy,
+      deckGradedTotal,
       deckLiveAccPct,
       deckSubjTotal,
       deckSubjDone,
       deckSubjMastered,
       deckSubjFuzzy,
       deckSubjMissed,
+      deckSubjUnrated,
       deckTotalDone,
     };
-  }, [dataset, practiceState, activeQuestions, showAnswerMap]);
+  }, [dataset, practiceState, activeQuestions, showAnswerMap, isReviewRedoTab, tabRedoAnswered]);
 
   // Weak-spot analysis by question type & chapter (with 「专练这一类」)
   const weakSpotStats = useMemo(() => {
@@ -1784,35 +1806,31 @@ export function MockExamBank({
           )}
         </div>
 
-        {/* Prominent Live Accuracy Strip */}
+        {/* Prominent Live Accuracy Strip (syncs BOTH objective grades AND subjective self-ratings) */}
         {activeQuestions.length > 0 && (
           <div className="sheet-live-acc num" aria-label="本卷实时正确率">
-            {dashboardStats.deckObjTotal > 0 ? (
+            <span className="sheet-live-acc__ok">对 {dashboardStats.deckGradedCorrect} 题</span>
+            <span className="sheet-live-acc__sep">·</span>
+            <span className="sheet-live-acc__err">错 {dashboardStats.deckGradedWrong} 题</span>
+            {dashboardStats.deckGradedFuzzy > 0 && (
               <>
-                <span className="sheet-live-acc__ok">对 {dashboardStats.deckObjCorrect} 题</span>
                 <span className="sheet-live-acc__sep">·</span>
-                <span className="sheet-live-acc__err">错 {dashboardStats.deckObjWrong} 题</span>
-                <span className="sheet-live-acc__sep">·</span>
-                <strong
-                  className={
-                    dashboardStats.deckLiveAccPct === null
-                      ? 'sheet-live-acc__pct'
-                      : dashboardStats.deckLiveAccPct >= 80
-                        ? 'sheet-live-acc__pct sheet-live-acc__pct--good'
-                        : dashboardStats.deckLiveAccPct >= 60
-                          ? 'sheet-live-acc__pct sheet-live-acc__pct--mid'
-                          : 'sheet-live-acc__pct sheet-live-acc__pct--bad'
-                  }
-                >
-                  实时 {dashboardStats.deckLiveAccPct !== null ? `${dashboardStats.deckLiveAccPct}%` : '—'}
-                </strong>
+                <span className="sheet-live-acc__fuzzy">模糊 {dashboardStats.deckGradedFuzzy}</span>
               </>
-            ) : (
-              <span>
-                主观已做 {dashboardStats.deckSubjDone}/{dashboardStats.deckSubjTotal}（掌握{' '}
-                {dashboardStats.deckSubjMastered}）
-              </span>
             )}
+            <strong
+              className={
+                dashboardStats.deckLiveAccPct === null
+                  ? 'sheet-live-acc__pct'
+                  : dashboardStats.deckLiveAccPct >= 80
+                    ? 'sheet-live-acc__pct sheet-live-acc__pct--good'
+                    : dashboardStats.deckLiveAccPct >= 60
+                      ? 'sheet-live-acc__pct sheet-live-acc__pct--mid'
+                      : 'sheet-live-acc__pct sheet-live-acc__pct--bad'
+              }
+            >
+              实时 {dashboardStats.deckLiveAccPct !== null ? `${dashboardStats.deckLiveAccPct}%` : '—'}
+            </strong>
           </div>
         )}
 
@@ -1821,15 +1839,25 @@ export function MockExamBank({
             <div className="mini-progress mini-progress--md">
               <span className="mini-progress__fill" style={{ width: `${totalPct}%` }} />
             </div>
-            {dashboardStats.deckSubjTotal > 0 && dashboardStats.deckObjTotal > 0 && (
-              <span className="sheet-progress__meta num">
-                主观已做 {dashboardStats.deckSubjDone}/{dashboardStats.deckSubjTotal}
-                {dashboardStats.deckSubjMastered > 0 ||
-                dashboardStats.deckSubjFuzzy > 0 ||
-                dashboardStats.deckSubjMissed > 0
-                  ? `（掌握${dashboardStats.deckSubjMastered} 模糊${dashboardStats.deckSubjFuzzy} 不会${dashboardStats.deckSubjMissed}）`
-                  : ''}
-              </span>
+            {(dashboardStats.deckSubjTotal > 0 || dashboardStats.deckObjPending > 0) && (
+              <div className="sheet-progress__meta num">
+                {dashboardStats.deckObjTotal > 0 && (
+                  <span>
+                    选择 {dashboardStats.deckObjDone + dashboardStats.deckObjPending}/{dashboardStats.deckObjTotal}
+                    {dashboardStats.deckObjDone > 0 || dashboardStats.deckObjPending > 0
+                      ? `（对${dashboardStats.deckObjCorrect} 错${dashboardStats.deckObjWrong}${dashboardStats.deckObjPending > 0 ? ` 待交${dashboardStats.deckObjPending}` : ''}）`
+                      : ''}
+                  </span>
+                )}
+                {dashboardStats.deckSubjTotal > 0 && (
+                  <span>
+                    解答 {dashboardStats.deckSubjDone}/{dashboardStats.deckSubjTotal}
+                    {dashboardStats.deckSubjDone > 0
+                      ? `（掌握${dashboardStats.deckSubjMastered} 模糊${dashboardStats.deckSubjFuzzy} 不会${dashboardStats.deckSubjMissed}${dashboardStats.deckSubjUnrated > 0 ? ` 待评${dashboardStats.deckSubjUnrated}` : ''}）`
+                      : ''}
+                  </span>
+                )}
+              </div>
             )}
           </div>
         )}
@@ -1863,6 +1891,29 @@ export function MockExamBank({
         {reinforceQueue.length > 0 && (() => {
           const retryTotal = reinforceQueue.filter((e) => e.role === 'retry').length;
           const relTotal = reinforceQueue.length - retryTotal;
+          let reinfDone = 0;
+          let reinfOk = 0;
+          let reinfWrong = 0;
+          let reinfFuzzy = 0;
+          for (const entry of reinforceQueue) {
+            const st = reinforceRetryMap[entry.uid];
+            if (!st) continue;
+            if (st.submitted) {
+              reinfDone += 1;
+              if (entry.question.answerKeys?.length) {
+                if (isExactMatch(st.selected, entry.question.answerKeys)) reinfOk += 1;
+                else reinfWrong += 1;
+              } else if (st.rating === 'mastered') {
+                reinfOk += 1;
+              } else if (st.rating === 'missed') {
+                reinfWrong += 1;
+              } else if (st.rating === 'fuzzy') {
+                reinfFuzzy += 1;
+              }
+            } else if (st.note && st.note.trim().length > 0) {
+              reinfDone += 1;
+            }
+          }
           let relCounter = 0;
           return (
             <div className="sheet-reinforce-block" aria-label="错题强化追加题号">
@@ -1888,6 +1939,15 @@ export function MockExamBank({
                 >
                   清空
                 </button>
+              </div>
+              <div className="sheet-reinforce-block__meta num">
+                <span>强化已做 {reinfDone}/{reinforceQueue.length}</span>
+                {reinfOk + reinfWrong + reinfFuzzy > 0 && (
+                  <span>
+                    对 {reinfOk} · 错 {reinfWrong}
+                    {reinfFuzzy > 0 ? ` · 模糊 ${reinfFuzzy}` : ''}
+                  </span>
+                )}
               </div>
               <div
                 className={
@@ -2381,6 +2441,9 @@ export function MockExamBank({
                           <td className="num">第 {sub.round} 轮</td>
                           <td className="num">
                             {sub.objectiveCorrect} / {sub.objectiveTotal}
+                            {(sub.subjectiveRated ?? 0) > 0
+                              ? ` · 解答 ${sub.subjectiveMastered ?? 0}/${sub.subjectiveRated}`
+                              : ''}
                           </td>
                           <td>
                             <span className={`${pctCls} num`}>{sub.accuracyPct}%</span>
@@ -2807,8 +2870,17 @@ export function MockExamBank({
                       : 'badge badge--error num'
                 }
               >
-                正确率 {lastSubmission.accuracyPct}%（{lastSubmission.objectiveCorrect} /{' '}
-                {lastSubmission.objectiveTotal} 客观题）
+                正确率 {lastSubmission.accuracyPct}%（
+                {lastSubmission.objectiveTotal > 0
+                  ? `选择 ${lastSubmission.objectiveCorrect}/${lastSubmission.objectiveTotal}`
+                  : ''}
+                {lastSubmission.objectiveTotal > 0 && (lastSubmission.subjectiveRated ?? 0) > 0
+                  ? ' · '
+                  : ''}
+                {(lastSubmission.subjectiveRated ?? 0) > 0 || lastSubmission.objectiveTotal === 0
+                  ? `解答掌握 ${lastSubmission.subjectiveMastered ?? 0}/${lastSubmission.subjectiveRated || lastSubmission.subjectiveTotal || lastSubmission.totalQuestions}`
+                  : ''}
+                ）
               </span>
               {lastSubmissionElapsedSec !== null && (
                 <span className="badge num">

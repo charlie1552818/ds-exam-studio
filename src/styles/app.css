@@ -3591,8 +3591,12 @@
   gap: 6px;
 }
 .sheet-progress__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   font-size: var(--text-12);
   color: var(--color-text-2);
+  line-height: 1.45;
 }
 
 /* 5-Column 38px Square Answer Sheet Cells with Colour + Symbol Indicators */
@@ -6700,6 +6704,10 @@
   color: var(--color-error);
   font-weight: 600;
 }
+.sheet-live-acc__fuzzy {
+  color: var(--color-warning);
+  font-weight: 600;
+}
 .sheet-live-acc__sep {
   color: var(--color-text-3);
 }
@@ -6767,6 +6775,14 @@
   font-size: var(--text-12);
   font-weight: 700;
   color: var(--color-warning);
+}
+.sheet-reinforce-block__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--text-12);
+  color: var(--color-text-2);
 }
 .sheet-grid-tray--reinf {
   max-height: 224px;

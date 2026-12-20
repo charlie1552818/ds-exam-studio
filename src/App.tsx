@@ -1089,6 +1089,7 @@ export default function App() {
       let objectiveCorrect = 0;
       let objectiveTotal = 0;
       let subjectiveMastered = 0;
+      let subjectiveRated = 0;
       let subjectiveTotal = 0;
       const wrongQuestionIds: string[] = [];
       const answersSnapshot: Record<string, string[]> = {};
@@ -1113,14 +1114,18 @@ export default function App() {
           }
         } else {
           subjectiveTotal += 1;
-          if (rating || note.length > 0) answeredCount += 1;
+          if (rating || note.length > 0 || mockPractice.doneKeys[q.dedupeKey]) answeredCount += 1;
+          if (rating) subjectiveRated += 1;
           if (rating === 'mastered') subjectiveMastered += 1;
           else if (rating === 'missed') wrongQuestionIds.push(q.id);
         }
       }
 
-      const denom = objectiveTotal > 0 ? objectiveTotal : Math.max(1, subjectiveTotal);
-      const numer = objectiveTotal > 0 ? objectiveCorrect : subjectiveMastered;
+      const denom =
+        objectiveTotal > 0
+          ? objectiveTotal + subjectiveRated
+          : Math.max(1, subjectiveRated > 0 ? subjectiveRated : subjectiveTotal);
+      const numer = objectiveTotal > 0 ? objectiveCorrect + subjectiveMastered : subjectiveMastered;
       const accuracyPct = Math.round((numer / denom) * 100);
 
       const submission: MockPaperSubmission = {
@@ -1134,6 +1139,7 @@ export default function App() {
         objectiveCorrect,
         objectiveTotal,
         subjectiveMastered,
+        subjectiveRated,
         subjectiveTotal,
         accuracyPct,
         wrongQuestionIds,

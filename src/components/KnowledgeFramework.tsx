@@ -701,7 +701,7 @@ export function KnowledgeFramework({
               <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
             </div>
             <strong className="shortcut-card__title">2022–2023 A卷闭卷（654）</strong>
-            <span className="shortcut-card__meta num">26 题 · 选择 / 解答（广工闭卷真题）</span>
+            <span className="shortcut-card__meta num">20 题 · 选择10 / 解答10（广工闭卷真题）</span>
           </button>
 
           <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(2)}>
@@ -710,7 +710,7 @@ export function KnowledgeFramework({
               <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
             </div>
             <strong className="shortcut-card__title">2022–2023 A卷开卷（592）</strong>
-            <span className="shortcut-card__meta num">30 题 · 选择 / 解答（广公开卷真题）</span>
+            <span className="shortcut-card__meta num">30 题 · 选择25 / 解答5（广公开卷真题）</span>
           </button>
 
           <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(14)}>
