@@ -238,6 +238,9 @@ export interface MockQuestion {
   sourceLabel?: string;
   sourcePdf?: MockQuestionSourcePdf | null;
   isRealExam?: boolean;
+  isTeacherPicked?: boolean;
+  teacherPickGroup?: 'written_hw' | 'ppt_end_hw' | 'class_exam';
+  teacherPickBadge?: string;
   freq: number;
   appearsInPapers: number[];
 }

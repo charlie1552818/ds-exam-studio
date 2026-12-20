@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 408" width="880" height="408" role="img" aria-label="图6.47 习题3(8) 对应二叉树标准答案">
+  <rect x="0" y="0" width="880" height="408" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="878" height="406" fill="none" stroke="#D8D2C5" stroke-width="1.2"/>
+  <style>
+    .title { font-family: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size: 14px; font-weight: 700; fill: #18181B; }
+    .sub { font-family: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size: 12px; font-weight: 600; fill: #52525B; }
+    .lbl { font-family: 'JetBrains Mono',monospace; font-size: 13px; font-weight: 700; fill: #18181B; text-anchor: middle; dominant-baseline: central; }
+    .cap { font-family: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size: 11.5px; font-weight: 600; fill: #3F3F46; text-anchor: middle; }
+    .edge { stroke: #27272A; stroke-width: 1.7; fill: none; }
+    .edge-r { stroke: #B45309; stroke-width: 1.7; stroke-dasharray: 4 3; fill: none; }
+    .node { fill: #FFFDF8; stroke: #18181B; stroke-width: 1.7; }
+    .node-root { fill: #FEF3C7; stroke: #B45309; stroke-width: 1.9; }
+    .panel { fill: #FAFAF8; stroke: #E4E4E7; stroke-width: 1; }
+  </style>
+  <text x="20" y="28" class="title">教材 P207 习题 6 · 3-8 标准答案（对应二叉树）</text>
+  <line x1="20" y1="45" x2="50" y2="45" class="edge"/>
+  <text x="58" y="49" class="sub">实线：左孩子（原树长子）</text>
+  <line x1="240" y1="45" x2="270" y2="45" class="edge-r"/>
+  <text x="278" y="49" class="sub" style="fill:#B45309;">橙色虚线：右孩子（原树右兄弟）· 根结点 A 无右子树</text>
+  <rect x="18" y="64" width="150" height="326" class="panel"/>
+  <text x="93.0" y="378" class="cap">(a) 对应二叉树</text>
+  <rect x="180" y="64" width="150" height="326" class="panel"/>
+  <text x="255.0" y="378" class="cap">(b) 对应二叉树</text>
+  <rect x="342" y="64" width="160" height="326" class="panel"/>
+  <text x="422.0" y="378" class="cap">(c) 对应二叉树</text>
+  <rect x="514" y="64" width="348" height="326" class="panel"/>
+  <text x="688.0" y="378" class="cap">(d) 对应二叉树</text>
+  <line x1="122" y1="100" x2="92" y2="160" class="edge"/>
+  <line x1="92" y1="160" x2="62" y2="220" class="edge"/>
+  <circle cx="122" cy="100" r="14" class="node-root"/>
+  <text x="122" y="100" class="lbl">A</text>
+  <circle cx="92" cy="160" r="14" class="node"/>
+  <text x="92" y="160" class="lbl">B</text>
+  <circle cx="62" cy="220" r="14" class="node"/>
+  <text x="62" y="220" class="lbl">C</text>
+  <line x1="262" y1="100" x2="228" y2="160" class="edge"/>
+  <line x1="228" y1="160" x2="268" y2="220" class="edge-r"/>
+  <circle cx="262" cy="100" r="14" class="node-root"/>
+  <text x="262" y="100" class="lbl">A</text>
+  <circle cx="228" cy="160" r="14" class="node"/>
+  <text x="228" y="160" class="lbl">B</text>
+  <circle cx="268" cy="220" r="14" class="node"/>
+  <text x="268" y="220" class="lbl">C</text>
+  <line x1="432" y1="100" x2="402" y2="160" class="edge"/>
+  <line x1="402" y1="160" x2="372" y2="220" class="edge"/>
+  <line x1="402" y1="160" x2="442" y2="220" class="edge-r"/>
+  <circle cx="432" cy="100" r="14" class="node-root"/>
+  <text x="432" y="100" class="lbl">A</text>
+  <circle cx="402" cy="160" r="14" class="node"/>
+  <text x="402" y="160" class="lbl">B</text>
+  <circle cx="372" cy="220" r="14" class="node"/>
+  <text x="372" y="220" class="lbl">D</text>
+  <circle cx="442" cy="220" r="14" class="node"/>
+  <text x="442" y="220" class="lbl">C</text>
+  <line x1="668" y1="92" x2="624" y2="140" class="edge"/>
+  <line x1="624" y1="140" x2="566" y2="190" class="edge"/>
+  <line x1="624" y1="140" x2="686" y2="190" class="edge-r"/>
+  <line x1="566" y1="190" x2="602" y2="238" class="edge-r"/>
+  <line x1="602" y1="238" x2="562" y2="286" class="edge"/>
+  <line x1="562" y1="286" x2="598" y2="334" class="edge-r"/>
+  <line x1="686" y1="190" x2="740" y2="238" class="edge-r"/>
+  <line x1="740" y1="238" x2="700" y2="286" class="edge"/>
+  <line x1="700" y1="286" x2="746" y2="326" class="edge-r"/>
+  <line x1="746" y1="326" x2="792" y2="362" class="edge-r"/>
+  <circle cx="668" cy="92" r="12.5" class="node-root"/>
+  <text x="668" y="92" class="lbl">A</text>
+  <circle cx="624" cy="140" r="12.5" class="node"/>
+  <text x="624" y="140" class="lbl">B</text>
+  <circle cx="566" cy="190" r="12.5" class="node"/>
+  <text x="566" y="190" class="lbl">E</text>
+  <circle cx="602" cy="238" r="12.5" class="node"/>
+  <text x="602" y="238" class="lbl">F</text>
+  <circle cx="562" cy="286" r="12.5" class="node"/>
+  <text x="562" y="286" class="lbl">J</text>
+  <circle cx="598" cy="334" r="12.5" class="node"/>
+  <text x="598" y="334" class="lbl">K</text>
+  <circle cx="686" cy="190" r="12.5" class="node"/>
+  <text x="686" y="190" class="lbl">C</text>
+  <circle cx="740" cy="238" r="12.5" class="node"/>
+  <text x="740" y="238" class="lbl">D</text>
+  <circle cx="700" cy="286" r="12.5" class="node"/>
+  <text x="700" y="286" class="lbl">G</text>
+  <circle cx="746" cy="326" r="12.5" class="node"/>
+  <text x="746" y="326" class="lbl">H</text>
+  <circle cx="792" cy="362" r="12.5" class="node"/>
+  <text x="792" y="362" class="lbl">I</text>
+</svg>

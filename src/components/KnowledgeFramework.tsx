@@ -20,6 +20,7 @@ import {
   Sigma,
   Target,
   Trash2,
+  Zap,
 } from 'lucide-react';
 import type {
   Chapter,
@@ -149,6 +150,7 @@ interface KnowledgeFrameworkProps {
   onJumpToSrsReview: () => void;
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
   onJumpToMaterials: () => void;
+  onJumpToTeacherPicked: () => void;
   onSelectMindMapNode: (hotspot: MindMapHotspot) => void;
   onOpenPptRef: (docFile: string, slideNum: number) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
@@ -182,6 +184,7 @@ export function KnowledgeFramework({
   onJumpToSrsReview,
   onJumpToReaderDoc,
   onJumpToMaterials,
+  onJumpToTeacherPicked,
   onSelectMindMapNode,
   onOpenPptRef,
   onOpenPdf,
@@ -372,7 +375,7 @@ export function KnowledgeFramework({
             </button>
             {showCollectionDetails && (
               <p className="hero-panel__details">
-                完整收录本地全部课程原件（已同步至 2026 最新版第 1–7 章与 KMP 课堂课件 + 总复习 PPT 共 977 页，逐页提取全部 229 道例题与 288 张配图；26 篇广工 2026 任课老师随堂笔记与考情整理合集共 95 页带书签 PDF + 4 张随堂原拍考题；2022–2023 两套广工 A 卷真题、两次作业 419 题、9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题、8 套单元测验 110 题与 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲、109 条考前速背与 31 套 1,084 题循环刷题程序。
+                完整收录本地全部课程原件（已同步至 2026 最新版第 1–7 章与 KMP 课堂课件 + 总复习 PPT 共 977 页，逐页提取全部 229 道例题与 288 张配图；26 篇广工 2026 任课老师随堂笔记与考情整理合集共 95 页带书签 PDF + 4 张随堂原拍考题；2022–2023 两套广工 A 卷真题、两次作业 419 题、老师勾画课后书面作业 9 题与 9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题、8 套单元测验 110 题与 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲、109 条考前速背与 32 套 1,093 题循环刷题程序。
               </p>
             )}
           </div>
@@ -393,7 +396,7 @@ export function KnowledgeFramework({
               <Layers size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">1,084</span>
+              <span className="kpi-tile__val num">1,093</span>
               <span className="kpi-tile__label">题库总题（826 自动判分）</span>
             </div>
           </div>
@@ -736,6 +739,14 @@ export function KnowledgeFramework({
           <button
             type="button"
             className="btn btn--primary btn--sm"
+            onClick={onJumpToTeacherPicked}
+          >
+            <Zap size={14} aria-hidden="true" />
+            <span>★ 老师勾画必考题（练习7/9/10 · P207 3-1~3-8）</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
             onClick={() => onSwitchView('knowledge')}
           >
             <BookOpen size={14} aria-hidden="true" />

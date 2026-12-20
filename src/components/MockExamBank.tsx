@@ -93,7 +93,8 @@ import {
 } from './UiPrimitives';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
-type BankTab = 'paper' | 'exam100' | 'custom' | 'srs' | 'wrong' | 'bookmark' | 'browse';
+type BankTab = 'paper' | 'teacher' | 'exam100' | 'custom' | 'srs' | 'wrong' | 'bookmark' | 'browse';
+type TeacherScope = 'written_hw' | 'all' | 'ppt_end_hw' | 'class_exam';
 type QuizRuleMode = 'instant' | 'exam';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
 type TypeFilter = 'all' | MockQuestionType;
@@ -460,6 +461,10 @@ export function MockExamBank({
   const [exam100Deck, setExam100Deck] = useState<StandardExam100Deck | null>(null);
   const [exam100Seq, setExam100Seq] = useState<number>(3001);
 
+  // Teacher-picked must-know homework & PPT end-of-chapter exercises state
+  const [teacherScope, setTeacherScope] = useState<TeacherScope>('written_hw');
+  const [teacherChapter, setTeacherChapter] = useState<string>('all');
+
   // Dynamic wrong-question reinforcement queue (persisted per deck/round; ALL slots isolated)
   const [reinforceQueue, setReinforceQueue] = useState<ReinforceEntry[]>([]);
   const [reinforceRetryMap, setReinforceRetryMap] = useState<Record<string, ReinforceAttemptState>>(
@@ -585,6 +590,14 @@ export function MockExamBank({
       setLastSubmission(null);
       return;
     }
+    if (initialTab === 'teacher') {
+      setBankTab('teacher');
+      setTeacherScope('written_hw');
+      setTeacherChapter('all');
+      setCurIndex(0);
+      setLastSubmission(null);
+      return;
+    }
     if (initialPaperId !== undefined) {
       setSelectedPaperId(initialPaperId);
       setBankTab('paper');
@@ -640,6 +653,23 @@ export function MockExamBank({
     return dataset.questions.filter((q) => Boolean(practiceState.bookmarkedKeys[q.dedupeKey]));
   }, [dataset, practiceState]);
 
+  const teacherPools = useMemo(() => {
+    if (!dataset) {
+      return {
+        all: [] as MockQuestion[],
+        written_hw: [] as MockQuestion[],
+        ppt_end_hw: [] as MockQuestion[],
+        class_exam: [] as MockQuestion[],
+      };
+    }
+    const written_hw = dataset.questions.filter((q) => q.isTeacherPicked && q.teacherPickGroup === 'written_hw');
+    const ppt_end_hw = dataset.questions.filter((q) => q.isTeacherPicked && q.teacherPickGroup === 'ppt_end_hw');
+    const class_exam = dataset.questions.filter((q) => q.isTeacherPicked && q.teacherPickGroup === 'class_exam');
+    // Put explicit written homework (练习 7/9/10 + P207 3-1..3-8) first in 'all'
+    const all = [...written_hw, ...class_exam, ...ppt_end_hw];
+    return { all, written_hw, ppt_end_hw, class_exam };
+  }, [dataset]);
+
   const handleGenerateExam100 = (preset: Exam100Preset, notify = true) => {
     if (!dataset) return;
     const nextId = exam100Seq + 1;
@@ -685,6 +715,30 @@ export function MockExamBank({
         .map((id) => qById.get(id))
         .filter((x): x is MockQuestion => Boolean(x));
       return { deckId: paper.id, title: paper.title, questions: qs };
+    }
+    if (bankTab === 'teacher') {
+      const basePool = teacherPools[teacherScope];
+      const filtered =
+        teacherChapter === 'all'
+          ? basePool
+          : basePool.filter((q) => q.chapterId === teacherChapter);
+      const scopeDeckId =
+        teacherScope === 'written_hw'
+          ? 4001
+          : teacherScope === 'all'
+            ? 4002
+            : teacherScope === 'ppt_end_hw'
+              ? 4003
+              : 4004;
+      const scopeTitle =
+        teacherScope === 'written_hw'
+          ? '★ 老师勾画课后书面作业（Ch3 练习7/9/10 · P207 3-1~3-8）'
+          : teacherScope === 'all'
+            ? '★ 全部老师勾画与各章 PPT 末尾必考题'
+            : teacherScope === 'ppt_end_hw'
+              ? '★ 各章 PPT 末尾习题与随堂练习'
+              : '★ 2026 课堂实拍随堂考题';
+      return { deckId: scopeDeckId, title: scopeTitle, questions: filtered };
     }
     if (bankTab === 'exam100') {
       if (!exam100Deck) return { deckId: exam100Seq, title: '考场 100 分全真模拟卷', questions: [] };
@@ -737,6 +791,9 @@ export function MockExamBank({
     dataset,
     bankTab,
     selectedPaperId,
+    teacherPools,
+    teacherScope,
+    teacherChapter,
     exam100Deck,
     exam100Seq,
     qById,
@@ -2512,6 +2569,7 @@ export function MockExamBank({
           {(
             [
               ['paper', '按套卷刷题', dataset.papers.length],
+              ['teacher', '★ 老师勾画题', teacherPools.all.length],
               ['exam100', '考场100分组卷', 26],
               ['custom', '自由组卷冲刺', null],
               ['srs', '今日复习', srsDueQuestions.length],
@@ -2625,6 +2683,128 @@ export function MockExamBank({
           )}
         </div>
       )}
+
+      {/* Mode A1: Dedicated Teacher-Picked Homework & PPT End-of-Chapter Panel */}
+      {bankTab === 'teacher' && (() => {
+        const scopePool = teacherPools[teacherScope];
+        const chCountMap = new Map<string, number>();
+        for (const q of scopePool) {
+          chCountMap.set(q.chapterId, (chCountMap.get(q.chapterId) ?? 0) + 1);
+        }
+        return (
+          <section className="surface-card exam100-panel" aria-label="老师勾画与各章 PPT 末尾必考题专练">
+            <div className="exam100-panel__head">
+              <div>
+                <h3 className="exam100-panel__title">
+                  <Sparkles size={15} aria-hidden="true" />
+                  <span>★ 老师勾画必考题与各章 PPT 末尾作业专练</span>
+                </h3>
+                <p className="exam100-panel__sub">
+                  汇总 Ch3 PPT 第 102 页练习 7/9/10（教材 P109–110 手写 ✓）、Ch6 PPT 第 131 页书面作业 P207 3-1/3-2/3-3/3-4/3-6/3-8，以及 Ch1–Ch7 各章 PPT 末尾习题与 2026 课堂实拍考题。
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() =>
+                    onOpenPdf({
+                      kind: 'pdf',
+                      pdfUrl: 'materials/ppt-pdf/ch03.pdf',
+                      title: '第 3 章 PPT 第 102 页 · 练习 7、9、10',
+                      subtitle: 'ch03-stack-queue.ppt',
+                      pageNum: 102,
+                      totalPages: 102,
+                    })
+                  }
+                >
+                  <FileText size={14} aria-hidden="true" />
+                  <span>看 Ch3 PPT P102</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() =>
+                    onOpenPdf({
+                      kind: 'pdf',
+                      pdfUrl: 'materials/ppt-pdf/ch06.pdf',
+                      title: '第 6 章 PPT 第 131 页 · 书面作业 P207',
+                      subtitle: 'ch06-tree.ppt',
+                      pageNum: 131,
+                      totalPages: 218,
+                    })
+                  }
+                >
+                  <FileText size={14} aria-hidden="true" />
+                  <span>看 Ch6 PPT P131</span>
+                </button>
+              </div>
+            </div>
+
+            <ScrollStrip role="group" ariaLabel="选择老师勾画题范围" className="exam100-panel__presets">
+              {(
+                [
+                  ['written_hw', '课后书面作业必考（练习7/9/10 · P207 3-1~3-8）', teacherPools.written_hw.length],
+                  ['all', '全部老师勾画题', teacherPools.all.length],
+                  ['ppt_end_hw', '各章 PPT 末尾习题', teacherPools.ppt_end_hw.length],
+                  ['class_exam', '2026 课堂实拍考题', teacherPools.class_exam.length],
+                ] as Array<[TeacherScope, string, number]>
+              ).map(([sid, label, cnt]) => (
+                <button
+                  key={sid}
+                  type="button"
+                  className={teacherScope === sid ? 'chip chip--active' : 'chip'}
+                  aria-pressed={teacherScope === sid}
+                  onClick={() => {
+                    setTeacherScope(sid);
+                    setTeacherChapter('all');
+                    setTypeFilter('all');
+                    setCurIndex(0);
+                    setLastSubmission(null);
+                  }}
+                >
+                  <span>{label}</span>
+                  <span className="chip__count num">{cnt}</span>
+                </button>
+              ))}
+            </ScrollStrip>
+
+            {chCountMap.size > 1 && (
+              <ScrollStrip role="group" ariaLabel="按章节筛选老师勾画题" className="exam100-panel__presets">
+                <button
+                  type="button"
+                  className={teacherChapter === 'all' ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                  aria-pressed={teacherChapter === 'all'}
+                  onClick={() => {
+                    setTeacherChapter('all');
+                    setCurIndex(0);
+                  }}
+                >
+                  <span>全部章节</span>
+                  <span className="chip__count num">{scopePool.length}</span>
+                </button>
+                {chapters
+                  .filter((ch) => (chCountMap.get(ch.id) ?? 0) > 0)
+                  .map((ch) => (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      className={teacherChapter === ch.id ? 'chip chip--active chip--sm' : 'chip chip--sm'}
+                      aria-pressed={teacherChapter === ch.id}
+                      onClick={() => {
+                        setTeacherChapter(ch.id);
+                        setCurIndex(0);
+                      }}
+                    >
+                      <span>{ch.num === 8 ? '第8–9章' : `第${ch.num}章`} {ch.title}</span>
+                      <span className="chip__count num">{chCountMap.get(ch.id)}</span>
+                    </button>
+                  ))}
+              </ScrollStrip>
+            )}
+          </section>
+        );
+      })()}
 
       {/* Mode A2: Standard 100-Point GDUT Exam Panel */}
       {bankTab === 'exam100' && (
@@ -3071,6 +3251,11 @@ export function MockExamBank({
                         </span>
                       )}
                       <span className="badge badge--accent">{activeDeckInfo.title}</span>
+                      {currentQ.isTeacherPicked && (
+                        <span className="badge badge--warning">
+                          ★ {currentQ.teacherPickBadge ?? '老师勾画必考'}
+                        </span>
+                      )}
                       <span className="badge num">第 {currentRound} 轮</span>
                       <span className="badge">{currentQ.type}</span>
                       {(currentQ.answerKeys?.length ?? 0) > 1 && (
@@ -3926,6 +4111,11 @@ export function MockExamBank({
                   <div className="browse-card-head">
                     <div className="badge-row">
                       <span className="badge badge--accent num">{q.id}</span>
+                      {q.isTeacherPicked && (
+                        <span className="badge badge--warning">
+                          ★ {q.teacherPickBadge ?? '老师勾画'}
+                        </span>
+                      )}
                       <span className="badge">{q.type}</span>
                       <span className="badge">{q.sourceLabel}</span>
                       {q.answerKeys && (

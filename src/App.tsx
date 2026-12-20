@@ -210,7 +210,27 @@ function readUrlParams() {
     rawTab === 'notes'
       ? rawTab
       : undefined;
-  return { view, chapter, card, problem, mode, topic, spec, formulasSub, cramCat, readerTab };
+  const mockTab:
+    | 'paper'
+    | 'teacher'
+    | 'exam100'
+    | 'custom'
+    | 'srs'
+    | 'wrong'
+    | 'bookmark'
+    | 'browse'
+    | undefined =
+    rawTab === 'paper' ||
+    rawTab === 'teacher' ||
+    rawTab === 'exam100' ||
+    rawTab === 'custom' ||
+    rawTab === 'srs' ||
+    rawTab === 'wrong' ||
+    rawTab === 'bookmark' ||
+    rawTab === 'browse'
+      ? rawTab
+      : undefined;
+  return { view, chapter, card, problem, mode, topic, spec, formulasSub, cramCat, readerTab, mockTab };
 }
 
 function loadUserState(): UserAnnotationState {
@@ -368,8 +388,8 @@ export default function App() {
   const [mockSeedPaperId, setMockSeedPaperId] = useState<number | undefined>(undefined);
   const [mockSeedQuestionIdx, setMockSeedQuestionIdx] = useState<number | undefined>(undefined);
   const [mockSeedTab, setMockSeedTab] = useState<
-    'paper' | 'custom' | 'srs' | 'wrong' | 'bookmark' | 'browse' | undefined
-  >(undefined);
+    'paper' | 'teacher' | 'exam100' | 'custom' | 'srs' | 'wrong' | 'bookmark' | 'browse' | undefined
+  >(initial.mockTab);
   const [mockJumpNonce, setMockJumpNonce] = useState<number>(0);
 
   // Lazy-loaded datasets (cached in IndexedDB)
@@ -1498,6 +1518,17 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const handleJumpToTeacherPicked = useCallback(() => {
+    setExternalDrill(null);
+    setMockSeedChapter(undefined);
+    setMockSeedPaperId(undefined);
+    setMockSeedQuestionIdx(undefined);
+    setMockSeedTab('teacher');
+    setMockJumpNonce((n) => n + 1);
+    setActiveView('mockbank');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const handleOpenFormulasView = useCallback((sub: FormulasSubTab, topicId?: string) => {
     setFormulasSubTab(sub);
     if (topicId) setSelectedSpecialTopicId(topicId);
@@ -1963,6 +1994,7 @@ export default function App() {
                 onJumpToSrsReview={handleJumpToSrsReview}
                 onJumpToReaderDoc={handleJumpToReaderDoc}
                 onJumpToMaterials={handleJumpToMaterials}
+                onJumpToTeacherPicked={handleJumpToTeacherPicked}
                 onSelectMindMapNode={handleSelectMindMapNode}
                 onOpenPptRef={handleOpenPptRef}
                 onOpenPdf={handleOpenPdf}
