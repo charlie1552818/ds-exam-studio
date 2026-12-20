@@ -448,6 +448,7 @@ export function MockExamBank({
   const [showDashboard, setShowDashboard] = useState<boolean>(
     () => practiceState.paperSubmissions.length > 0,
   );
+  const [paperGridOpen, setPaperGridOpen] = useState<boolean>(true);
   const [lastSubmission, setLastSubmission] = useState<MockPaperSubmission | null>(null);
   const [lastSubmissionElapsedSec, setLastSubmissionElapsedSec] = useState<number | null>(null);
   const [expandedSubId, setExpandedSubId] = useState<string | null>(null);
@@ -2241,163 +2242,65 @@ export function MockExamBank({
     <div className="mock-page">
       <ToastNotice message={toastMsg} />
 
-      {/* Page Header */}
-      <header className="page-header">
-        <div className="page-header__main">
-          <h1>在线刷题</h1>
-          <p className="page-header__sub">
-            {dataset.papers.length} 套完整试卷共 {dataset.summary.totalQuestions} 题（
-            {dataset.summary.gradableCount} 道自动判分 · {dataset.summary.errataCount} 处原卷勘误），支持多轮重刷与错题消灭。
-          </p>
-        </div>
-        <div className="page-header__meta">
-          <button
-            type="button"
-            className="btn btn--secondary btn--sm"
-            onClick={() => setShowDashboard((v) => !v)}
-          >
-            <TrendingUp size={14} aria-hidden="true" />
-            <span>{showDashboard ? '收起曲线' : `正确率曲线（${dashboardStats.totalRounds}）`}</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn--secondary btn--sm"
-            onClick={handleExportWrongBook}
-            title="将当前错题本按章节整理为 Markdown 文档下载"
-          >
-            <FileDown size={14} aria-hidden="true" />
-            <span>导出错题 (.md)</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn--secondary btn--sm"
-            onClick={handleExportBackup}
-            title="导出本地刷题进度与错题记录"
-          >
-            <Download size={14} aria-hidden="true" />
-            <span>导出进度</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn--secondary btn--sm"
-            onClick={() => fileInputRef.current?.click()}
-            title="导入之前导出的 JSON 进度备份"
-          >
-            <Upload size={14} aria-hidden="true" />
-            <span>导入备份</span>
-          </button>
-          <UsageTipPopover
-            summary="支持「即时判分」和「整卷模考」双模式；键盘 A–D 或 1–4 可快速作答，← / → 切换上一题与下一题。即时模式下答错会自动在文末追加「原题重刷 + 同考点强化」，支持 100 分全真组卷与一键导出。"
-          />
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json"
-            className="visually-hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) handleImportFile(f);
-              e.target.value = '';
-            }}
-          />
-        </div>
-      </header>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="application/json"
+        className="visually-hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleImportFile(f);
+          e.target.value = '';
+        }}
+      />
 
-      {/* First-visit Slim Bar OR Full 5-KPI + Chart Dashboard */}
-      {dashboardStats.totalRounds === 0 && !showDashboard ? (
-        <div className="slim-stats-bar" aria-label="刷题进度摘要">
-          <div className="slim-stats-bar__info num">
-            <TrendingUp size={15} aria-hidden="true" />
-            <span>
-              已刷覆盖 <strong>{dashboardStats.totalAttemptedUnique}</strong> /{' '}
-              <strong>{dataset.summary.totalQuestions}</strong> 题 · 错题本{' '}
-              <strong>{wrongQuestions.length}</strong> 题
-              {srsDueQuestions.length > 0 ? ` · 今日待复习 ${srsDueQuestions.length} 题` : ''}
-            </span>
-          </div>
-          <div className="btn-group">
-            {resumeState.paperId &&
-              (resumeState.paperId !== selectedPaperId || bankTab !== 'paper') && (
-                <button
-                  type="button"
-                  className="btn btn--secondary btn--xs"
-                  onClick={() => {
-                    setBankTab('paper');
-                    setSelectedPaperId(resumeState.paperId!);
-                    setCurIndex(resumeState.questionIdx ?? 0);
-                  }}
-                >
-                  继续上次（套卷 {resumeState.paperId}）
-                </button>
-              )}
-            <button
-              type="button"
-              className="btn btn--ghost btn--xs"
-              onClick={() => setShowDashboard(true)}
-            >
-              展开统计与走势图
-            </button>
-          </div>
+      {/* Optics-Style 5-Card Architectural KPI Strip */}
+      <section className="optics-kpi-grid" aria-label="刷题进度统计">
+        <div className="optics-kpi-card">
+          <span className="optics-kpi-card__label">题库总规模</span>
+          <strong className="optics-kpi-card__val mono">{dataset.summary.totalQuestions}</strong>
+          <span className="optics-kpi-card__sub">
+            {dataset.papers.length} 套卷 · 自动判分 {dataset.summary.gradableCount} 题
+          </span>
         </div>
-      ) : (
+        <div className="optics-kpi-card">
+          <span className="optics-kpi-card__label">已练习进度</span>
+          <strong className="optics-kpi-card__val mono">
+            {dashboardStats.totalAttemptedUnique} / {dataset.summary.totalQuestions}
+          </strong>
+          <span className="optics-kpi-card__sub">
+            完成率 {Math.round((dashboardStats.totalAttemptedUnique / Math.max(1, dataset.summary.totalQuestions)) * 100)}% · 已交 {dashboardStats.totalRounds} 轮
+          </span>
+        </div>
+        <div className="optics-kpi-card">
+          <span className="optics-kpi-card__label">最近与最高正确率</span>
+          <strong className="optics-kpi-card__val mono">
+            {dashboardStats.latestAcc !== null ? `${dashboardStats.latestAcc}%` : '—'}
+          </strong>
+          <span className="optics-kpi-card__sub">
+            {dashboardStats.avgAcc !== null
+              ? `均 ${dashboardStats.avgAcc}% · 最高 ${dashboardStats.bestAcc}%`
+              : '完成首轮交卷后记录走势'}
+          </span>
+        </div>
+        <div className="optics-kpi-card">
+          <span className="optics-kpi-card__label">错题与待复习</span>
+          <strong className="optics-kpi-card__val mono">{wrongQuestions.length}</strong>
+          <span className="optics-kpi-card__sub">
+            SRS 到期 {srsDueQuestions.length} 题 · 收藏 {bookmarkedQuestions.length} 题
+          </span>
+        </div>
+        <div className="optics-kpi-card">
+          <span className="optics-kpi-card__label">老师勾画与勘误</span>
+          <strong className="optics-kpi-card__val mono">{teacherPools.all.length}</strong>
+          <span className="optics-kpi-card__sub">
+            含 {dataset.summary.errataCount} 处原卷勘误 · 教材/PPT 直连
+          </span>
+        </div>
+      </section>
+
+      {showDashboard && (
         <section className="dashboard-panel" aria-label="刷题统计与正确率走势">
-        <div className="kpi-grid kpi-grid--5">
-          <div className="kpi-tile">
-            <span className="kpi-tile__icon kpi-tile__icon--info" aria-hidden="true">
-              <ClipboardCheck size={18} />
-            </span>
-            <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">
-                {dashboardStats.totalAttemptedUnique} / {dataset.summary.totalQuestions}
-              </span>
-              <span className="kpi-tile__label">已刷总覆盖</span>
-            </div>
-          </div>
-          <div className="kpi-tile">
-            <span className="kpi-tile__icon kpi-tile__icon--accent" aria-hidden="true">
-              <Layers size={18} />
-            </span>
-            <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">{dashboardStats.totalRounds}</span>
-              <span className="kpi-tile__label">已交卷刷题轮次</span>
-            </div>
-          </div>
-          <div className="kpi-tile">
-            <span className="kpi-tile__icon kpi-tile__icon--success" aria-hidden="true">
-              <CheckCircle2 size={18} />
-            </span>
-            <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">
-                {dashboardStats.latestAcc !== null ? `${dashboardStats.latestAcc}%` : '—'}
-              </span>
-              <span className="kpi-tile__label">最近一次正确率</span>
-            </div>
-          </div>
-          <div className="kpi-tile">
-            <span className="kpi-tile__icon kpi-tile__icon--info" aria-hidden="true">
-              <TrendingUp size={18} />
-            </span>
-            <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">
-                {dashboardStats.avgAcc !== null
-                  ? `${dashboardStats.avgAcc}% / ${dashboardStats.bestAcc}%`
-                  : '—'}
-              </span>
-              <span className="kpi-tile__label">历史平均 / 最高</span>
-            </div>
-          </div>
-          <div className="kpi-tile">
-            <span className="kpi-tile__icon kpi-tile__icon--warn" aria-hidden="true">
-              <AlertTriangle size={18} />
-            </span>
-            <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">{wrongQuestions.length}</span>
-              <span className="kpi-tile__label">当前错题本待消灭</span>
-            </div>
-          </div>
-        </div>
-
-        {showDashboard && (
           <div className="dashboard-panel__chart">
             <AccuracyTrendChart
               submissions={practiceState.paperSubmissions}
@@ -2559,20 +2462,19 @@ export function MockExamBank({
               </div>
             )}
           </div>
-        )}
         </section>
       )}
 
-      {/* Underline Sub-tabs + Mode Segmented Control */}
-      <div className="subtabs-bar" ref={quizAreaRef}>
-        <ScrollStrip role="tablist" ariaLabel="刷题入口模式" className="underline-tabs-strip">
+      {/* Unified Framed Sub-Tab & Controls Panel (matching optics-study-studio) */}
+      <section className="optics-bank-toolbar" ref={quizAreaRef} aria-label="刷题模式与操作栏">
+        <div className="optics-subtab-bar" role="tablist" aria-label="刷题入口模式">
           {(
             [
-              ['paper', '按套卷刷题', dataset.papers.length],
-              ['teacher', '★ 老师勾画题', teacherPools.all.length],
-              ['exam100', '考场100分组卷', 26],
-              ['custom', '自由组卷冲刺', null],
-              ['srs', '今日复习', srsDueQuestions.length],
+              ['paper', '套卷刷题', dataset.papers.length],
+              ['teacher', '★ 老师勾画', teacherPools.all.length],
+              ['exam100', '100分全真卷', 26],
+              ['custom', '自由组卷', null],
+              ['srs', 'SRS 复习', srsDueQuestions.length],
               ['wrong', '错题本', wrongQuestions.length],
               ['bookmark', '收藏夹', bookmarkedQuestions.length],
               ['browse', '全库检索', dataset.summary.totalQuestions],
@@ -2582,7 +2484,7 @@ export function MockExamBank({
               key={id}
               type="button"
               role="tab"
-              className="underline-tab"
+              className={bankTab === id ? 'optics-subtab optics-subtab--active' : 'optics-subtab'}
               aria-selected={bankTab === id}
               onClick={() => {
                 setBankTab(id);
@@ -2595,93 +2497,213 @@ export function MockExamBank({
               }}
             >
               <span>{label}</span>
-              {count !== null && <span className="underline-tab__count num">{count}</span>}
+              {count !== null && <span className="optics-pill-num mono">{count}</span>}
             </button>
           ))}
-        </ScrollStrip>
+        </div>
 
-        {bankTab !== 'browse' && (
-          <div className="segmented" role="group" aria-label="判分方式">
-            <button
-              type="button"
-              className="segmented__btn"
-              aria-pressed={quizRuleMode === 'instant'}
-              onClick={() => setQuizRuleMode('instant')}
-            >
-              即时判分
-            </button>
-            <button
-              type="button"
-              className="segmented__btn"
-              aria-pressed={quizRuleMode === 'exam'}
-              onClick={() => setQuizRuleMode('exam')}
-            >
-              整卷模考
-            </button>
-          </div>
-        )}
-      </div>
+        <div className="optics-toolbar-right">
+          {bankTab !== 'browse' && (
+            <div className="segmented" role="group" aria-label="判分方式">
+              <button
+                type="button"
+                className="segmented__btn"
+                aria-pressed={quizRuleMode === 'instant'}
+                onClick={() => setQuizRuleMode('instant')}
+              >
+                即时判分
+              </button>
+              <button
+                type="button"
+                className="segmented__btn"
+                aria-pressed={quizRuleMode === 'exam'}
+                onClick={() => setQuizRuleMode('exam')}
+              >
+                整卷模考
+              </button>
+            </div>
+          )}
 
-      {/* Mode A: Paper Selector with Prev/Next Buttons + Direct In-Site Source PDF */}
+          <button
+            type="button"
+            className={showDashboard ? 'btn btn--primary btn--sm' : 'btn btn--secondary btn--sm'}
+            onClick={() => setShowDashboard((v) => !v)}
+          >
+            <TrendingUp size={14} aria-hidden="true" />
+            <span>{showDashboard ? '收起走势' : `走势 (${dashboardStats.totalRounds})`}</span>
+          </button>
+
+          {resumeState.paperId &&
+            (resumeState.paperId !== selectedPaperId || bankTab !== 'paper') && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => {
+                  setBankTab('paper');
+                  setSelectedPaperId(resumeState.paperId!);
+                  setCurIndex(resumeState.questionIdx ?? 0);
+                }}
+              >
+                继续套卷 {resumeState.paperId}
+              </button>
+            )}
+
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={handleExportWrongBook}
+            title="导出错题本 Markdown"
+          >
+            <FileDown size={14} aria-hidden="true" />
+            <span>错题导出</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={handleExportBackup}
+            title="导出本地进度备份 JSON"
+          >
+            <Download size={14} aria-hidden="true" />
+            <span>导出进度</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => fileInputRef.current?.click()}
+            title="导入本地进度备份 JSON"
+          >
+            <Upload size={14} aria-hidden="true" />
+            <span>导入进度</span>
+          </button>
+          <UsageTipPopover summary="支持即时判分与整卷模考双模式，键盘 A–D 或 1–4 可快速作答，左右方向键切题。答错自动在文末追加原题重刷与同考点强化题。" />
+        </div>
+      </section>
+
+      {/* Mode A: Architectural Paper Selector Grid + Quick Prev/Next & Source PDF */}
       {bankTab === 'paper' && (
-        <div className="paper-picker-bar">
-          <div className="paper-picker-nav">
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm paper-picker-nav__step"
-              disabled={!paperNavInfo.prevPaper}
-              title={paperNavInfo.prevPaper ? `切到上一套：${paperNavInfo.prevPaper.title}` : '已是第一套'}
-              onClick={() => {
-                if (!paperNavInfo.prevPaper) return;
-                setSelectedPaperId(paperNavInfo.prevPaper.id);
-                setCurIndex(0);
-                setLastSubmission(null);
-              }}
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              <span>上一套</span>
-            </button>
-            <div className="paper-picker-bar__combo">
-              <PaperCombobox
-                papers={dataset.papers}
-                selectedPaperId={selectedPaperId}
-                paperRounds={practiceState.paperRounds}
-                onSelectPaper={(id) => {
-                  setSelectedPaperId(id);
+        <section className="optics-paper-panel" aria-label="套卷选择与进度面板">
+          <div className="optics-paper-bar">
+            <div className="paper-picker-nav">
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm paper-picker-nav__step"
+                disabled={!paperNavInfo.prevPaper}
+                title={paperNavInfo.prevPaper ? `切到上一套：${paperNavInfo.prevPaper.title}` : '已是第一套'}
+                onClick={() => {
+                  if (!paperNavInfo.prevPaper) return;
+                  setSelectedPaperId(paperNavInfo.prevPaper.id);
                   setCurIndex(0);
                   setLastSubmission(null);
                 }}
-              />
+              >
+                <ArrowLeft size={14} aria-hidden="true" />
+                <span>上一套</span>
+              </button>
+              <div className="paper-picker-bar__combo">
+                <PaperCombobox
+                  papers={dataset.papers}
+                  selectedPaperId={selectedPaperId}
+                  paperRounds={practiceState.paperRounds}
+                  onSelectPaper={(id) => {
+                    setSelectedPaperId(id);
+                    setCurIndex(0);
+                    setLastSubmission(null);
+                  }}
+                />
+              </div>
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm paper-picker-nav__step"
+                disabled={!paperNavInfo.nextPaper}
+                title={paperNavInfo.nextPaper ? `切到下一套：${paperNavInfo.nextPaper.title}` : '已是最后一套'}
+                onClick={() => {
+                  if (!paperNavInfo.nextPaper) return;
+                  setSelectedPaperId(paperNavInfo.nextPaper.id);
+                  setCurIndex(0);
+                  setLastSubmission(null);
+                }}
+              >
+                <span>下一套</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </button>
             </div>
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm paper-picker-nav__step"
-              disabled={!paperNavInfo.nextPaper}
-              title={paperNavInfo.nextPaper ? `切到下一套：${paperNavInfo.nextPaper.title}` : '已是最后一套'}
-              onClick={() => {
-                if (!paperNavInfo.nextPaper) return;
-                setSelectedPaperId(paperNavInfo.nextPaper.id);
-                setCurIndex(0);
-                setLastSubmission(null);
-              }}
-            >
-              <span>下一套</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
+
+            <div className="btn-group">
+              {paperNavInfo.pdfTarget && (
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => onOpenPdf(paperNavInfo.pdfTarget!)}
+                  title={`站内翻阅：${paperNavInfo.pdfTarget.title}`}
+                >
+                  <FileText size={14} aria-hidden="true" />
+                  <span>查看原卷 PDF</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className={paperGridOpen ? 'btn btn--primary btn--sm' : 'btn btn--secondary btn--sm'}
+                onClick={() => setPaperGridOpen((v) => !v)}
+              >
+                <Grid2x2 size={14} aria-hidden="true" />
+                <span>{paperGridOpen ? '收起套卷网格' : `展开 ${dataset.papers.length} 套卷网格`}</span>
+              </button>
+            </div>
           </div>
 
-          {paperNavInfo.pdfTarget && (
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
-              onClick={() => onOpenPdf(paperNavInfo.pdfTarget!)}
-              title={`站内翻阅：${paperNavInfo.pdfTarget.title}`}
-            >
-              <FileText size={14} aria-hidden="true" />
-              <span>查看本套原卷/课件 PDF</span>
-            </button>
+          {paperGridOpen && (
+            <div className="optics-paper-grid" role="list" aria-label="全部套卷卡片列表">
+              {dataset.papers.map((paper) => {
+                const pqs = paper.questionIds
+                  .map((id) => qById.get(id))
+                  .filter((q): q is MockQuestion => Boolean(q));
+                const done = pqs.filter(
+                  (q) =>
+                    Boolean(practiceState.doneKeys[q.dedupeKey]) ||
+                    Boolean(practiceState.submittedKeys[q.dedupeKey]) ||
+                    Boolean(practiceState.selfRatings[q.dedupeKey]),
+                ).length;
+                const pct = Math.round((done / Math.max(1, paper.questionCount)) * 100);
+                const active = paper.id === selectedPaperId;
+                const round = practiceState.paperRounds[paper.id] ?? 1;
+                return (
+                  <button
+                    key={paper.id}
+                    type="button"
+                    role="listitem"
+                    className={
+                      active ? 'optics-paper-card optics-paper-card--active' : 'optics-paper-card'
+                    }
+                    onClick={() => {
+                      setSelectedPaperId(paper.id);
+                      setCurIndex(0);
+                      setLastSubmission(null);
+                    }}
+                  >
+                    <div className="optics-paper-card__top">
+                      <span className="optics-paper-card__code mono">
+                        PAPER {String(paper.id).padStart(2, '0')}
+                      </span>
+                      <span className="optics-paper-card__tag mono">
+                        第 {round} 轮 · {paper.typeSummary}
+                      </span>
+                    </div>
+                    <strong className="optics-paper-card__title">{paper.title}</strong>
+                    <div className="optics-paper-card__foot mono">
+                      <span>
+                        {done}/{paper.questionCount} 题
+                      </span>
+                      <span>{pct}%</span>
+                    </div>
+                    <div className="optics-paper-card__bar">
+                      <div className="optics-paper-card__fill" style={{ width: `${pct}%` }} />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           )}
-        </div>
+        </section>
       )}
 
       {/* Mode A1: Dedicated Teacher-Picked Homework & PPT End-of-Chapter Panel */}
@@ -3667,74 +3689,113 @@ export function MockExamBank({
                     );
                   })()}
 
-                  {/* Source Chips, Deep Walkthrough Link & AI Tutor Prompt Copy */}
-                  <div className="source-chip-row">
-                    <span className="source-chip-row__label">溯源与工具：</span>
-                    {currentQ.sourcePdf && (
-                      <button
-                        type="button"
-                        className="source-chip source-chip--muted"
-                        onClick={() =>
-                          onOpenPdf({
-                            kind: 'pdf',
-                            pdfUrl: currentQ.sourcePdf!.pdfUrl,
-                            title: currentQ.sourceLabel ?? currentQ.sourcePdf!.docFile,
-                            subtitle: currentQ.sourcePdf!.docFile,
-                            pageNum: currentQ.sourcePdf!.pageNum,
-                            totalPages: currentQ.sourcePdf!.totalPages,
-                          })
-                        }
-                      >
-                        <FileText size={13} aria-hidden="true" />
-                        <span>原卷 PDF P{currentQ.sourcePdf.pageNum}</span>
-                      </button>
-                    )}
-                    {currentQ.pptAnchors?.slice(0, 1).map((pa) => (
-                      <button
-                        key={pa.pptId}
-                        type="button"
-                        className="source-chip"
-                        onClick={() => onOpenPptRef(pa.docFile, pa.slideNum)}
-                      >
-                        <Presentation size={13} aria-hidden="true" />
-                        <span>
-                          PPT {pa.title.slice(0, 14)}（P{pa.slideNum}）
-                        </span>
-                      </button>
-                    ))}
-                    {currentQ.anchors.slice(0, 1).map((a) => (
-                      <button
-                        key={a.corpusId}
-                        type="button"
-                        className="source-chip source-chip--muted"
-                        onClick={() => onOpenContext(a.corpusId)}
-                      >
-                        <BookOpen size={13} aria-hidden="true" />
-                        <span>
-                          教材 {a.section.slice(0, 14)} {a.page}
-                        </span>
-                      </button>
-                    ))}
-                    {currentQ.relatedProblemId && (
+                  {/* Structured Provenance Card Grid (matching optics-study-studio) */}
+                  <div className="optics-prov-box">
+                    <div className="optics-prov-box__head">
+                      <span className="optics-prov-box__title">
+                        <BookOpen size={14} aria-hidden="true" />
+                        <span>原卷 · 课件 PPT · 教材精准溯源</span>
+                      </span>
                       <button
                         type="button"
                         className="btn btn--secondary btn--xs"
-                        onClick={() => onJumpToDeepProblem(currentQ.relatedProblemId!)}
+                        onClick={() => void handleCopyTutorPrompt()}
+                        title="复制结构化题干、选项与教材出处提问词"
                       >
-                        <ClipboardCheck size={13} aria-hidden="true" />
-                        <span>打开本题深度精讲</span>
-                        <ArrowUpRight size={13} aria-hidden="true" />
+                        <Copy size={12} aria-hidden="true" />
+                        <span>复制精讲提问词</span>
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn--secondary btn--xs"
-                      onClick={() => void handleCopyTutorPrompt()}
-                      title="复制结构化题干、选项与教材出处提问词，直接粘贴给 AI 深度讲透"
-                    >
-                      <Copy size={13} aria-hidden="true" />
-                      <span>复制精讲提问词</span>
-                    </button>
+                    </div>
+
+                    <div className="optics-prov-grid">
+                      {currentQ.sourcePdf && (
+                        <div className="optics-prov-card">
+                          <div className="optics-prov-card__top">
+                            <span className="optics-role-chip optics-role-chip--pdf">原卷 PDF</span>
+                            <span className="mono">
+                              p.{currentQ.sourcePdf.pageNum} / {currentQ.sourcePdf.totalPages}
+                            </span>
+                          </div>
+                          <div className="optics-prov-card__title">
+                            {currentQ.sourceLabel ?? currentQ.sourcePdf.docFile}
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn--primary btn--xs"
+                            onClick={() =>
+                              onOpenPdf({
+                                kind: 'pdf',
+                                pdfUrl: currentQ.sourcePdf!.pdfUrl,
+                                title: currentQ.sourceLabel ?? currentQ.sourcePdf!.docFile,
+                                subtitle: currentQ.sourcePdf!.docFile,
+                                pageNum: currentQ.sourcePdf!.pageNum,
+                                totalPages: currentQ.sourcePdf!.totalPages,
+                              })
+                            }
+                          >
+                            <FileText size={12} aria-hidden="true" />
+                            <span>打开原卷第 {currentQ.sourcePdf.pageNum} 页</span>
+                          </button>
+                        </div>
+                      )}
+
+                      {currentQ.pptAnchors?.slice(0, 2).map((pa) => (
+                        <div key={pa.pptId} className="optics-prov-card">
+                          <div className="optics-prov-card__top">
+                            <span className="optics-role-chip optics-role-chip--ppt">课件 PPT</span>
+                            <span className="mono">P{pa.slideNum}</span>
+                          </div>
+                          <div className="optics-prov-card__title">{pa.title}</div>
+                          <button
+                            type="button"
+                            className="btn btn--secondary btn--xs"
+                            onClick={() => onOpenPptRef(pa.docFile, pa.slideNum)}
+                          >
+                            <Presentation size={12} aria-hidden="true" />
+                            <span>直达 PPT 第 {pa.slideNum} 页</span>
+                          </button>
+                        </div>
+                      ))}
+
+                      {currentQ.anchors.slice(0, 2).map((a) => (
+                        <div key={a.corpusId} className="optics-prov-card">
+                          <div className="optics-prov-card__top">
+                            <span className="optics-role-chip optics-role-chip--book">教材原文</span>
+                            <span className="mono">{a.page}</span>
+                          </div>
+                          <div className="optics-prov-card__title">
+                            {a.chapter} · {a.section}
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn--secondary btn--xs"
+                            onClick={() => onOpenContext(a.corpusId)}
+                          >
+                            <BookOpen size={12} aria-hidden="true" />
+                            <span>打开教材上下文</span>
+                          </button>
+                        </div>
+                      ))}
+
+                      {currentQ.relatedProblemId && (
+                        <div className="optics-prov-card">
+                          <div className="optics-prov-card__top">
+                            <span className="optics-role-chip optics-role-chip--deep">真题精讲</span>
+                            <span className="mono">{currentQ.relatedProblemId}</span>
+                          </div>
+                          <div className="optics-prov-card__title">广工 A 卷分步精讲与考场标答</div>
+                          <button
+                            type="button"
+                            className="btn btn--secondary btn--xs"
+                            onClick={() => onJumpToDeepProblem(currentQ.relatedProblemId!)}
+                          >
+                            <ClipboardCheck size={12} aria-hidden="true" />
+                            <span>打开深度精讲</span>
+                            <ArrowUpRight size={12} aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {/* Per-question Attempt History (Default Collapsed Anti-Spoiler) */}

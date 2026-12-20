@@ -2,7 +2,6 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react
 import {
   BookOpen,
   ClipboardCheck,
-  CloudMoon,
   FileText,
   Flame,
   Keyboard,
@@ -13,7 +12,6 @@ import {
   Search,
   Sigma,
   Sun,
-  Waves,
   X,
 } from 'lucide-react';
 import { STUDY_INDEX } from './data/studyIndex.generated';
@@ -56,7 +54,6 @@ import type { BackupMetaState } from './utils/backupMeta';
 import { loadExamDate, saveExamDate } from './utils/examPlanStore';
 import { isWeChatBrowser } from './utils/wechat';
 import {
-  THEME_CYCLE,
   THEME_META,
   cycleThemeManually,
   loadEffectiveTheme,
@@ -424,7 +421,7 @@ export default function App() {
   const inWeChat = useMemo(() => isWeChatBrowser(), []);
   const [wechatDismissed, setWechatDismissed] = useState(false);
 
-  // Sync data-theme + meta theme-color across all 4 UI modes
+  // Sync data-theme + meta theme-color across Light & Dark paper modes
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -433,62 +430,12 @@ export default function App() {
     }
   }, [theme]);
 
-  // Automatic Beijing-time (UTC+8) UI schedule watcher (every 20s + on tab visibility return)
-  useEffect(() => {
-    const syncByBeijingClock = () => {
-      const next = loadEffectiveTheme();
-      setThemeState((prev) => {
-        if (prev.theme !== next.theme) {
-          const root = document.documentElement;
-          root.classList.add('theme-switching');
-          root.setAttribute('data-theme', next.theme);
-          window.requestAnimationFrame(() => {
-            window.requestAnimationFrame(() => {
-              root.classList.remove('theme-switching');
-            });
-          });
-          setGlobalToast(
-            `北京时间 ${next.scheduled.timeLabel}（${next.scheduled.slotLabel}），已自动切换至：${THEME_META[next.theme].label}`,
-          );
-          window.setTimeout(() => setGlobalToast(null), 3000);
-          return next;
-        }
-        if (
-          prev.isManual !== next.isManual ||
-          prev.scheduled.slotKey !== next.scheduled.slotKey ||
-          prev.scheduled.timeLabel !== next.scheduled.timeLabel
-        ) {
-          return next;
-        }
-        return prev;
-      });
-    };
-
-    const timerId = window.setInterval(syncByBeijingClock, 20000);
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        syncByBeijingClock();
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      window.clearInterval(timerId);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, []);
-
   const handleToggleTheme = useCallback(() => {
     const root = document.documentElement;
     root.classList.add('theme-switching');
     const next = cycleThemeManually(themeState.theme);
     root.setAttribute('data-theme', next.theme);
     setThemeState(next);
-    setGlobalToast(
-      next.isManual
-        ? `已手动切换至：${THEME_META[next.theme].label}（当前时段内有效，下一北京时间时段自动恢复）`
-        : `已恢复当前北京时间自动主题：${THEME_META[next.theme].label}`,
-    );
-    window.setTimeout(() => setGlobalToast(null), 2600);
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         root.classList.remove('theme-switching');
@@ -1745,19 +1692,13 @@ export default function App() {
               setActiveView('framework');
             }}
           >
-            <span className="brand__mark" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="3" width="7" height="7" fill="currentColor" />
-                <rect x="14" y="3" width="7" height="7" stroke="currentColor" strokeWidth="2" />
-                <rect x="3" y="14" width="7" height="7" stroke="currentColor" strokeWidth="2" />
-                <path
-                  d="M10 6.5h4M6.5 10v4M17.5 10v7.5H10"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-              </svg>
+            <span className="brand-stamp" aria-hidden="true">
+              DS
             </span>
-            <span className="brand__name">数据结构工作台</span>
+            <span className="brand-copy">
+              <span className="brand__name">数据结构工作台</span>
+              <span className="brand-sub">DS Exam Studio · GDUT</span>
+            </span>
           </a>
 
           <nav className="primary-tabs" role="tablist" aria-label="复习工作台主视图">
@@ -1838,36 +1779,19 @@ export default function App() {
               <Keyboard size={16} aria-hidden="true" />
             </button>
 
-            {(() => {
-              const nextTheme =
-                THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length];
-              const sch = themeState.scheduled;
-              const modeHint = themeState.isManual
-                ? `手动覆盖中（当前北京时间 ${sch.timeLabel} · ${sch.slotLabel}）`
-                : `按北京时间 ${sch.timeLabel} 自动生效（${sch.slotLabel}）`;
-              const pairHint = `今日白天随机：上午${THEME_META[sch.amTheme].short} / 下午${THEME_META[sch.pmTheme].short} · 午休海岸夜 · 夜晚直角黑夜`;
-              const fullTitle = `当前：${THEME_META[theme].label} · ${modeHint} · ${pairHint} · 点击切换至「${THEME_META[nextTheme].short}」`;
-              return (
-                <button
-                  type="button"
-                  className="theme-cycle-btn"
-                  onClick={handleToggleTheme}
-                  aria-label={fullTitle}
-                  title={fullTitle}
-                >
-                  {theme === 'suncoast' ? (
-                    <Waves size={16} aria-hidden="true" />
-                  ) : theme === 'suncoast-dark' ? (
-                    <CloudMoon size={16} aria-hidden="true" />
-                  ) : theme === 'light' ? (
-                    <Sun size={16} aria-hidden="true" />
-                  ) : (
-                    <Moon size={16} aria-hidden="true" />
-                  )}
-                  <span className="theme-cycle-btn__label">{THEME_META[theme].short}</span>
-                </button>
-              );
-            })()}
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={handleToggleTheme}
+              aria-label={theme === 'dark' ? '切换浅色纸面模式' : '切换深色炭纸模式'}
+              title={theme === 'dark' ? '切换浅色纸面模式' : '切换深色炭纸模式'}
+            >
+              {theme === 'dark' ? (
+                <Sun size={16} aria-hidden="true" />
+              ) : (
+                <Moon size={16} aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
       </header>
