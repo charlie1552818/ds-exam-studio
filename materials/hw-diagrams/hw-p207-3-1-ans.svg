@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 408" width="800" height="408" role="img" aria-label="3个结点的树与二叉树所有形态">
+  <rect x="0" y="0" width="800" height="408" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="798" height="406" fill="none" stroke="#D8D2C5" stroke-width="1.2"/>
+  <style>
+    .title { font-family: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size: 14px; font-weight: 700; fill: #18181B; }
+    .sub { font-family: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size: 12px; font-weight: 600; fill: #52525B; }
+    .lbl { font-family: 'JetBrains Mono',monospace; font-size: 13px; font-weight: 700; fill: #18181B; text-anchor: middle; dominant-baseline: central; }
+    .cap { font-family: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size: 11.5px; font-weight: 600; fill: #3F3F46; text-anchor: middle; }
+    .edge { stroke: #27272A; stroke-width: 1.7; fill: none; }
+    .edge-r { stroke: #B45309; stroke-width: 1.7; stroke-dasharray: 4 3; fill: none; }
+    .node { fill: #FFFDF8; stroke: #18181B; stroke-width: 1.7; }
+    .node-root { fill: #FEF3C7; stroke: #B45309; stroke-width: 1.9; }
+    .panel { fill: #FAFAF8; stroke: #E4E4E7; stroke-width: 1; }
+  </style>
+  <text x="20" y="28" class="title">教材 P207 习题 6 · 3-1 标准答案图示</text>
+  <rect x="18" y="42" width="764" height="150" class="panel"/>
+  <text x="30" y="64" class="sub">一、具有 3 个结点的普通树：共 2 种不同形态（不区分左右顺序）</text>
+  <line x1="210" y1="92" x2="210" y2="132" class="edge"/>
+  <line x1="210" y1="132" x2="210" y2="170" class="edge"/>
+  <circle cx="210" cy="92" r="13" class="node-root"/>
+  <text x="210" y="92" class="lbl">A</text>
+  <circle cx="210" cy="132" r="13" class="node"/>
+  <text x="210" y="132" class="lbl">B</text>
+  <circle cx="210" cy="170" r="13" class="node"/>
+  <text x="210" y="170" class="lbl">C</text>
+  <text x="210" y="186" class="cap">形态 (1)：3 层链状树</text>
+  <line x1="560" y1="98" x2="520" y2="152" class="edge"/>
+  <line x1="560" y1="98" x2="600" y2="152" class="edge"/>
+  <circle cx="560" cy="98" r="13" class="node-root"/>
+  <text x="560" y="98" class="lbl">A</text>
+  <circle cx="520" cy="152" r="13" class="node"/>
+  <text x="520" y="152" class="lbl">B</text>
+  <circle cx="600" cy="152" r="13" class="node"/>
+  <text x="600" y="152" class="lbl">C</text>
+  <text x="560" y="186" class="cap">形态 (2)：2 层分叉树（根有 2 孩子）</text>
+  <rect x="18" y="206" width="764" height="186" class="panel"/>
+  <text x="30" y="228" class="sub">二、具有 3 个结点的二叉树：共 C(3) = 5 种不同形态（严格区分左、右子树）</text>
+  <line x1="106" y1="256" x2="78" y2="300" class="edge"/>
+  <line x1="78" y1="300" x2="50" y2="344" class="edge"/>
+  <circle cx="106" cy="256" r="12" class="node-root"/>
+  <text x="106" y="256" class="lbl">A</text>
+  <circle cx="78" cy="300" r="12" class="node"/>
+  <text x="78" y="300" class="lbl">B</text>
+  <circle cx="50" cy="344" r="12" class="node"/>
+  <text x="50" y="344" class="lbl">C</text>
+  <text x="80" y="380" class="cap">① 全左斜</text>
+  <line x1="256" y1="256" x2="224" y2="300" class="edge"/>
+  <line x1="224" y1="300" x2="254" y2="344" class="edge"/>
+  <circle cx="256" cy="256" r="12" class="node-root"/>
+  <text x="256" y="256" class="lbl">A</text>
+  <circle cx="224" cy="300" r="12" class="node"/>
+  <text x="224" y="300" class="lbl">B</text>
+  <circle cx="254" cy="344" r="12" class="node"/>
+  <text x="254" y="344" class="lbl">C</text>
+  <text x="240" y="380" class="cap">② 左孩再右孩</text>
+  <line x1="400" y1="268" x2="362" y2="326" class="edge"/>
+  <line x1="400" y1="268" x2="438" y2="326" class="edge"/>
+  <circle cx="400" cy="268" r="12" class="node-root"/>
+  <text x="400" y="268" class="lbl">A</text>
+  <circle cx="362" cy="326" r="12" class="node"/>
+  <text x="362" y="326" class="lbl">B</text>
+  <circle cx="438" cy="326" r="12" class="node"/>
+  <text x="438" y="326" class="lbl">C</text>
+  <text x="400" y="380" class="cap">③ 满二层二叉树</text>
+  <line x1="544" y1="256" x2="576" y2="300" class="edge"/>
+  <line x1="576" y1="300" x2="546" y2="344" class="edge"/>
+  <circle cx="544" cy="256" r="12" class="node-root"/>
+  <text x="544" y="256" class="lbl">A</text>
+  <circle cx="576" cy="300" r="12" class="node"/>
+  <text x="576" y="300" class="lbl">B</text>
+  <circle cx="546" cy="344" r="12" class="node"/>
+  <text x="546" y="344" class="lbl">C</text>
+  <text x="560" y="380" class="cap">④ 右孩再左孩</text>
+  <line x1="694" y1="256" x2="722" y2="300" class="edge"/>
+  <line x1="722" y1="300" x2="750" y2="344" class="edge"/>
+  <circle cx="694" cy="256" r="12" class="node-root"/>
+  <text x="694" y="256" class="lbl">A</text>
+  <circle cx="722" cy="300" r="12" class="node"/>
+  <text x="722" y="300" class="lbl">B</text>
+  <circle cx="750" cy="344" r="12" class="node"/>
+  <text x="750" y="344" class="lbl">C</text>
+  <text x="720" y="380" class="cap">⑤ 全右斜</text>
+</svg>

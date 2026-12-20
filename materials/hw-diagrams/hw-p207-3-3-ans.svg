@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-label="先序EBADCFHGIKJ与中序ABCDEFGHIJK还原二叉树">
+  <rect x="0" y="0" width="760" height="430" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="758" height="428" fill="none" stroke="#D8D2C5" stroke-width="1.2"/>
+  <style>
+    .title { font-family: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size: 14px; font-weight: 700; fill: #18181B; }
+    .sub { font-family: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size: 12px; font-weight: 600; fill: #52525B; }
+    .lbl { font-family: 'JetBrains Mono',monospace; font-size: 13px; font-weight: 700; fill: #18181B; text-anchor: middle; dominant-baseline: central; }
+    .cap { font-family: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; font-size: 11.5px; font-weight: 600; fill: #3F3F46; text-anchor: middle; }
+    .edge { stroke: #27272A; stroke-width: 1.7; fill: none; }
+    .edge-r { stroke: #B45309; stroke-width: 1.7; stroke-dasharray: 4 3; fill: none; }
+    .node { fill: #FFFDF8; stroke: #18181B; stroke-width: 1.7; }
+    .node-root { fill: #FEF3C7; stroke: #B45309; stroke-width: 1.9; }
+    .panel { fill: #FAFAF8; stroke: #E4E4E7; stroke-width: 1; }
+  </style>
+  <text x="20" y="28" class="title">教材 P207 习题 6 · 3-3 唯一还原的二叉树</text>
+  <text x="20" y="48" class="sub">先序：E B A D C F H G I K J　｜　中序：A B C D E F G H I J K　｜　后序校验：A C D B G J K I H F E</text>
+  <line x1="320" y1="86" x2="180" y2="148" class="edge"/>
+  <line x1="320" y1="86" x2="450" y2="148" class="edge"/>
+  <line x1="180" y1="148" x2="105" y2="212" class="edge"/>
+  <line x1="180" y1="148" x2="250" y2="212" class="edge"/>
+  <line x1="250" y1="212" x2="205" y2="276" class="edge"/>
+  <line x1="450" y1="148" x2="535" y2="212" class="edge"/>
+  <line x1="535" y1="212" x2="460" y2="276" class="edge"/>
+  <line x1="535" y1="212" x2="610" y2="276" class="edge"/>
+  <line x1="610" y1="276" x2="675" y2="336" class="edge"/>
+  <line x1="675" y1="336" x2="620" y2="392" class="edge"/>
+  <circle cx="320" cy="86" r="16" class="node-root"/>
+  <text x="320" y="86" class="lbl">E</text>
+  <circle cx="180" cy="148" r="16" class="node"/>
+  <text x="180" y="148" class="lbl">B</text>
+  <circle cx="105" cy="212" r="16" class="node"/>
+  <text x="105" y="212" class="lbl">A</text>
+  <circle cx="250" cy="212" r="16" class="node"/>
+  <text x="250" y="212" class="lbl">D</text>
+  <circle cx="205" cy="276" r="16" class="node"/>
+  <text x="205" y="276" class="lbl">C</text>
+  <circle cx="450" cy="148" r="16" class="node"/>
+  <text x="450" y="148" class="lbl">F</text>
+  <circle cx="535" cy="212" r="16" class="node"/>
+  <text x="535" y="212" class="lbl">H</text>
+  <circle cx="460" cy="276" r="16" class="node"/>
+  <text x="460" y="276" class="lbl">G</text>
+  <circle cx="610" cy="276" r="16" class="node"/>
+  <text x="610" y="276" class="lbl">I</text>
+  <circle cx="675" cy="336" r="16" class="node"/>
+  <text x="675" y="336" class="lbl">K</text>
+  <circle cx="620" cy="392" r="16" class="node"/>
+  <text x="620" y="392" class="lbl">J</text>
+  <text x="216" y="244" style="font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;font-size:11px;font-weight:700;fill:#B45309;">左</text>
+  <text x="506" y="178" style="font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;font-size:11px;font-weight:700;fill:#B45309;">右</text>
+  <text x="656" y="304" style="font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;font-size:11px;font-weight:700;fill:#B45309;">右</text>
+  <text x="634" y="364" style="font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;font-size:11px;font-weight:700;fill:#B45309;">左</text>
+</svg>
