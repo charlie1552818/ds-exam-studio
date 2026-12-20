@@ -3,9 +3,10 @@ import ReactDOM from 'react-dom/client';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import '@fontsource/jetbrains-mono/latin-600.css';
+import './styles/zcool-kuaile-woff2.css';
 import 'katex/dist/katex.min.css';
 import './styles/app.css';
-import './styles/optics-ui.css';
+import './styles/suncoast-theme.css';
 import App from './App';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -14,6 +15,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>,
 );
 
+// Prompt-type PWA Service Worker update notification (never silently strands users on stale bundles)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     let refreshing = false;
@@ -46,6 +48,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
           });
         });
 
+        // Re-check for fresh deploys whenever user returns to the tab
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
             reg.update().catch(() => undefined);
@@ -53,7 +56,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         });
       })
       .catch(() => {
-        // ignore SW errors on restricted origins
+        // Silently ignore SW registration failures on restricted origins
       });
   });
 }
