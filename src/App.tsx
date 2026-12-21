@@ -154,7 +154,7 @@ const NAV_ITEMS: Array<{
     id: 'mockbank',
     label: '在线刷题',
     shortLabel: '刷题',
-    title: '31 套卷共 1,084 题自动判分、错题本与历次正确率曲线',
+    title: '34 套卷共 1,139 题自动判分、错题本与历次正确率曲线',
     icon: Layers,
   },
   {

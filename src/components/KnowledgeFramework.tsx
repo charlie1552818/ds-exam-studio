@@ -355,7 +355,7 @@ export function KnowledgeFramework({
               导图与考纲<span className="hero-panel__hl">总览</span>
             </h1>
             <p className="hero-panel__lead">
-              一站汇聚 2026 最新版课堂课件、广工 2026 随堂笔记与考情、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 1,084 道在线刷题库（含 9 份本地 PPT 全量例题与课堂实拍真题）。
+              一站汇聚 2026 最新版课堂课件、广工 2026 随堂笔记与考情、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 1,139 道在线刷题库（含老师勾画作业、9 份 PPT 全量例题与 46 道全书盲区补漏原创题）。
             </p>
             <button
               type="button"
@@ -375,7 +375,7 @@ export function KnowledgeFramework({
             </button>
             {showCollectionDetails && (
               <p className="hero-panel__details">
-                完整收录本地全部课程原件（已同步至 2026 最新版第 1–7 章与 KMP 课堂课件 + 总复习 PPT 共 977 页，逐页提取全部 229 道例题与 288 张配图；26 篇广工 2026 任课老师随堂笔记与考情整理合集共 95 页带书签 PDF + 4 张随堂原拍考题；2022–2023 两套广工 A 卷真题、两次作业 419 题、老师勾画课后书面作业 9 题与 9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题、8 套单元测验 110 题与 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲、109 条考前速背与 32 套 1,093 题循环刷题程序。
+                完整收录本地全部课程原件（已同步至 2026 最新版第 1–7 章与 KMP 课堂课件 + 总复习 PPT 共 977 页，逐页提取全部 229 道例题与 288 张配图；26 篇广工 2026 任课老师随堂笔记与考情整理合集共 95 页带书签 PDF + 4 张随堂原拍考题；2022–2023 两套广工 A 卷真题、两次作业 419 题、老师勾画课后书面作业 9 题、全书细节盲区补漏 32 道选择 + 14 道综合大题与 9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题、8 套单元测验 110 题与 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲、109 条考前速背与 34 套 1,139 题循环刷题程序。
               </p>
             )}
           </div>
@@ -396,8 +396,8 @@ export function KnowledgeFramework({
               <Layers size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">1,093</span>
-              <span className="kpi-tile__label">题库总题（826 自动判分）</span>
+              <span className="kpi-tile__val num">1,139</span>
+              <span className="kpi-tile__label">题库总题（858 自动判分）</span>
             </div>
           </div>
           <div className="kpi-tile">
@@ -558,7 +558,7 @@ export function KnowledgeFramework({
             <span className="module-card__icon">
               <Layers size={18} aria-hidden="true" />
             </span>
-            <span className="badge num">31 卷 · 1,084 题</span>
+            <span className="badge num">34 卷 · 1,139 题</span>
           </div>
           <h3 className="module-card__title">在线刷题</h3>
           <p className="module-card__desc">即时判分、模考计时、错题间隔复习与走势图</p>
@@ -743,6 +743,22 @@ export function KnowledgeFramework({
           >
             <Zap size={14} aria-hidden="true" />
             <span>★ 老师勾画必考题（练习7/9/10 · P207 3-1~3-8）</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onJumpToPaper(33)}
+          >
+            <Target size={14} aria-hidden="true" />
+            <span>盲区细节补漏选择题（32 题）</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onJumpToPaper(34)}
+          >
+            <Layers size={14} aria-hidden="true" />
+            <span>盲区综合大题专练（14 题·配图）</span>
           </button>
           <button
             type="button"

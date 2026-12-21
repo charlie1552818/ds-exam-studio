@@ -17,6 +17,8 @@ import { stripMarkdownPlain } from '../utils/markdownPlain';
 
 const STATIC_PAPER_SHORTCUTS: Array<{ id: number; title: string }> = [
   { id: 32, title: '★ 老师勾画课后书面作业全集（Ch3 练习7/9/10 · Ch6 P207 3-1/2/3/4/6/8）' },
+  { id: 33, title: '★ 全书盲区细节补漏 · 高频选择题专练（32 题 · Ch1–Ch9）' },
+  { id: 34, title: '★ 全书盲区综合大题专练（14 题 · 含 9 张矢量图解 · Ch2–Ch9）' },
   { id: 1, title: '广工 2022–2023 A 卷真题（闭卷·编号654）' },
   { id: 2, title: '广工 2022–2023 A 卷真题（开卷·编号592）' },
   { id: 31, title: '广工 2026 课堂实拍随堂考题与高频辨析（6 题·含原图）' },

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 276" width="840" height="276" role="img" aria-label="仅设尾指针 rear 的循环链队列结构图">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#1C1917"/>
+  </marker>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#1E4DB7"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#B91C1C"/>
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#0F766E"/>
+  </marker>
+  <style>
+    text { font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #1C1917; }
+    .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .title { font-size: 16px; font-weight: 700; fill: #111827; }
+    .sub { font-size: 12px; font-weight: 500; fill: #4B5563; }
+    .panel-hd { font-size: 13px; font-weight: 700; fill: #1E3A8A; }
+    .lbl { font-size: 12.5px; font-weight: 600; }
+    .sm { font-size: 11px; fill: #4B5563; }
+    .node-t { font-size: 13.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .edge-t { font-size: 12px; font-weight: 700; text-anchor: middle; }
+  </style>
+</defs>
+<rect x="0" y="0" width="840" height="276" fill="#FFFFFF"/>
+
+<text x="24" y="30" class="title">仅设尾指针 rear 的带头结点循环链队列</text>
+<text x="24" y="50" class="sub">队头结点为 rear-&gt;next · 首元结点为 rear-&gt;next-&gt;next · 仅剩 1 元素出队必须重置 rear = head</text>
+
+<!-- Left Panel: Empty Queue -->
+<rect x="24" y="68" width="246" height="190" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="24" y="68" width="246" height="28" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="36" y="87" class="panel-hd">1. 空队列判定</text>
+
+<rect x="92" y="138" width="58" height="34" fill="#FFFFFF" stroke="#1E4DB7" stroke-width="1.6"/>
+<rect x="150" y="138" width="32" height="34" fill="#EEF2FF" stroke="#1E4DB7" stroke-width="1.6"/>
+<text x="121" y="159" class="node-t" style="font-size:12.5px">head</text>
+<circle cx="166" cy="155" r="3" fill="#1E4DB7"/>
+<path d="M 166 155 L 210 155 L 210 118 L 121 118 L 121 136" fill="none" stroke="#1E4DB7" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+<text x="58" y="214" class="lbl mono" style="fill:#B91C1C">rear</text>
+<path d="M 96 209 L 121 209 L 121 174" fill="none" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#arr-red)"/>
+<text x="38" y="244" class="sm mono" style="fill:#111827">空队: rear-&gt;next == rear</text>
+
+<!-- Right Panel: General Non-Empty Queue -->
+<rect x="290" y="68" width="526" height="190" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="290" y="68" width="526" height="28" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="302" y="87" class="panel-hd">2. 非空队列入队与出队指针流</text>
+
+<!-- head -->
+<rect x="316" y="144" width="52" height="34" fill="#FFFFFF" stroke="#1E4DB7" stroke-width="1.6"/>
+<rect x="368" y="144" width="26" height="34" fill="#EEF2FF" stroke="#1E4DB7" stroke-width="1.6"/>
+<text x="342" y="165" class="node-t" style="font-size:12px">head</text>
+<circle cx="381" cy="161" r="2.8" fill="#1E4DB7"/>
+<line x1="384" y1="161" x2="432" y2="161" stroke="#1C1917" stroke-width="1.6" marker-end="url(#arr)"/>
+
+<!-- a1 (front elem) -->
+<rect x="434" y="144" width="54" height="34" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.8"/>
+<rect x="488" y="144" width="26" height="34" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.8"/>
+<text x="461" y="165" class="node-t" style="fill:#0F766E">a1</text>
+<text x="474" y="134" class="sm" text-anchor="middle" style="fill:#0F766E;font-weight:700">首元出队口</text>
+<circle cx="501" cy="161" r="2.8" fill="#0F766E"/>
+<line x1="504" y1="161" x2="552" y2="161" stroke="#1C1917" stroke-width="1.6" marker-end="url(#arr)"/>
+
+<!-- a2 -->
+<rect x="554" y="144" width="54" height="34" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.5"/>
+<rect x="608" y="144" width="26" height="34" fill="#F8FAFC" stroke="#1C1917" stroke-width="1.5"/>
+<text x="581" y="165" class="node-t">a2</text>
+<circle cx="621" cy="161" r="2.8" fill="#1C1917"/>
+<line x1="624" y1="161" x2="672" y2="161" stroke="#1C1917" stroke-width="1.6" marker-end="url(#arr)"/>
+
+<!-- an (rear elem) -->
+<rect x="674" y="144" width="54" height="34" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.8"/>
+<rect x="728" y="144" width="26" height="34" fill="#FFF1F2" stroke="#B91C1C" stroke-width="1.8"/>
+<text x="701" y="165" class="node-t" style="fill:#B91C1C">an</text>
+<text x="714" y="134" class="sm" text-anchor="middle" style="fill:#B91C1C;font-weight:700">队尾入队口</text>
+<circle cx="741" cy="161" r="2.8" fill="#B91C1C"/>
+
+<!-- circular back edge from an to head -->
+<path d="M 744 161 L 788 161 L 788 112 L 342 112 L 342 142" fill="none" stroke="#1E4DB7" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+<text x="565" y="107" class="sm mono" text-anchor="middle" style="fill:#1E4DB7">rear-&gt;next 指向 head</text>
+
+<!-- rear pointer arrow -->
+<text x="650" y="218" class="lbl mono" style="fill:#B91C1C">rear</text>
+<path d="M 688 214 L 701 214 L 701 180" fill="none" stroke="#B91C1C" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+<!-- Bottom formula bar -->
+<rect x="304" y="226" width="498" height="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="314" y="242" class="sm mono" style="fill:#111827">入队: s-&gt;next=rear-&gt;next; rear-&gt;next=s; rear=s;  出队末元: if(p==rear) rear=head;</text>
+
+</svg>

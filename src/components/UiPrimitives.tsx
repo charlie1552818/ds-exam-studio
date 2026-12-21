@@ -312,6 +312,7 @@ export function PaperCombobox({
     const q = query.trim().toLowerCase();
     const groups: Array<{ label: string; items: MockPaper[] }> = [
       { label: '广工真题与老师勾画必考', items: [] },
+      { label: '全书盲区细节补漏（原创选择 + 综合大题）', items: [] },
       { label: '课堂与总复习 PPT 例题习题', items: [] },
       { label: '课程作业', items: [] },
       { label: '专项卷', items: [] },
@@ -336,14 +337,16 @@ export function PaperCombobox({
         p.title.includes('随堂考题')
       ) {
         groups[0].items.push(p);
-      } else if (p.id >= 23 || p.title.includes('PPT')) {
+      } else if (p.id === 33 || p.id === 34 || p.title.includes('盲区')) {
         groups[1].items.push(p);
-      } else if (p.title.includes('作业')) {
+      } else if (p.id >= 23 || p.title.includes('PPT')) {
         groups[2].items.push(p);
-      } else if (p.title.includes('MOOC') || p.title.includes('西北大学')) {
-        groups[4].items.push(p);
-      } else {
+      } else if (p.title.includes('作业')) {
         groups[3].items.push(p);
+      } else if (p.title.includes('MOOC') || p.title.includes('西北大学')) {
+        groups[5].items.push(p);
+      } else {
+        groups[4].items.push(p);
       }
     }
     // Pin Paper 32 (★ 老师勾画课后书面作业全集) right at the top of group 0

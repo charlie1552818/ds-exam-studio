@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-label="3 阶 B 树插入分裂与删除借位合并过程图">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#1C1917"/>
+  </marker>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#1E4DB7"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#B91C1C"/>
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#0F766E"/>
+  </marker>
+  <style>
+    text { font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #1C1917; }
+    .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .title { font-size: 16px; font-weight: 700; fill: #111827; }
+    .sub { font-size: 12px; font-weight: 500; fill: #4B5563; }
+    .panel-hd { font-size: 13px; font-weight: 700; fill: #1E3A8A; }
+    .lbl { font-size: 12.5px; font-weight: 600; }
+    .sm { font-size: 11px; fill: #4B5563; }
+    .node-t { font-size: 13.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .edge-t { font-size: 12px; font-weight: 700; text-anchor: middle; }
+  </style>
+</defs>
+<rect x="0" y="0" width="840" height="320" fill="#FFFFFF"/>
+<text x="24" y="30" class="title">3 阶 B 树插入分裂与删除借位 / 合并过程图</text>
+<text x="24" y="50" class="sub">3 阶 B 树每结点关键字数 1~2 个 · 依次插入 {10,20,30,40,50,25}，再删 50（借关键字）与删 40（合并）</text>
+<rect x="24" y="66" width="252" height="238" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="24" y="66" width="252" height="28" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="34" y="85" class="panel-hd" style="fill:#1E3A8A;font-size:12.5px">1. 插入全部 6 个关键字后</text>
+<rect x="294" y="66" width="252" height="238" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="294" y="66" width="252" height="28" fill="#ECFDF5" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="304" y="85" class="panel-hd" style="fill:#0F766E;font-size:12.5px">2. 删除 50（向左兄弟借位）</text>
+<rect x="564" y="66" width="252" height="238" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="564" y="66" width="252" height="28" fill="#FFFBEB" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="574" y="85" class="panel-hd" style="fill:#92400E;font-size:12.5px">3. 再删 40（父子合并）</text>
+<line x1="126" y1="149" x2="72" y2="205" stroke="#334155" stroke-width="1.6"/>
+<line x1="150" y1="149" x2="150" y2="205" stroke="#334155" stroke-width="1.6"/>
+<line x1="174" y1="149" x2="228" y2="205" stroke="#334155" stroke-width="1.6"/>
+<rect x="116.0" y="119" width="34" height="30" fill="#EFF6FF" stroke="#1E4DB7" stroke-width="1.6"/>
+<text x="133.0" y="134" class="node-t mono" style="font-size:12.5px">20</text>
+<rect x="150.0" y="119" width="34" height="30" fill="#EFF6FF" stroke="#1E4DB7" stroke-width="1.6"/>
+<text x="167.0" y="134" class="node-t mono" style="font-size:12.5px">40</text>
+<rect x="55.0" y="205" width="34" height="30" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.6"/>
+<text x="72.0" y="220" class="node-t mono" style="font-size:12.5px">10</text>
+<rect x="116.0" y="205" width="34" height="30" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.6"/>
+<text x="133.0" y="220" class="node-t mono" style="font-size:12.5px">25</text>
+<rect x="150.0" y="205" width="34" height="30" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.6"/>
+<text x="167.0" y="220" class="node-t mono" style="font-size:12.5px">30</text>
+<rect x="211.0" y="205" width="34" height="30" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.6"/>
+<text x="228.0" y="220" class="node-t mono" style="font-size:12.5px">50</text>
+<text x="150" y="272" class="sm" text-anchor="middle">插 30、50 时各分裂 1 次，树高为 2</text>
+<line x1="396" y1="149" x2="346" y2="205" stroke="#334155" stroke-width="1.6"/>
+<line x1="420" y1="149" x2="420" y2="205" stroke="#334155" stroke-width="1.6"/>
+<line x1="444" y1="149" x2="494" y2="205" stroke="#334155" stroke-width="1.6"/>
+<rect x="386.0" y="119" width="34" height="30" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.6"/>
+<text x="403.0" y="134" class="node-t mono" style="font-size:12.5px">20</text>
+<rect x="420.0" y="119" width="34" height="30" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.6"/>
+<text x="437.0" y="134" class="node-t mono" style="font-size:12.5px">30</text>
+<rect x="329.0" y="205" width="34" height="30" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.6"/>
+<text x="346.0" y="220" class="node-t mono" style="font-size:12.5px">10</text>
+<rect x="403.0" y="205" width="34" height="30" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.6"/>
+<text x="420.0" y="220" class="node-t mono" style="font-size:12.5px">25</text>
+<rect x="477.0" y="205" width="34" height="30" fill="#ECFDF5" stroke="#0F766E" stroke-width="1.6"/>
+<text x="494.0" y="220" class="node-t mono" style="font-size:12.5px">40</text>
+<text x="420" y="272" class="sm" text-anchor="middle">父 40 下移补位，左兄弟 30 上移替代</text>
+<line x1="678" y1="149" x2="636" y2="205" stroke="#334155" stroke-width="1.6"/>
+<line x1="702" y1="149" x2="736" y2="205" stroke="#334155" stroke-width="1.6"/>
+<rect x="673.0" y="119" width="34" height="30" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
+<text x="690.0" y="134" class="node-t mono" style="font-size:12.5px">20</text>
+<rect x="619.0" y="205" width="34" height="30" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.6"/>
+<text x="636.0" y="220" class="node-t mono" style="font-size:12.5px">10</text>
+<rect x="702.0" y="205" width="34" height="30" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
+<text x="719.0" y="220" class="node-t mono" style="font-size:12.5px">25</text>
+<rect x="736.0" y="205" width="34" height="30" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
+<text x="753.0" y="220" class="node-t mono" style="font-size:12.5px">30</text>
+<text x="690" y="272" class="sm" text-anchor="middle">左兄弟仅 1 键不够借，拉下父 30 合并</text>
+</svg>
