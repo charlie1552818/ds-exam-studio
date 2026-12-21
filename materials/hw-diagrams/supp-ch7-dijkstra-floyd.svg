@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 352" width="840" height="352" role="img" aria-label="Dijkstra 负权边反例与 Floyd 四顶点有向网">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#1C1917"/>
+  </marker>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#1E4DB7"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#B91C1C"/>
+  </marker>
+  <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1.2 L 9 5 L 0 8.8 L 2.2 5 z" fill="#0F766E"/>
+  </marker>
+  <style>
+    text { font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill: #1C1917; }
+    .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .title { font-size: 16px; font-weight: 700; fill: #111827; }
+    .sub { font-size: 12px; font-weight: 500; fill: #4B5563; }
+    .panel-hd { font-size: 13px; font-weight: 700; fill: #1E3A8A; }
+    .lbl { font-size: 12.5px; font-weight: 600; }
+    .sm { font-size: 11px; fill: #4B5563; }
+    .node-t { font-size: 13.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .edge-t { font-size: 12px; font-weight: 700; text-anchor: middle; }
+  </style>
+</defs>
+<rect x="0" y="0" width="840" height="352" fill="#FFFFFF"/>
+
+<text x="24" y="30" class="title">Dijkstra 负权边反例 与 Floyd 四顶点有向网</text>
+<text x="24" y="50" class="sub">左图证明 Dijkstra 贪心锁定 S 集合在含负权边时失效 · 右图用于 Floyd 算法 A(0) 至 A(3) 迭代与路径还原</text>
+
+<!-- Left panel: Dijkstra counterexample -->
+<rect x="24" y="66" width="376" height="270" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="24" y="66" width="376" height="28" fill="#FEF2F2" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="36" y="85" class="panel-hd" style="fill:#991B1B">1. Dijkstra 负权边失效反例</text>
+
+<!-- Nodes A(95,215), B(295,140), C(295,270) -->
+<line x1="115" y1="205" x2="271" y2="148" stroke="#1C1917" stroke-width="2" marker-end="url(#arr)"/>
+<text x="184" y="164" class="edge-t mono">2</text>
+
+<line x1="115" y1="224" x2="271" y2="265" stroke="#1C1917" stroke-width="2" marker-end="url(#arr)"/>
+<text x="184" y="262" class="edge-t mono">5</text>
+
+<line x1="295" y1="246" x2="295" y2="165" stroke="#B91C1C" stroke-width="2.2" marker-end="url(#arr-red)"/>
+<text x="322" y="210" class="edge-t mono" style="fill:#B91C1C">-4</text>
+
+<circle cx="95" cy="215" r="21" fill="#EFF6FF" stroke="#1E4DB7" stroke-width="2"/>
+<text x="95" y="215" class="node-t" style="fill:#1E3A8A">A</text>
+<circle cx="295" cy="140" r="21" fill="#FFFFFF" stroke="#1C1917" stroke-width="2"/>
+<text x="295" y="140" class="node-t">B</text>
+<circle cx="295" cy="270" r="21" fill="#FFFFFF" stroke="#1C1917" stroke-width="2"/>
+<text x="295" y="270" class="node-t">C</text>
+
+<rect x="38" y="300" width="348" height="26" fill="#FFFFFF" stroke="#FECACA" stroke-width="1"/>
+<text x="212" y="317" class="sm" text-anchor="middle" style="fill:#991B1B">Dijkstra 锁定 dist[B]=2；实际最短路 A→C→B = 5+(-4) = 1</text>
+
+<!-- Right panel: Floyd 4-vertex digraph -->
+<rect x="420" y="66" width="396" height="270" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="420" y="66" width="396" height="28" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="432" y="85" class="panel-hd">2. Floyd 算法示例有向网（顶点 0, 1, 2, 3）</text>
+
+<!-- Positions: 0(495,142), 1(725,142), 2(725,274), 3(495,274) -->
+<!-- 0->1 (5), 0->3 (10), 1->2 (3), 2->3 (1), 3->1 (-2) no keep non-negative or include negative? Wait: 3->1 (2) or 1->3 (7), 2->0 (4) -->
+<!-- Let's use clean well-known graph with interesting updates:
+     0->1: 5, 0->3: 10, 1->2: 3, 2->3: 1, 3->0: 2, 2->0: 7 -> let's double check shortest paths!
+     A^(0): 0->1=5, 0->3=10; 1->2=3; 2->3=1, 2->0=7; 3->0=2
+     k=0: 2->1 = 2->0+0->1 = 12; 3->1 = 3->0+0->1 = 7
+     k=1: 0->2 = 0->1+1->2 = 8; 3->2 = 3->1+1->2 = 10
+     k=2: 0->3 = min(10, 0->2+2->3 = 9) = 9! (via 0->1->2->3!)
+     k=3: 1->0 = 1->3+3->0 = 4+2=6 (wait 1->3 via k=2 = 1->2+2->3 = 4! Then k=3 updates 1->0 = 4+2 = 6, 2->0 = min(7, 1+2=3)=3, 2->1 = min(12, 1+7=8)=8!)
+     SUPER RICH updates at every single k = 0, 1, 2, 3!! -->
+<line x1="518" y1="142" x2="700" y2="142" stroke="#1C1917" stroke-width="1.9" marker-end="url(#arr)"/>
+<text x="610" y="133" class="edge-t mono">5</text>
+
+<line x1="725" y1="164" x2="725" y2="249" stroke="#1C1917" stroke-width="1.9" marker-end="url(#arr)"/>
+<text x="742" y="210" class="edge-t mono">3</text>
+
+<line x1="702" y1="274" x2="520" y2="274" stroke="#1C1917" stroke-width="1.9" marker-end="url(#arr)"/>
+<text x="610" y="294" class="edge-t mono">1</text>
+
+<!-- 0 -> 3 (right curve) and 3 -> 0 (left curve) -->
+<path d="M 505 162 Q 528 208 505 253" fill="none" stroke="#1C1917" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="530" y="212" class="edge-t mono">10</text>
+<path d="M 485 254 Q 462 208 485 163" fill="none" stroke="#1E4DB7" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+<text x="458" y="212" class="edge-t mono" style="fill:#1E4DB7">2</text>
+
+<!-- diagonal 2 -> 0 (weight 7) -->
+<line x1="707" y1="261" x2="515" y2="155" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+<text x="625" y="198" class="edge-t mono" style="fill:#0F766E">7</text>
+
+<circle cx="495" cy="142" r="21" fill="#EFF6FF" stroke="#1E4DB7" stroke-width="2"/>
+<text x="495" y="142" class="node-t" style="fill:#1E3A8A">0</text>
+<circle cx="725" cy="142" r="21" fill="#FFFFFF" stroke="#1C1917" stroke-width="2"/>
+<text x="725" y="142" class="node-t">1</text>
+<circle cx="725" cy="274" r="21" fill="#FFFFFF" stroke="#1C1917" stroke-width="2"/>
+<text x="725" y="274" class="node-t">2</text>
+<circle cx="495" cy="274" r="21" fill="#FFFFFF" stroke="#1C1917" stroke-width="2"/>
+<text x="495" y="274" class="node-t">3</text>
+
+<rect x="434" y="302" width="368" height="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<text x="618" y="318" class="sm mono" text-anchor="middle">边集: (0,1)=5, (0,3)=10, (1,2)=3, (2,3)=1, (2,0)=7, (3,0)=2</text>
+
+</svg>
