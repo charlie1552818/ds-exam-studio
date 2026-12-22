@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Camera,
   Check,
   CheckCircle2,
   ClipboardCheck,
@@ -31,6 +32,7 @@ import {
   getSessionShuffleSalt,
   remapShuffledAnswerMarkdown,
 } from '../utils/optionShuffle';
+import { captureAndCopyQuestionImage } from '../utils/questionScreenshot';
 import { EmptyState, MobileSheet, ScrollStrip } from './UiPrimitives';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
@@ -118,6 +120,8 @@ export function ProblemWalkthrough({
   const [sessionSalt] = useState<number>(() => getSessionShuffleSalt());
   const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
+  const [capturingShot, setCapturingShot] = useState(false);
+  const problemCaptureRef = useRef<HTMLDivElement | null>(null);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
 
   // Step-by-step walkthrough player state (guided mode)
@@ -199,13 +203,36 @@ export function ProblemWalkthrough({
     window.setTimeout(() => setCopiedWhich(null), 1800);
   };
 
+  const handleCaptureProblemShot = () => {
+    if (!problemCaptureRef.current || !activeProblem || capturingShot) return;
+    setCapturingShot(true);
+    void captureAndCopyQuestionImage(problemCaptureRef.current, {
+      fileName: `真题_${activeProblem.id}`,
+    })
+      .then((res) => {
+        setCopiedWhich(res.method === 'clipboard' ? 'shot' : 'shot-dl');
+        window.setTimeout(() => {
+          setCopiedWhich((prev) => (prev === 'shot' || prev === 'shot-dl' ? null : prev));
+        }, 2200);
+      })
+      .catch(() => {
+        setCopiedWhich('shot-err');
+        window.setTimeout(() => {
+          setCopiedWhich((prev) => (prev === 'shot-err' ? null : prev));
+        }, 2200);
+      })
+      .finally(() => {
+        setCapturingShot(false);
+      });
+  };
+
   const renderDirectLocateBar = (prob: Problem) => {
     const pptChips = parsePptRefChips(prob.pptRef, prob.chapterId);
     const tbLocators = prob.triggers.slice(0, 2).map((t) => t.locator);
     if (pptChips.length === 0 && tbLocators.length === 0) return null;
 
     return (
-      <div className="source-chip-row" aria-label="本题直达 PPT 与教材定位">
+      <div className="source-chip-row" aria-label="本题直达 PPT 与教材定位" data-capture-ignore="true">
         <span className="source-chip-row__label">直达原件：</span>
         {pptChips.map((chip) => (
           <button
@@ -241,7 +268,7 @@ export function ProblemWalkthrough({
     if (attempts.length === 0) return null;
 
     return (
-      <div className="history-box">
+      <div className="history-box" data-capture-ignore="true">
         <button
           type="button"
           className="btn btn--ghost btn--xs"
@@ -538,57 +565,90 @@ export function ProblemWalkthrough({
                 </h2>
               </header>
 
-              {/* Original Question Card (原题 role) */}
-              <section className="role-card role-card--question" aria-label="真题原题题面">
-                <div className="role-card__meta">
-                  <span className="badge badge--ink">原题</span>
-                  <button
-                    type="button"
-                    className="btn btn--ghost btn--xs"
-                    onClick={() =>
-                      handleCopyBlock('stem', `${activeProblem.title}\n\n${activeProblem.stem}`)
-                    }
-                  >
-                    {copiedWhich === 'stem' ? <Check size={13} /> : <Copy size={13} />}
-                    <span>{copiedWhich === 'stem' ? '已复制题面' : '复制题面'}</span>
-                  </button>
-                </div>
-
-                <RichExamContent markdown={activeProblem.stem} />
-                {renderDirectLocateBar(activeProblem)}
-                <DiagramRenderer type={activeProblem.diagramType} />
-              </section>
-
-              {/* Practice Mode Interactive Area */}
-              {studyMode === 'practice' && (
-                <section className="surface-card" aria-label="实战自测区">
-                  <div className="content-section__head">
-                    <div className="badge-row">
-                      <h3>实战自测</h3>
-                      {activeProblem.type === 'mcq' && activeProblem.options && (
-                        <span className="badge">
-                          <Shuffle size={12} aria-hidden="true" />
-                          每次乱序
+              {/* Capturable Question + Options/Attempt Scope (strictly excludes walkthrough & answers) */}
+              <div ref={problemCaptureRef} className="problem-capture-scope">
+                {/* Original Question Card (原题 role) */}
+                <section className="role-card role-card--question" aria-label="真题原题题面">
+                  <div className="role-card__meta">
+                    <span className="badge badge--ink">原题</span>
+                    <div className="btn-group" data-capture-ignore="true">
+                      <button
+                        type="button"
+                        className={
+                          copiedWhich === 'shot' || copiedWhich === 'shot-dl'
+                            ? 'btn btn--success btn--xs btn--capture'
+                            : 'btn btn--secondary btn--xs btn--capture'
+                        }
+                        disabled={capturingShot}
+                        title="截图题目、选项与我的作答（不含解析），直接复制到剪贴板"
+                        onClick={handleCaptureProblemShot}
+                      >
+                        {copiedWhich === 'shot' || copiedWhich === 'shot-dl' ? (
+                          <Check size={13} aria-hidden="true" />
+                        ) : (
+                          <Camera size={13} aria-hidden="true" />
+                        )}
+                        <span>
+                          {capturingShot
+                            ? '截图中…'
+                            : copiedWhich === 'shot'
+                              ? '已复制图片'
+                              : copiedWhich === 'shot-dl'
+                                ? '已下载图片'
+                                : copiedWhich === 'shot-err'
+                                  ? '截图失败'
+                                  : '截图复制'}
                         </span>
-                      )}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn--ghost btn--xs"
+                        onClick={() =>
+                          handleCopyBlock('stem', `${activeProblem.title}\n\n${activeProblem.stem}`)
+                        }
+                      >
+                        {copiedWhich === 'stem' ? <Check size={13} /> : <Copy size={13} />}
+                        <span>{copiedWhich === 'stem' ? '已复制题面' : '复制题面'}</span>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      className="btn btn--ghost btn--sm"
-                      onClick={() => {
-                        onPracticeReset(activeProblem.id);
-                        setRetryNonceMap((m) => ({
-                          ...m,
-                          [activeProblem.id]: (m[activeProblem.id] ?? 0) + 1,
-                        }));
-                        setPracticeSubmittedMap((m) => ({ ...m, [activeProblem.id]: false }));
-                        setPracticeShowFullMap((m) => ({ ...m, [activeProblem.id]: false }));
-                      }}
-                    >
-                      <RotateCcw size={14} aria-hidden="true" />
-                      <span>重置重刷（重新乱序）</span>
-                    </button>
                   </div>
+
+                  <RichExamContent markdown={activeProblem.stem} />
+                  {renderDirectLocateBar(activeProblem)}
+                  <DiagramRenderer type={activeProblem.diagramType} />
+                </section>
+
+                {/* Practice Mode Interactive Area */}
+                {studyMode === 'practice' && (
+                  <section className="surface-card" aria-label="实战自测区">
+                    <div className="content-section__head">
+                      <div className="badge-row">
+                        <h3>实战自测</h3>
+                        {activeProblem.type === 'mcq' && activeProblem.options && (
+                          <span className="badge">
+                            <Shuffle size={12} aria-hidden="true" />
+                            每次乱序
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn--ghost btn--sm"
+                        data-capture-ignore="true"
+                        onClick={() => {
+                          onPracticeReset(activeProblem.id);
+                          setRetryNonceMap((m) => ({
+                            ...m,
+                            [activeProblem.id]: (m[activeProblem.id] ?? 0) + 1,
+                          }));
+                          setPracticeSubmittedMap((m) => ({ ...m, [activeProblem.id]: false }));
+                          setPracticeShowFullMap((m) => ({ ...m, [activeProblem.id]: false }));
+                        }}
+                      >
+                        <RotateCcw size={14} aria-hidden="true" />
+                        <span>重置重刷（重新乱序）</span>
+                      </button>
+                    </div>
 
                   {activeProblem.type === 'mcq' && activeProblem.options && practiceShuffled ? (() => {
                     const shuffled = practiceShuffled;
@@ -674,7 +734,7 @@ export function ProblemWalkthrough({
                         value={userState.problemDrafts[activeProblem.id] ?? ''}
                         onChange={(e) => onPracticeDraftChange(activeProblem.id, e.target.value)}
                       />
-                      <div className="practice-draft-actions">
+                      <div className="practice-draft-actions" data-capture-ignore="true">
                         <button
                           type="button"
                           className="btn btn--primary btn--sm"
@@ -710,6 +770,7 @@ export function ProblemWalkthrough({
                   {renderProblemHistory(activeProblem)}
                 </section>
               )}
+              </div>
 
               {/* Blind Mode Controls */}
               {studyMode === 'blind' && (

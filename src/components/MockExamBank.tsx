@@ -7,6 +7,7 @@ import {
   Award,
   Bookmark,
   BookOpen,
+  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -78,6 +79,7 @@ import {
   type StandardExam100Deck,
 } from '../utils/quizBankTools';
 import type { DsClassificationProfile } from '../utils/dsReinforcementEngine';
+import { captureAndCopyQuestionImage } from '../utils/questionScreenshot';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import { AnswerTextbookFolioSection, buildLedgerAnchorMap } from './TextbookFolioCard';
@@ -453,6 +455,10 @@ export function MockExamBank({
   const [expandedSubId, setExpandedSubId] = useState<string | null>(null);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [capturingKey, setCapturingKey] = useState<string | null>(null);
+  const [capturedKey, setCapturedKey] = useState<string | null>(null);
+  const questionCaptureRef = useRef<HTMLDivElement | null>(null);
+  const browseCardRefs = useRef<Record<string, HTMLElement | null>>({});
   const [sessionSalt] = useState<number>(() => getSessionShuffleSalt());
   const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
 
@@ -1757,6 +1763,34 @@ export function MockExamBank({
       showToast('读取备份文件失败，请重试');
     };
     reader.readAsText(file);
+  };
+
+  const handleCaptureQuestionShot = (
+    targetEl: HTMLElement | null,
+    keyId: string,
+    fileLabel: string,
+  ) => {
+    if (!targetEl || capturingKey) return;
+    setCapturingKey(keyId);
+    // Invoke captureAndCopyQuestionImage synchronously inside click handler to keep clipboard gesture valid
+    void captureAndCopyQuestionImage(targetEl, { fileName: fileLabel })
+      .then((res) => {
+        setCapturedKey(keyId);
+        window.setTimeout(() => {
+          setCapturedKey((prev) => (prev === keyId ? null : prev));
+        }, 2200);
+        if (res.method === 'clipboard') {
+          showToast('已截图并写入剪贴板（含题干、选项与作答，不含解析），可直接粘贴');
+        } else {
+          showToast('当前环境限制剪贴板写图，已自动下载 PNG 截图（不含解析）');
+        }
+      })
+      .catch(() => {
+        showToast('截图生成失败，请刷新后重试');
+      })
+      .finally(() => {
+        setCapturingKey((prev) => (prev === keyId ? null : prev));
+      });
   };
 
   const renderAnswerSheet = (onSelectCell?: () => void) => {
@@ -3278,6 +3312,37 @@ export function MockExamBank({
                       <button
                         type="button"
                         className={
+                          capturedKey === currentSlot.uid
+                            ? 'btn btn--success btn--xs btn--capture'
+                            : 'btn btn--secondary btn--xs btn--capture'
+                        }
+                        disabled={capturingKey === currentSlot.uid}
+                        aria-label="截图题目、选项与我的作答并复制到剪贴板（不含解析）"
+                        title="截图题目、选项与我的作答（不含解析），直接复制到剪贴板，Ctrl+V 即可粘贴"
+                        onClick={() =>
+                          handleCaptureQuestionShot(
+                            questionCaptureRef.current,
+                            currentSlot.uid,
+                            `数据结构_${currentQ.id}`,
+                          )
+                        }
+                      >
+                        {capturedKey === currentSlot.uid ? (
+                          <Check size={14} aria-hidden="true" />
+                        ) : (
+                          <Camera size={14} aria-hidden="true" />
+                        )}
+                        <span>
+                          {capturingKey === currentSlot.uid
+                            ? '截图中…'
+                            : capturedKey === currentSlot.uid
+                              ? '已复制图片'
+                              : '截图复制'}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className={
                           practiceState.bookmarkedKeys[currentQ.dedupeKey]
                             ? 'icon-btn icon-btn--active'
                             : 'icon-btn'
@@ -3311,39 +3376,43 @@ export function MockExamBank({
                     </div>
                   </header>
 
-                  {/* Original Stem Card */}
-                  <div className="role-card role-card--question">
-                    <div className="role-card__meta">
-                      <div className="badge-row">
-                        <span className="badge badge--ink">
-                          {currentSlot.isReinforce
-                            ? `强化 +${safeIndex - activeQuestions.length + 1} / ${reinforceQueue.length}`
-                            : `原题 · 第 ${safeIndex + 1} / ${activeQuestions.length} 题`}
-                        </span>
-                        {currentShuffled && (
-                          <span className="badge">
-                            <Shuffle size={12} aria-hidden="true" />
-                            {currentShuffled.isShuffled ? '选项已自动乱序' : '原卷选项顺序'}
+                  {/* Capturable Question + Options + User Attempt Area (strictly excludes explanations) */}
+                  <div ref={questionCaptureRef} className="quiz-capture-scope">
+                    {/* Original Stem Card */}
+                    <div className="role-card role-card--question">
+                      <div className="role-card__meta">
+                        <div className="badge-row">
+                          <span className="badge badge--ink">
+                            {currentSlot.isReinforce
+                              ? `强化 +${safeIndex - activeQuestions.length + 1} / ${reinforceQueue.length}`
+                              : `原题 · 第 ${safeIndex + 1} / ${activeQuestions.length} 题`}
                           </span>
-                        )}
+                          {currentShuffled && (
+                            <span className="badge">
+                              <Shuffle size={12} aria-hidden="true" />
+                              {currentShuffled.isShuffled ? '选项已自动乱序' : '原卷选项顺序'}
+                            </span>
+                          )}
+                        </div>
+                        <span className="kbd-tip" data-capture-ignore="true">
+                          快捷键：A–D / 1–4 作答 · ← / → 切题
+                        </span>
                       </div>
-                      <span className="kbd-tip">快捷键：A–D / 1–4 作答 · ← / → 切题</span>
+                      <RichExamContent markdown={currentQ.stemMarkdown} />
                     </div>
-                    <RichExamContent markdown={currentQ.stemMarkdown} />
-                  </div>
 
-                  {/* Errata Callout */}
-                  {currentQ.errata && (
-                    <div className="callout callout--warning">
-                      <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
-                      <div className="callout__body">
-                        <strong>{currentQ.errata.tag}：</strong>
-                        <RichInline text={currentQ.errata.note} />
+                    {/* Errata Callout */}
+                    {currentQ.errata && (
+                      <div className="callout callout--warning">
+                        <AlertTriangle size={16} className="callout__icon" aria-hidden="true" />
+                        <div className="callout__body">
+                          <strong>{currentQ.errata.tag}：</strong>
+                          <RichInline text={currentQ.errata.note} />
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  <DiagramRenderer type={currentQ.diagramType} />
+                    <DiagramRenderer type={currentQ.diagramType} />
 
                   {/* Selectable Option Cards (auto-shuffled per round/retry & locked once graded) */}
                   {currentQ.options.length > 0 && currentShuffled && (() => {
@@ -3447,6 +3516,7 @@ export function MockExamBank({
                             <button
                               type="button"
                               className="btn btn--ghost btn--xs"
+                              data-capture-ignore="true"
                               onClick={handleResetCurrentQuestion}
                             >
                               <RotateCcw size={13} aria-hidden="true" />
@@ -3460,6 +3530,7 @@ export function MockExamBank({
                             type="button"
                             className="btn btn--primary btn--sm"
                             style={{ alignSelf: 'flex-start' }}
+                            data-capture-ignore="true"
                             disabled={sel.length === 0}
                             onClick={handleSubmitMulti}
                           >
@@ -3532,7 +3603,7 @@ export function MockExamBank({
                             }
                           }}
                         />
-                        <div className="practice-draft-actions">
+                        <div className="practice-draft-actions" data-capture-ignore="true">
                           <button
                             type="button"
                             className="btn btn--primary btn--sm"
@@ -3577,6 +3648,7 @@ export function MockExamBank({
                       </div>
                     );
                   })()}
+                  </div>
 
                   {/* Peek Answer Ghost Button */}
                   {currentQ.options.length > 0 &&
@@ -4107,7 +4179,13 @@ export function MockExamBank({
           ) : (
             <div className="result-stack">
               {browseList.slice((browsePage - 1) * 20, browsePage * 20).map((q) => (
-                <article key={q.id} className="result-card">
+                <article
+                  key={q.id}
+                  className="result-card"
+                  ref={(el) => {
+                    browseCardRefs.current[q.id] = el;
+                  }}
+                >
                   <div className="browse-card-head">
                     <div className="badge-row">
                       <span className="badge badge--accent num">{q.id}</span>
@@ -4119,7 +4197,9 @@ export function MockExamBank({
                       <span className="badge">{q.type}</span>
                       <span className="badge">{q.sourceLabel}</span>
                       {q.answerKeys && (
-                        <span className="badge badge--success">标答 {q.answerKeys.join('')}</span>
+                        <span className="badge badge--success" data-capture-ignore="true">
+                          标答 {q.answerKeys.join('')}
+                        </span>
                       )}
                       {q.errata && <span className="badge badge--warning">勘误核对</span>}
                       {hasQuestionVisual(q) && <span className="badge">含图</span>}
@@ -4127,7 +4207,37 @@ export function MockExamBank({
                         <span className="badge badge--error">错题</span>
                       )}
                     </div>
-                    <div className="btn-group">
+                    <div className="btn-group" data-capture-ignore="true">
+                      <button
+                        type="button"
+                        className={
+                          capturedKey === `browse-${q.id}`
+                            ? 'btn btn--success btn--xs btn--capture'
+                            : 'btn btn--secondary btn--xs btn--capture'
+                        }
+                        disabled={capturingKey === `browse-${q.id}`}
+                        title="截图题干与选项并复制到剪贴板（不含标答与解析）"
+                        onClick={() =>
+                          handleCaptureQuestionShot(
+                            browseCardRefs.current[q.id] ?? null,
+                            `browse-${q.id}`,
+                            `数据结构_${q.id}`,
+                          )
+                        }
+                      >
+                        {capturedKey === `browse-${q.id}` ? (
+                          <Check size={12} aria-hidden="true" />
+                        ) : (
+                          <Camera size={12} aria-hidden="true" />
+                        )}
+                        <span>
+                          {capturingKey === `browse-${q.id}`
+                            ? '截图中…'
+                            : capturedKey === `browse-${q.id}`
+                              ? '已复制'
+                              : '截图'}
+                        </span>
+                      </button>
                       {q.relatedProblemId && (
                         <button
                           type="button"
@@ -4158,11 +4268,15 @@ export function MockExamBank({
                       ))}
                     </div>
                   )}
-                  <div className="role-card role-card--guide" style={{ marginTop: 'var(--space-2)' }}>
+                  <div
+                    className="role-card role-card--guide"
+                    style={{ marginTop: 'var(--space-2)' }}
+                    data-capture-ignore="true"
+                  >
                     <RichExamContent markdown={q.answerMarkdown} />
                   </div>
                   {q.textbookRefs && q.textbookRefs.length > 0 && (
-                    <div className="browse-folio-wrap">
+                    <div className="browse-folio-wrap" data-capture-ignore="true">
                       <button
                         type="button"
                         className="btn btn--secondary btn--xs"

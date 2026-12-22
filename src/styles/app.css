@@ -7408,3 +7408,23 @@
     white-space: pre-wrap;
   }
 }
+
+/* =====================================================================
+ * One-Click Question + Attempt Screenshot Capture (Excludes Explanations)
+ * ===================================================================== */
+.quiz-capture-scope,
+.problem-capture-scope {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.btn--capture {
+  white-space: nowrap;
+}
+.capture-textarea-mirror {
+  display: block;
+  box-sizing: border-box;
+}
+.capture-offscreen-stage .option-lock-bar {
+  margin-top: 2px;
+}
