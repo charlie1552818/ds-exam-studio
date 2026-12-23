@@ -154,14 +154,14 @@ const NAV_ITEMS: Array<{
     id: 'mockbank',
     label: '在线刷题',
     shortLabel: '刷题',
-    title: '34 套卷共 1,139 题自动判分、错题本与历次正确率曲线',
+    title: '39 套卷共 1,302 题自动判分、错题复习与历次正确率曲线',
     icon: Layers,
   },
   {
     id: 'reader',
     label: '检索与资料',
     shortLabel: '检索',
-    title: '秒搜教材 Word、原版 PPT、2026 随堂笔记与 PDF，并一站预览下载 43 份资料中心原件',
+    title: '秒搜教材 Word、原版 PPT、2026 随堂笔记与历年真题 PDF，并一站预览下载 48 份资料中心原件',
     icon: Search,
   },
 ];
@@ -1944,7 +1944,7 @@ export default function App() {
               <div className="page-header__main">
                 <h1>检索与资料中心</h1>
                 <p className="page-header__sub">
-                  跨 9 册教材 Word、977 页 2026 最新版 PPT 与 {notesCorpus?.length ?? 470} 页 PDF（含 95 页广工 2026 随堂笔记与考情）智能检索，并集中提供 {manifest?.totalFiles ?? 43} 份原始课程资料预览与下载。
+                  跨 9 册教材 Word、1,024 页原版与总复习 PPT 与 {notesCorpus?.length ?? 512} 页 PDF（含历年真题、2025 作业与 95 页随堂笔记）智能检索，并集中提供 {manifest?.totalFiles ?? 48} 份原始课程资料预览与下载。
                 </p>
               </div>
               <div className="page-header__meta">
@@ -1952,12 +1952,12 @@ export default function App() {
                   {(
                     STUDY_INDEX.meta.wordParagraphsIndexed +
                     STUDY_INDEX.meta.pptSlidesIndexed +
-                    (notesCorpus?.length ?? 470)
+                    (notesCorpus?.length ?? 512)
                   ).toLocaleString()}{' '}
-                  检索单元 · {manifest?.totalFiles ?? 43} 份原件
+                  检索单元 · {manifest?.totalFiles ?? 48} 份原件
                 </span>
                 <UsageTipPopover
-                  summary="支持同义词与缩写（快排→快速排序、BST→二叉排序树、MST→最小生成树）、拼音首字母（hfm / gjlj）与拼写容错；点击「资料中心」标签可按分类筛选并预览下载全部 43 份原件（含广工 2026 随堂笔记合集）。"
+                  summary="支持同义词与缩写（快排→快速排序、BST→二叉排序树、MST→最小生成树）、拼音首字母（hfm / gjlj）与拼写容错；点击「资料中心」标签可按分类筛选并预览下载全部 48 份原件。"
                   showRoleLegend={false}
                 />
               </div>

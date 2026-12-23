@@ -347,7 +347,7 @@ export function KnowledgeFramework({
                 </button>
                 <UsageTipPopover
                   label="使用说明"
-                  summary="本页集成 9 张可点框格的无损矢量思维导图（点击任意节点直达对应教材金橙高亮批注）、8 章考点蓝图与核心速查表；43 份原始资料中心（含广工 2026 随堂笔记合集）已并入「检索与资料」板块。顶部导航或 Ctrl/⌘ K 可全局直达，按 ? 查看快捷键。"
+                  summary="集成 9 张可点框格的无损矢量思维导图（点击任意节点直达对应教材金橙高亮批注）、8 章考点蓝图与核心速查表；48 份原始资料中心（含广工 2022A/2021B/2019秋真题、2025 全书作业、2024 复习课件与 2026 随堂笔记合集）已并入「检索与资料」板块。顶部导航或 Ctrl/⌘ K 可全局直达，按 ? 查看快捷键。"
                 />
               </div>
             </div>
@@ -355,7 +355,7 @@ export function KnowledgeFramework({
               导图与考纲<span className="hero-panel__hl">总览</span>
             </h1>
             <p className="hero-panel__lead">
-              一站汇聚 2026 最新版课堂课件、广工 2026 随堂笔记与考情、两套广工 A 卷真题、西北大学 MOOC 全套讲义与 1,139 道在线刷题库（含老师勾画作业、9 份 PPT 全量例题与 46 道全书盲区补漏原创题）。
+              一站汇聚 2026 最新版课堂课件、2024 精简总复习课件、广工 2026 随堂笔记与考情、五套广工历年真题（含 2022A / 2021B / 2019秋）、2025 全书作业、西北大学 MOOC 全套讲义与 1,302 道在线刷题库。
             </p>
             <button
               type="button"
@@ -375,7 +375,7 @@ export function KnowledgeFramework({
             </button>
             {showCollectionDetails && (
               <p className="hero-panel__details">
-                完整收录本地全部课程原件（已同步至 2026 最新版第 1–7 章与 KMP 课堂课件 + 总复习 PPT 共 977 页，逐页提取全部 229 道例题与 288 张配图；26 篇广工 2026 任课老师随堂笔记与考情整理合集共 95 页带书签 PDF + 4 张随堂原拍考题；2022–2023 两套广工 A 卷真题、两次作业 419 题、老师勾画课后书面作业 9 题、全书细节盲区补漏 32 道选择 + 14 道综合大题与 9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课 100% 全套资源：73 份原版讲义（322 页）、期末考试 30 题、8 套单元测验 110 题与 63 个随堂测验 185 题，配套 9 张 R 矢量思维导图、26 道真题精讲、109 条考前速背与 34 套 1,139 题循环刷题程序。
+                完整收录全部课程原件（含 2026 最新版第 1–7 章与 KMP 课堂课件 + 126 页总复习 PPT + 47 页 2024 精简复习 PPT 共 1,024 页；26 篇广工 2026 任课老师随堂笔记与考情整理合集共 95 页带书签 PDF + 4 张随堂原拍考题；广工历年五套真题：2022–2023 A 卷 654 / 592、2022 闭卷 A 卷、2021 期末 B 卷与 2019 秋试卷；2025 全书作业 105 题、两次官方作业 419 题、老师勾画课后书面作业 9 题、全书细节盲区补漏 46 题与 9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课全套资源，配套 9 张 R 矢量思维导图、26 道真题精讲、109 条考前速背与 39 套 1,302 题循环刷题程序。
               </p>
             )}
           </div>
@@ -396,8 +396,8 @@ export function KnowledgeFramework({
               <Layers size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">1,139</span>
-              <span className="kpi-tile__label">题库总题（858 自动判分）</span>
+              <span className="kpi-tile__val num">1,302</span>
+              <span className="kpi-tile__label">题库总题（940 自动判分）</span>
             </div>
           </div>
           <div className="kpi-tile">
@@ -405,7 +405,7 @@ export function KnowledgeFramework({
               <Presentation size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">1,394</span>
+              <span className="kpi-tile__val num">1,441</span>
               <span className="kpi-tile__label">页课件、讲义与随堂笔记</span>
             </div>
           </div>
@@ -413,13 +413,13 @@ export function KnowledgeFramework({
             type="button"
             className="kpi-tile kpi-tile--interactive"
             onClick={onJumpToMaterials}
-            title="前往「检索与资料」板块打开 43 份原件资料中心"
+            title="前往「检索与资料」板块打开 48 份原件资料中心"
           >
             <span className="kpi-tile__icon kpi-tile__icon--warn" aria-hidden="true">
               <FileArchive size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">{manifest?.totalFiles ?? 43}</span>
+              <span className="kpi-tile__val num">{manifest?.totalFiles ?? 48}</span>
               <span className="kpi-tile__label">份可查可下资料 ↗</span>
             </div>
           </button>
@@ -558,7 +558,7 @@ export function KnowledgeFramework({
             <span className="module-card__icon">
               <Layers size={18} aria-hidden="true" />
             </span>
-            <span className="badge num">34 卷 · 1,139 题</span>
+            <span className="badge num">39 卷 · 1,302 题</span>
           </div>
           <h3 className="module-card__title">在线刷题</h3>
           <p className="module-card__desc">即时判分、模考计时、错题间隔复习与走势图</p>
@@ -579,10 +579,10 @@ export function KnowledgeFramework({
             <span className="module-card__icon">
               <Search size={18} aria-hidden="true" />
             </span>
-            <span className="badge num">18,271 单元 · 43 份资料</span>
+            <span className="badge num">18,360 单元 · 48 份资料</span>
           </div>
           <h3 className="module-card__title">检索与资料中心</h3>
-          <p className="module-card__desc">秒搜教材/PPT/随堂笔记/PDF 全文，预览与下载全部 43 份课程原件</p>
+          <p className="module-card__desc">秒搜教材/PPT/随堂笔记/PDF 全文，预览与下载全部 48 份课程原件</p>
           <span className="module-card__go">
             打开检索与资料 <ArrowRight size={14} aria-hidden="true" />
           </span>
@@ -716,22 +716,22 @@ export function KnowledgeFramework({
             <span className="shortcut-card__meta num">30 题 · 选择25 / 解答5（广公开卷真题）</span>
           </button>
 
-          <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(14)}>
+          <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(35)}>
             <div className="shortcut-card__top">
-              <span className="badge badge--success">MOOC 期末</span>
+              <span className="badge badge--accent">新收真题</span>
               <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
             </div>
-            <strong className="shortcut-card__title">西北大学 MOOC 期末考试</strong>
-            <span className="shortcut-card__meta num">30 题 · 150 分 · 自动判分</span>
+            <strong className="shortcut-card__title">2022–2023 数据结构试卷 A</strong>
+            <span className="shortcut-card__meta num">11 题 · 100 分 · 原卷代码与图截图</span>
           </button>
 
-          <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(15)}>
+          <button type="button" className="shortcut-card" onClick={() => onJumpToPaper(36)}>
             <div className="shortcut-card__top">
-              <span className="badge badge--success">官方标答</span>
+              <span className="badge badge--accent">新收真题</span>
               <ArrowUpRight size={15} className="shortcut-card__arrow" aria-hidden="true" />
             </div>
-            <strong className="shortcut-card__title">MOOC 全部 8 套单元测验</strong>
-            <span className="shortcut-card__meta num">110 题 · Ch1–Ch9 含平台解析</span>
+            <strong className="shortcut-card__title">2021 广工期末试卷 B</strong>
+            <span className="shortcut-card__meta num">26 题 · 选择8 / 解答18 · 100 分</span>
           </button>
         </div>
 
@@ -743,6 +743,22 @@ export function KnowledgeFramework({
           >
             <Zap size={14} aria-hidden="true" />
             <span>★ 老师勾画必考题（练习7/9/10 · P207 3-1~3-8）</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onJumpToPaper(38)}
+          >
+            <Layers size={14} aria-hidden="true" />
+            <span>2025 全书作业（105 题·含 Ch7 图 47 题）</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={() => onJumpToPaper(37)}
+          >
+            <FileText size={14} aria-hidden="true" />
+            <span>2019 秋考试题（10 大题）</span>
           </button>
           <button
             type="button"
@@ -774,7 +790,7 @@ export function KnowledgeFramework({
             onClick={onJumpToMaterials}
           >
             <FileArchive size={14} aria-hidden="true" />
-            <span>资料中心（{manifest?.totalFiles ?? 41} 份原件预览下载）</span>
+            <span>资料中心（{manifest?.totalFiles ?? 48} 份原件预览下载）</span>
           </button>
           <button
             type="button"

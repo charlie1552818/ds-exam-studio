@@ -332,25 +332,46 @@ export function PaperCombobox({
         p.id === 1 ||
         p.id === 2 ||
         p.id === 31 ||
+        p.id === 35 ||
+        p.id === 36 ||
+        p.id === 37 ||
         p.title.includes('老师勾画') ||
         p.title.includes('A卷') ||
+        p.title.includes('试卷 A') ||
+        p.title.includes('期末试卷 B') ||
+        p.title.includes('考试题') ||
         p.title.includes('随堂考题')
       ) {
         groups[0].items.push(p);
       } else if (p.id === 33 || p.id === 34 || p.title.includes('盲区')) {
         groups[1].items.push(p);
+      } else if (p.id === 38 || p.title.includes('作业')) {
+        groups[3].items.push(p);
       } else if (p.id >= 23 || p.title.includes('PPT')) {
         groups[2].items.push(p);
-      } else if (p.title.includes('作业')) {
-        groups[3].items.push(p);
       } else if (p.title.includes('MOOC') || p.title.includes('西北大学')) {
         groups[5].items.push(p);
       } else {
         groups[4].items.push(p);
       }
     }
-    // Pin Paper 32 (★ 老师勾画课后书面作业全集) right at the top of group 0
-    const pinOrder = (id: number) => (id === 32 ? 0 : id === 1 ? 1 : id === 2 ? 2 : id === 31 ? 3 : 10 + id);
+    // Pin Paper 32 (★ 老师勾画课后书面作业全集) and GDUT real exams right at the top of group 0
+    const pinOrder = (id: number) =>
+      id === 32
+        ? 0
+        : id === 1
+          ? 1
+          : id === 2
+            ? 2
+            : id === 35
+              ? 3
+              : id === 36
+                ? 4
+                : id === 37
+                  ? 5
+                  : id === 31
+                    ? 6
+                    : 10 + id;
     groups[0].items.sort((a, b) => pinOrder(a.id) - pinOrder(b.id));
     return groups.filter((g) => g.items.length > 0);
   }, [papers, query]);

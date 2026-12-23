@@ -2248,10 +2248,10 @@ export function MockExamBank({
         <header className="page-header">
           <div className="page-header__main">
             <h1>在线刷题</h1>
-            <p className="page-header__sub">正在载入 34 套试卷与 1,139 道题库…</p>
+            <p className="page-header__sub">正在载入 39 套试卷与 1,302 道题库…</p>
           </div>
         </header>
-        <SkeletonCards count={4} label="正在加载 1,139 道数据结构完整刷题题库" />
+        <SkeletonCards count={4} label="正在加载 1,302 道数据结构完整刷题题库" />
       </div>
     );
   }

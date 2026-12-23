@@ -406,7 +406,7 @@ export function TextbookReader({
             onClick={() => setSubTab('ppt')}
           >
             <span>原版 PPT</span>
-            <span className="underline-tab__count num">{pptCorpus?.length ?? 980} 页</span>
+            <span className="underline-tab__count num">{pptCorpus?.length ?? 1024} 页</span>
           </button>
           <button
             type="button"
@@ -416,7 +416,7 @@ export function TextbookReader({
             onClick={() => setSubTab('notesPdf')}
           >
             <span>真题·作业·随堂·MOOC PDF</span>
-            <span className="underline-tab__count num">{notesCorpus?.length ?? 470} 页</span>
+            <span className="underline-tab__count num">{notesCorpus?.length ?? 512} 页</span>
           </button>
           <button
             type="button"
@@ -427,7 +427,7 @@ export function TextbookReader({
           >
             <span>资料中心</span>
             <span className="underline-tab__count num">
-              {manifest ? `${manifest.totalFiles} 份 · ${manifest.totalSizeMB} MB` : '43 份'}
+              {manifest ? `${manifest.totalFiles} 份 · ${manifest.totalSizeMB} MB` : '48 份'}
             </span>
           </button>
           <button
@@ -564,7 +564,7 @@ export function TextbookReader({
               aria-pressed={pptDocFilter === 'all'}
               onClick={() => setPptDocFilter('all')}
             >
-              全部 9 套课件（980 页）
+              全部 {pptDocs.length || 10} 套课件（{pptCorpus?.length ?? 1024} 页）
             </button>
             {pptDocs.map((d) => (
               <button
@@ -662,10 +662,14 @@ export function TextbookReader({
         <div className="reader-pane">
           <ScrollStrip role="group" ariaLabel="按 PDF 文档筛选" className="book-filter-strip">
             {[
-              ['all', `全部 PDF（${notesCorpus?.length ?? 470} 页）`],
+              ['all', `全部 PDF（${notesCorpus?.length ?? 512} 页）`],
               ['gdut-notes-2026', '广工2026随堂笔记（95页）'],
               ['exam654', 'A卷闭卷 654'],
               ['exam592', 'A卷开卷 592'],
+              ['exam2022a', '2022 试卷 A（7页）'],
+              ['exam2021b', '2021 期末 B 卷（6页）'],
+              ['exam2019autumn', '2019 秋试卷'],
+              ['hw2025', '2025 全书作业（28页）'],
               ['hw1', '第一次作业'],
               ['hw2', '第二次作业'],
               ['mooc_all', '全部 MOOC 讲义（322页）'],

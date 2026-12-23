@@ -45,8 +45,9 @@ export const PPT_PDF_MAP: Record<string, { pdfUrl: string; totalSlides: number; 
   'ch04-kmp.ppt': { pdfUrl: 'materials/ppt-pdf/kmp.pdf', totalSlides: 25, displayName: 'KMP 算法专项课件' },
   'ch05-array-glist.ppt': { pdfUrl: 'materials/ppt-pdf/ch05.pdf', totalSlides: 92, displayName: '第5章 数组与广义表 (2025)' },
   'ch06-tree.ppt': { pdfUrl: 'materials/ppt-pdf/ch06.pdf', totalSlides: 219, displayName: '第6章 树与二叉树 (2025)' },
-  'ch07-graph.ppt': { pdfUrl: 'materials/ppt-pdf/ch07.pdf', totalSlides: 152, displayName: '第7章 图 (2025)' },
+  'ch07-graph.ppt': { pdfUrl: 'materials/ppt-pdf/ch07.pdf', totalSlides: 155, displayName: '第7章 图 (2026)' },
   'final-review.pptx': { pdfUrl: 'materials/ppt-pdf/review.pdf', totalSlides: 126, displayName: '数据结构总复习课件' },
+  'review-2024.pptx': { pdfUrl: 'materials/ppt-pdf/review-2024.pdf', totalSlides: 47, displayName: '2024 年总复习课件 (47页)' },
 };
 
 export function ContextDrawer({

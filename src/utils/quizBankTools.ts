@@ -739,6 +739,11 @@ const PPT_2026_TOTAL_PAGES: Record<string, number> = {
   'materials/ppt-pdf/ch06.pdf': 218,
   'materials/ppt-pdf/ch07.pdf': 155,
   'materials/ppt-pdf/review.pdf': 126,
+  'materials/ppt-pdf/review-2024.pdf': 47,
+  'materials/exams/exam-2022-a-full.pdf': 7,
+  'materials/exams/exam-2021-b-final.pdf': 6,
+  'materials/exams/exam-2019-autumn.pdf': 1,
+  'materials/homework/hw-2025-full.pdf': 28,
 };
 
 /** Resolves the original source PDF target for any of the 30 papers */

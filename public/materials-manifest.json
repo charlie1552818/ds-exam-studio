@@ -1,10 +1,10 @@
 {
-  "totalFiles": 43,
-  "totalSizeMB": 66.12,
-  "pptSlidesIndexed": 977,
+  "totalFiles": 48,
+  "totalSizeMB": 70.9,
+  "pptSlidesIndexed": 1024,
   "textbookParagraphsIndexed": 16824,
   "syllabusLinesIndexed": 126,
-  "notesPagesIndexed": 470,
+  "notesPagesIndexed": 512,
   "deckCounts": {
     "ch01-intro.ppt": 125,
     "ch02-linear-list.ppt": 80,
@@ -14,7 +14,8 @@
     "ch05-array-glist.ppt": 92,
     "ch06-tree.ppt": 218,
     "ch07-graph.ppt": 155,
-    "final-review.pptx": 126
+    "final-review.pptx": 126,
+    "review-2024.pptx": 47
   },
   "files": [
     {
@@ -46,6 +47,51 @@
       "note": "由文件夹内 8 张原图按页序合成的高清 8 页 PDF：25填空 + 2计算(AOE/迷宫) + 3设计(Huffman/最短路/栈匹配)",
       "previewPdfUrl": "materials/exams/exam-2022-a-open-592.pdf",
       "pages": 8
+    },
+    {
+      "id": "exam-2022-a-full",
+      "category": "真题试卷",
+      "title": "2022–2023 数据结构试卷 A（闭卷全卷 · 含图与代码）",
+      "fileName": "2022数据结构试卷A.pdf",
+      "urlPath": "materials/exams/exam-2022-a-full.pdf",
+      "ext": "pdf",
+      "sizeBytes": 267513,
+      "sizeLabel": "261 KB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "完整 7 页闭卷真题（满分 100 分 · 11 题）：复杂度计算、希尔排序、哈希表 ASL、树转二叉树、AVL 平衡树、邻接矩阵与 Prim、循环队列与树/链表代码阅读编程，已全部拆题并配原卷截图入库",
+      "previewPdfUrl": "materials/exams/exam-2022-a-full.pdf",
+      "pages": 7
+    },
+    {
+      "id": "exam-2021-b-final",
+      "category": "真题试卷",
+      "title": "2021 广工《数据结构》期末试卷 B（全卷原题含图）",
+      "fileName": "广东工业大学《数据结构》2021年期末试卷B (1).pdf",
+      "urlPath": "materials/exams/exam-2021-b-final.pdf",
+      "ext": "pdf",
+      "sizeBytes": 309552,
+      "sizeLabel": "302 KB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "完整 6 页期末 B 卷真题（满分 100 分 · 26 题）：8 选择 + 8 填空 + 5 解答（哈夫曼/对称矩阵/邻接表 MST/AVL/堆排序）+ 4 算法阅读填空 + 1 算法设计，已全部配原卷截图入库",
+      "previewPdfUrl": "materials/exams/exam-2021-b-final.pdf",
+      "pages": 6
+    },
+    {
+      "id": "exam-2019-autumn",
+      "category": "真题试卷",
+      "title": "2019 秋数据结构考试题（10 道综合大题 · Word 原件）",
+      "fileName": "2019秋数据结构考试题.docx",
+      "urlPath": "materials/exams/exam-2019-autumn.docx",
+      "ext": "docx",
+      "sizeBytes": 14883,
+      "sizeLabel": "15 KB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "2019 秋季 10 道综合与算法大题（链表对比、冒泡/选择排序、图三种存储、BST 递归遍历、DFS/BFS、STL 容器、哈夫曼编码、贪心算法、6 种散列函数、八皇后），支持原件下载与站内 PDF 预览",
+      "previewPdfUrl": "materials/exams/exam-2019-autumn.pdf",
+      "pages": 1
     },
     {
       "id": "exam-2022-enc",
@@ -89,6 +135,21 @@
       "note": "23 页官方作业，覆盖 98 道栈队列题 + 177 道树与二叉树题，已全部入库可在线刷题",
       "previewPdfUrl": "materials/homework/hw2-stack-queue-tree.pdf",
       "pages": 23
+    },
+    {
+      "id": "hw-2025-full",
+      "category": "作业题库",
+      "title": "2025 年广工《算法与数据结构》全书作业（Ch1–Ch7 · 28 页）",
+      "fileName": "2025年数据结构作业.pdf",
+      "urlPath": "materials/homework/hw-2025-full.pdf",
+      "ext": "pdf",
+      "sizeBytes": 742266,
+      "sizeLabel": "725 KB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "28 页官方全书作业（共 105 题：Ch1/2/3/6/7，含完整第 7 章图 47 题与全部原图矩阵），已全部配原图截图与详细答案入库",
+      "previewPdfUrl": "materials/homework/hw-2025-full.pdf",
+      "pages": 28
     },
     {
       "id": "ppt-ch01-intro",
@@ -224,6 +285,21 @@
       "note": "原版课件可下载，且已同步转制为 126 页高清矢量 PDF 供站内逐页翻阅与全文检索",
       "previewPdfUrl": "materials/ppt-pdf/review.pdf",
       "pages": 126
+    },
+    {
+      "id": "ppt-review-2024",
+      "category": "总复习课件",
+      "title": "2024 年数据结构精简总复习课件（47 页）",
+      "fileName": "2024年数据结构复习.pptx",
+      "urlPath": "materials/ppt/review-2024.pptx",
+      "ext": "pptx",
+      "sizeBytes": 3670797,
+      "sizeLabel": "3.50 MB",
+      "chapterId": "all",
+      "indexed": true,
+      "note": "47 页精要总复习 PPT（覆盖 Ch1–Ch7 核心算法、表格对比、例题与代码），原件可下载并已同步转制为 47 页高清 PDF 支持站内翻页与全文检索",
+      "previewPdfUrl": "materials/ppt-pdf/review-2024.pdf",
+      "pages": 47
     },
     {
       "id": "gdut-notes-2026-pdf",

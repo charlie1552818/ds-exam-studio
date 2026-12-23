@@ -21,6 +21,11 @@ const STATIC_PAPER_SHORTCUTS: Array<{ id: number; title: string }> = [
   { id: 34, title: '★ 全书盲区综合大题专练（14 题 · 含 9 张矢量图解 · Ch2–Ch9）' },
   { id: 1, title: '广工 2022–2023 A 卷真题（闭卷·编号654）' },
   { id: 2, title: '广工 2022–2023 A 卷真题（开卷·编号592）' },
+  { id: 35, title: '广工 2022–2023 数据结构试卷 A（闭卷全卷 · 11 题含原图与代码）' },
+  { id: 36, title: '广工 2021《数据结构》期末试卷 B（26 题 · 100 分含原图与代码）' },
+  { id: 37, title: '广工 2019 秋数据结构考试题（10 道综合与算法大题）' },
+  { id: 38, title: '广工 2025 数据结构全书作业（Ch1/2/3/6/7 · 105 题含原图）' },
+  { id: 39, title: '2024 总复习 PPT 核心例题与思考题（47 页精要版 · 11 题含原图）' },
   { id: 31, title: '广工 2026 课堂实拍随堂考题与高频辨析（6 题·含原图）' },
   { id: 14, title: '西北大学 MOOC 第15次开课 · 期末考试真题（30题·150分）' },
   { id: 15, title: '西北大学 MOOC 第15次开课 · 第一章单元测验（20题·官方标答）' },
@@ -145,7 +150,7 @@ export function CommandPaletteModal({
         meta:
           expanded.expandedAliases.length > 0
             ? `已自动扩展：${expanded.expandedAliases.slice(0, 4).join(' / ')}`
-            : '跨 16,824 段教材 Word、977 页 PPT 与 470 页 PDF（含 2026 随堂笔记）',
+            : '跨 16,824 段教材 Word、1,024 页 PPT 与 512 页 PDF（含新收真题与 2026 随堂笔记）',
       });
     }
 

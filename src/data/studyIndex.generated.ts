@@ -44,9 +44,9 @@ export const STUDY_INDEX: StudyIndex = {
         "detail": "2 套完整真题 + 两次作业全 419 题 + 图/查找排序强化卷"
       }
     ],
-    "verifiedQuotesCount": 301,
+    "verifiedQuotesCount": 796,
     "wordParagraphsIndexed": 16824,
-    "pptSlidesIndexed": 977
+    "pptSlidesIndexed": 1024
   },
   "chapters": [
     {
@@ -152,7 +152,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch2",
       "title": "顺序表地址映射、插入删除移动次数与复杂度推导",
       "syllabusTag": "2.2 顺序表必考",
-      "anchorCount": 35,
+      "anchorCount": 36,
       "searchText": "顺序表地址映射、插入删除移动次数与复杂度推导 2.2 顺序表必考 地址公式：$\\text{LOC}(a_i) = \\text{LOC}(a_1) + (i - 1) \\times L$，按位读取/求前驱时间复杂度均为 $O(1)$（随机存取）。 长度为 $n$ 的顺序表在第 $i$ 位（$1\\le i\\le n+1$）前插入：需后移 $n-i+1$ 个元素，等概率平均移动 $n/2$ 次。 删除第 $i$ 位（1-based）：需前移 $n-i$ 个元素（若 0-based 删除下标 `i`，移动 `size-1-"
     },
     {
@@ -160,7 +160,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch2",
       "title": "单链表头插法/尾插法与指针防断链操作",
       "syllabusTag": "2.3 单链表核心",
-      "anchorCount": 40,
+      "anchorCount": 41,
       "searchText": "单链表头插法/尾插法与指针防断链操作 2.3 单链表核心 头插法：`q->next = head->next; head->next = q;`（建表顺序与输入顺序相反，常用于单链表原地逆置）。 尾插法：维护尾指针 `r`，`r->next = p; r = p;`（建表顺序与输入一致，注意最后 `r->next = NULL`）。 在 `p` 后插入 `s`：必须先连后继 `s->next = p->next;` 再改前驱 `p->next = s;`，顺序颠倒会造成断链死循环！ 带头结点判空 `head->ne"
     },
     {
@@ -248,7 +248,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch6",
       "title": "一般树度数公式与二叉树五大性质全推导",
       "syllabusTag": "6.1–6.2 必考公式",
-      "anchorCount": 50,
+      "anchorCount": 53,
       "searchText": "一般树度数公式与二叉树五大性质全推导 6.1–6.2 必考公式 一般树万能恒等式：$n = \\sum n_i = 1 + \\sum (i \\cdot n_i) \\Rightarrow n_0 = 1 + \\sum_{i\\ge 2} (i-1) n_i$。 二叉树五大性质：①第 $i$ 层至多 $2^{i-1}$ 结点；②深 $k$ 至多 $2^k-1$ 结点；③$n_0 = n_2 + 1$；④完全二叉树深 $\\lfloor\\log_2 n\\rfloor + 1$；⑤顺序编号父 $\\lfloor i/2\\rfloo"
     },
     {
@@ -256,7 +256,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch6",
       "title": "先/中/后序遍历、唯一还原二叉树、最大宽度与线索化",
       "syllabusTag": "6.3 遍历与还原必考",
-      "anchorCount": 58,
+      "anchorCount": 64,
       "searchText": "先/中/后序遍历、唯一还原二叉树、最大宽度与线索化 6.3 遍历与还原必考 唯一确定二叉树：`先序 + 中序` ✅、`中序 + 后序` ✅、`先序 + 后序` ❌（缺中序无法区分左右子树）。 还原方法：由先序首位（或后序末位）定根 $\\to$ 在中序中切分左/右子树 $\\to$ 递归建树，再按左-右-根读出后序。 所有叶子结点在先序、中序、后序遍历中的相对次序完全相同；遍历时间均为 $O(n)$。 线索二叉树利用 $n+1$ 个空链域存前驱/后继；中序线索易查前驱与后继，但**后序线索树找后继仍需栈或双亲指针**。"
     },
     {
@@ -264,7 +264,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch6",
       "title": "树/森林与二叉树转换 & 哈夫曼树与前缀编码",
       "syllabusTag": "6.4–6.5 压轴必考",
-      "anchorCount": 51,
+      "anchorCount": 52,
       "searchText": "树/森林与二叉树转换 & 哈夫曼树与前缀编码 6.4–6.5 压轴必考 孩子兄弟法转换：树先根遍历 = 对应二叉树先序遍历；树后根遍历 = 对应二叉树中序遍历；森林首树根无左兄，其余树根依次挂为右孩子。 哈夫曼树：$n$ 个叶子、无度为 1 结点、总结点数 $2n-1$，带权路径长度 $\\text{WPL} = \\sum w_i l_i$ 最小（亦等于所有非叶分支结点权值之和）。 规范建树（复习 S90）：每步选最小两棵树合并，**权小放左、权大放右；权相等时深度小放左**；左 0 右 1 得无二义前缀编码。"
     },
     {
@@ -272,7 +272,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch7",
       "title": "图术语、完全图边数、邻接矩阵/邻接表与 DFS/BFS",
       "syllabusTag": "7.1–7.3 图术语与遍历",
-      "anchorCount": 56,
+      "anchorCount": 61,
       "searchText": "图术语、完全图边数、邻接矩阵/邻接表与 DFS/BFS 7.1–7.3 图术语与遍历 完全无向图边数 $n(n-1)/2$；完全有向图弧数 $n(n-1)$；无向图度数和 $\\sum TD(v_i) = 2e$。 简单回路除首尾顶点相同外其余顶点均不重复（故共有 2 个相同顶点）；极小连通子图（$n$ 点 $n-1$ 边）为生成树。 邻接矩阵 $O(n^2)$：无向图对称；有向图第 $i$ 行非零个数为出度 $OD(v_i)$、第 $i$ 列非零个数为入度 $ID(v_i)$。 邻接表 $O(n+e)$：无向图 $"
     },
     {
@@ -280,7 +280,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch7",
       "title": "最小生成树 Prim vs Kruskal & Dijkstra 最短路径",
       "syllabusTag": "7.4–7.6 MST 与最短路",
-      "anchorCount": 33,
+      "anchorCount": 38,
       "searchText": "最小生成树 Prim vs Kruskal & Dijkstra 最短路径 7.4–7.6 MST 与最短路 Prim（加点法）：从起点 $u$ 扩充集合 $U$，每步选连接 $U$ 与 $V-U$ 的最小权边，时间 $O(n^2)$，适合稠密图。 Kruskal（加边法）：全图边按权升序逐一选入且不形成环（并查集判环），时间 $O(e\\log e)$，适合稀疏图。 Dijkstra 单源最短路径：要求所有边权 $\\ge 0$，维护 `dist[]`、`visited[]`、`path[]`，每轮选未确定中 `di"
     },
     {
@@ -296,7 +296,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch8",
       "title": "顺序查找、折半查找（二分）与二叉排序树 BST",
       "syllabusTag": "教材 8.2–8.3 查找",
-      "anchorCount": 41,
+      "anchorCount": 45,
       "searchText": "顺序查找、折半查找（二分）与二叉排序树 BST 教材 8.2–8.3 查找 顺序查找：无序/有序均可用，等概率成功 $\\text{ASL} = (n+1)/2$，失败 $\\text{ASL} = n+1$。 折半查找：要求**有序顺序表**（链表不可折半！），时间复杂度 $O(\\log_2 n)$，最多比较 $\\lfloor\\log_2 n\\rfloor + 1$ 次。 二叉排序树（BST）：左子树关键字 < 根 < 右子树关键字，**中序遍历必得有序递增序列**；删除再插同一结点后形态可能改变（如删非叶结点）。"
     },
     {
@@ -304,7 +304,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch8",
       "title": "散列函数（除留余数）与开放定址/链地址冲突处理",
       "syllabusTag": "教材 8.4 散列表",
-      "anchorCount": 27,
+      "anchorCount": 31,
       "searchText": "散列函数（除留余数）与开放定址/链地址冲突处理 教材 8.4 散列表 除留余数法：$H(key) = key \\bmod p$，$p$ 一般取不大于表长 $m$ 的最大素数以减少冲突。 冲突解决两大类：开放定址法（线性探测再散列易产生「二次聚集」、平方探测）与链地址法（拉链法，无聚集且删改方便）。 散列表查找效率取决于散列函数、冲突处理方法与装填因子 $\\alpha = n / m$，平均可达 $O(1)$。"
     },
     {
@@ -312,7 +312,7 @@ export const STUDY_INDEX: StudyIndex = {
       "chapterId": "ch8",
       "title": "八大内部排序时间/空间复杂度与稳定性速查",
       "syllabusTag": "教材 9.1–9.5 内部排序",
-      "anchorCount": 71,
+      "anchorCount": 75,
       "searchText": "八大内部排序时间/空间复杂度与稳定性速查 教材 9.1–9.5 内部排序 简单排序 $O(n^2)$：直接插入（稳定，基本有序时趋近 $O(n)$）、冒泡（稳定）、简单选择（不稳定，移动次数最少 $O(n)$）。 高效排序 $O(n\\log_2 n)$：快速排序（不稳定，平均最快，有序退化为 $O(n^2)$）、堆排序（不稳定，空间 $O(1)$，适合 Top-K）、二路归并（稳定，辅助空间 $O(n)$）。 稳定性黄金口诀：「**快些选堆**」不稳定（快速、希尔、简单选择、堆排），其余（直插、折半插、冒泡、归并、"
     }
   ],
