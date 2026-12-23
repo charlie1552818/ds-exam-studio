@@ -7,7 +7,7 @@ import type {
   UserAnnotationState,
 } from '../types';
 import { HighlightedText, LocatorBar } from './VerbatimLocatorBar';
-import { RichInline } from './RichExamContent';
+import { RichExamContent, RichInline } from './RichExamContent';
 
 export interface LedgerAnchorEntry {
   anchor: CardAnchor;
@@ -206,9 +206,9 @@ export function TextbookFolioCard({
           </label>
         </div>
 
-        <p className="margin-note-body">
-          <RichInline text={effectiveMarginNote} />
-        </p>
+        <div className="margin-note-body">
+          <RichExamContent markdown={effectiveMarginNote} />
+        </div>
 
         {hasDualMarginNote && (
           <p className="margin-note-general">

@@ -3721,7 +3721,19 @@ export function MockExamBank({
 
                         <AnswerTextbookFolioSection
                           scopeId={currentQ.id}
-                          refs={currentQ.textbookRefs}
+                          refs={
+                            currentShuffled?.isShuffled && currentQ.textbookRefs
+                              ? currentQ.textbookRefs.map((ref) => ({
+                                  ...ref,
+                                  marginNote: ref.marginNote
+                                    ? remapShuffledAnswerMarkdown(
+                                        ref.marginNote,
+                                        currentShuffled.origToDisplay,
+                                      )
+                                    : ref.marginNote,
+                                }))
+                              : currentQ.textbookRefs
+                          }
                           anchorMap={ledgerAnchorMap}
                           userState={userState}
                           compactLayout

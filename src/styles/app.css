@@ -2536,6 +2536,28 @@
   color: var(--color-text);
   margin: 0;
 }
+.margin-note-body .rich-md {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.margin-note-body .rich-md p {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.68;
+}
+.margin-note-body .rich-md ul,
+.margin-note-body .rich-md ol {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.margin-note-body .rich-md li {
+  font-size: var(--text-14);
+  line-height: 1.62;
+}
 .note-editor {
   margin-top: auto;
   display: flex;
