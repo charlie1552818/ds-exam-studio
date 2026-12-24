@@ -212,6 +212,7 @@ function readUrlParams() {
       : undefined;
   const mockTab:
     | 'paper'
+    | 'topics'
     | 'teacher'
     | 'exam100'
     | 'custom'
@@ -221,6 +222,7 @@ function readUrlParams() {
     | 'browse'
     | undefined =
     rawTab === 'paper' ||
+    rawTab === 'topics' ||
     rawTab === 'teacher' ||
     rawTab === 'exam100' ||
     rawTab === 'custom' ||
@@ -388,8 +390,20 @@ export default function App() {
   const [mockSeedPaperId, setMockSeedPaperId] = useState<number | undefined>(undefined);
   const [mockSeedQuestionIdx, setMockSeedQuestionIdx] = useState<number | undefined>(undefined);
   const [mockSeedTab, setMockSeedTab] = useState<
-    'paper' | 'teacher' | 'exam100' | 'custom' | 'srs' | 'wrong' | 'bookmark' | 'browse' | undefined
+    | 'paper'
+    | 'topics'
+    | 'teacher'
+    | 'exam100'
+    | 'custom'
+    | 'srs'
+    | 'wrong'
+    | 'bookmark'
+    | 'browse'
+    | undefined
   >(initial.mockTab);
+  const [mockSeedTopicId, setMockSeedTopicId] = useState<string | undefined>(
+    initial.mockTab === 'topics' ? initial.spec : undefined,
+  );
   const [mockJumpNonce, setMockJumpNonce] = useState<number>(0);
 
   // Lazy-loaded datasets (cached in IndexedDB)
@@ -1523,7 +1537,20 @@ export default function App() {
     setMockSeedChapter(undefined);
     setMockSeedPaperId(undefined);
     setMockSeedQuestionIdx(undefined);
+    setMockSeedTopicId(undefined);
     setMockSeedTab('teacher');
+    setMockJumpNonce((n) => n + 1);
+    setActiveView('mockbank');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleJumpToTopicPractice = useCallback((topicId?: string) => {
+    setExternalDrill(null);
+    setMockSeedChapter(undefined);
+    setMockSeedPaperId(undefined);
+    setMockSeedQuestionIdx(undefined);
+    setMockSeedTopicId(topicId);
+    setMockSeedTab('topics');
     setMockJumpNonce((n) => n + 1);
     setActiveView('mockbank');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1562,6 +1589,12 @@ export default function App() {
 
   const handleLaunchTopicDrill = useCallback(
     async (spec: TopicDrillSpec) => {
+      // Single-topic drills open directly inside 在线刷题 → 分类专题刷题 with that topic active!
+      if (spec.mode === 'topic') {
+        handleJumpToTopicPractice(spec.topicId);
+        return;
+      }
+
       let ds = mockDataset;
       if (!ds) {
         try {
@@ -1615,30 +1648,11 @@ export default function App() {
         const rest10 = pickBalanced(otherPool, 10);
         picked = pickShuffled([...tg20, ...rest10], 30);
         title = `树与图 65% 重心综合专练（树图 ${tg20.length} 题 + 基础 ${rest10.length} 题）`;
-      } else if (spec.mode === 'tree_graph_100') {
+      } else {
         const ch6Pool = ds.questions.filter((q) => q.chapterId === 'ch6');
         const ch7Pool = ds.questions.filter((q) => q.chapterId === 'ch7');
         picked = pickShuffled([...pickShuffled(ch6Pool, 18), ...pickShuffled(ch7Pool, 12)], 30);
         title = `树与图 100% 专项猛攻（${picked.length} 题）`;
-      } else {
-        const mod = await import('./data/formulasTopicsData');
-        const topic = mod.SPECIAL_TOPICS.find((t) => t.id === spec.topicId);
-        if (!topic) return;
-        const chSet = new Set(topic.drillRule.chapters);
-        let rx: RegExp | null = null;
-        try {
-          rx = new RegExp(topic.drillRule.pattern, 'i');
-        } catch {
-          rx = null;
-        }
-        const pool = ds.questions.filter((q) => {
-          if (!chSet.has(q.chapterId)) return false;
-          if (!rx) return true;
-          const hay = `${q.stemMarkdown} ${q.answerMarkdown} ${q.options.map((o) => o.text).join(' ')}`;
-          return rx.test(hay);
-        });
-        picked = pickShuffled(pool, topic.drillRule.maxCount);
-        title = `专题专练 · ${topic.shortTitle}（${picked.length} 题）`;
       }
 
       if (picked.length === 0) {
@@ -1659,7 +1673,7 @@ export default function App() {
       setActiveView('mockbank');
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
-    [mockDataset, flashToast],
+    [mockDataset, flashToast, handleJumpToTopicPractice],
   );
 
   const solvedCount = useMemo(
@@ -1995,6 +2009,7 @@ export default function App() {
                 onJumpToReaderDoc={handleJumpToReaderDoc}
                 onJumpToMaterials={handleJumpToMaterials}
                 onJumpToTeacherPicked={handleJumpToTeacherPicked}
+                onJumpToTopicPractice={handleJumpToTopicPractice}
                 onSelectMindMapNode={handleSelectMindMapNode}
                 onOpenPptRef={handleOpenPptRef}
                 onOpenPdf={handleOpenPdf}
@@ -2097,6 +2112,7 @@ export default function App() {
                 initialPaperId={mockSeedPaperId}
                 initialQuestionIdx={mockSeedQuestionIdx}
                 initialTab={mockSeedTab}
+                initialTopicId={mockSeedTopicId}
                 initialJumpNonce={mockJumpNonce}
                 externalDrill={externalDrill}
                 practiceState={mockPractice}
@@ -2122,6 +2138,7 @@ export default function App() {
                 onOpenPptRef={handleOpenPptRef}
                 onOpenPdf={handleOpenPdf}
                 onJumpToDeepProblem={handleJumpToProblem}
+                onOpenFullTopicGuide={(tid) => handleOpenFormulasView('topics', tid)}
               />
             )}
 

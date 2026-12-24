@@ -7729,3 +7729,122 @@
 .ft-optional-code[open] .ft-optional-code__summary {
   color: var(--color-accent);
 }
+
+
+/* =====================================================================
+ * Built-In Classified Special Topics Practice Panel inside MockExamBank
+ * ===================================================================== */
+.mock-topic-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.mock-topic-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.mock-topic-panel__title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 720px;
+}
+.mock-topic-panel__cats {
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--color-border);
+}
+.mock-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: var(--space-2);
+  max-height: 236px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.mock-topic-pill {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 9px 11px;
+  text-align: left;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input, 6px);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.mock-topic-pill:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+.mock-topic-pill--active {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+.mock-topic-pill__top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.mock-topic-pill__num {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+.mock-topic-pill__name {
+  font-size: var(--text-13);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.mock-topic-pill__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--color-text-3);
+}
+.mock-topic-pill__cnt {
+  font-weight: 600;
+  color: var(--color-text-2);
+}
+.mock-topic-pill--active .mock-topic-pill__cnt {
+  color: var(--color-accent);
+}
+.mock-topic-guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.mock-topic-guide__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mock-topic-guide__takeaways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-3);
+}
+@media (max-width: 640px) {
+  .mock-topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 210px;
+  }
+  .mock-topic-guide__takeaways {
+    grid-template-columns: 1fr;
+  }
+}

@@ -151,6 +151,7 @@ interface KnowledgeFrameworkProps {
   onJumpToReaderDoc: (docFile: string, isPpt: boolean) => void;
   onJumpToMaterials: () => void;
   onJumpToTeacherPicked: () => void;
+  onJumpToTopicPractice: (topicId?: string) => void;
   onSelectMindMapNode: (hotspot: MindMapHotspot) => void;
   onOpenPptRef: (docFile: string, slideNum: number) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
@@ -185,6 +186,7 @@ export function KnowledgeFramework({
   onJumpToReaderDoc,
   onJumpToMaterials,
   onJumpToTeacherPicked,
+  onJumpToTopicPractice,
   onSelectMindMapNode,
   onOpenPptRef,
   onOpenPdf,
@@ -667,24 +669,25 @@ export function KnowledgeFramework({
           <button
             type="button"
             className="btn btn--primary btn--sm"
-            onClick={() => onOpenFormulasView('topics')}
+            onClick={() => onJumpToTopicPractice()}
           >
-            <Sigma size={14} aria-hidden="true" />
-            <span>进入 22 个分类专题</span>
+            <Target size={14} aria-hidden="true" />
+            <span>在线刷题 · 22 分类专题</span>
           </button>
           <button
             type="button"
             className="btn btn--secondary btn--sm"
-            onClick={() => onOpenFormulasView('formulas')}
+            onClick={() => onOpenFormulasView('topics')}
           >
-            <span>查看 37 条公式总览</span>
+            <Sigma size={14} aria-hidden="true" />
+            <span>专题精讲与 37 条公式</span>
           </button>
           <button
             type="button"
             className="btn btn--secondary btn--sm"
             onClick={onLaunchTreeGraph65}
           >
-            <Target size={14} aria-hidden="true" />
+            <Zap size={14} aria-hidden="true" />
             <span>树与图 65% 重心专练</span>
           </button>
         </div>

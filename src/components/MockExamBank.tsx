@@ -88,6 +88,11 @@ import {
 import { exportExamToPdf } from '../utils/examPdfExport';
 import { ScreenshotPreviewModal } from './ScreenshotPreviewModal';
 import { FullPaperSheetView } from './FullPaperSheetView';
+import {
+  MockTopicSelectorPanel,
+  matchQuestionsForTopic,
+} from './MockTopicSelectorPanel';
+import { SPECIAL_TOPICS, type TopicGroupId } from '../data/formulasTopicsData';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import { AnswerTextbookFolioSection, buildLedgerAnchorMap } from './TextbookFolioCard';
@@ -103,7 +108,16 @@ import {
 } from './UiPrimitives';
 
 type PdfOpenTarget = Extract<ContextDrawerTarget, { kind: 'pdf' }>;
-type BankTab = 'paper' | 'teacher' | 'exam100' | 'custom' | 'srs' | 'wrong' | 'bookmark' | 'browse';
+type BankTab =
+  | 'paper'
+  | 'topics'
+  | 'teacher'
+  | 'exam100'
+  | 'custom'
+  | 'srs'
+  | 'wrong'
+  | 'bookmark'
+  | 'browse';
 type TeacherScope = 'written_hw' | 'all' | 'ppt_end_hw' | 'class_exam';
 type QuizRuleMode = 'instant' | 'exam';
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
@@ -354,6 +368,7 @@ interface MockExamBankProps {
   initialPaperId?: number;
   initialQuestionIdx?: number;
   initialTab?: BankTab;
+  initialTopicId?: string;
   initialJumpNonce?: number;
   externalDrill?: { nonce: number; title: string; questionIds: string[] } | null;
   practiceState: MockPracticeState;
@@ -402,6 +417,7 @@ interface MockExamBankProps {
   onOpenPptRef: (docFile: string, slideNum: number, highlight?: string) => void;
   onOpenPdf: (target: PdfOpenTarget) => void;
   onJumpToDeepProblem: (problemId: string) => void;
+  onOpenFullTopicGuide?: (topicId: string) => void;
 }
 
 export function MockExamBank({
@@ -416,6 +432,7 @@ export function MockExamBank({
   initialPaperId,
   initialQuestionIdx,
   initialTab,
+  initialTopicId,
   initialJumpNonce,
   externalDrill,
   practiceState,
@@ -440,6 +457,7 @@ export function MockExamBank({
   onOpenPptRef,
   onOpenPdf,
   onJumpToDeepProblem,
+  onOpenFullTopicGuide,
 }: MockExamBankProps) {
   const [bankTab, setBankTab] = useState<BankTab>(initialTab ?? 'paper');
   const [selectedPaperId, setSelectedPaperId] = useState<number>(initialPaperId ?? 1);
@@ -479,6 +497,14 @@ export function MockExamBank({
   const [exam100Seq, setExam100Seq] = useState<number>(3001);
   // Toggle between single-question interactive drill vs full-paper exam sheet view
   const [paperViewMode, setPaperViewMode] = useState<'single' | 'sheet'>('single');
+
+  // Built-in 5-category 22 special topics practice state
+  const [selectedTopicGroup, setSelectedTopicGroup] = useState<'all' | TopicGroupId>('all');
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(
+    initialTopicId && SPECIAL_TOPICS.some((t) => t.id === initialTopicId)
+      ? initialTopicId
+      : SPECIAL_TOPICS[0].id,
+  );
 
   // Teacher-picked must-know homework & PPT end-of-chapter exercises state
   const [teacherScope, setTeacherScope] = useState<TeacherScope>('written_hw');
@@ -609,6 +635,20 @@ export function MockExamBank({
       setLastSubmission(null);
       return;
     }
+    if (initialTab === 'topics') {
+      setBankTab('topics');
+      if (initialTopicId && SPECIAL_TOPICS.some((t) => t.id === initialTopicId)) {
+        const found = SPECIAL_TOPICS.find((t) => t.id === initialTopicId)!;
+        setSelectedTopicId(found.id);
+        setSelectedTopicGroup(found.group);
+      } else {
+        setSelectedTopicGroup('all');
+      }
+      setCurIndex(0);
+      setLastSubmission(null);
+      setPaperViewMode('single');
+      return;
+    }
     if (initialTab === 'teacher') {
       setBankTab('teacher');
       setTeacherScope('written_hw');
@@ -640,7 +680,33 @@ export function MockExamBank({
         setLastSubmission(null);
       }
     }
-  }, [initialJumpNonce, initialTab, initialPaperId, initialQuestionIdx, initialChapterFilter, dataset, chapters]);
+  }, [
+    initialJumpNonce,
+    initialTab,
+    initialTopicId,
+    initialPaperId,
+    initialQuestionIdx,
+    initialChapterFilter,
+    dataset,
+    chapters,
+  ]);
+
+  const { topicQuestionPools, topicCounts } = useMemo(() => {
+    const pools: Record<string, MockQuestion[]> = {};
+    const counts: Record<string, number> = {};
+    if (!dataset) return { topicQuestionPools: pools, topicCounts: counts };
+    for (const topic of SPECIAL_TOPICS) {
+      const matched = matchQuestionsForTopic(topic, dataset.questions);
+      pools[topic.id] = matched;
+      counts[topic.id] = matched.length;
+    }
+    return { topicQuestionPools: pools, topicCounts: counts };
+  }, [dataset]);
+
+  const activeSpecialTopic = useMemo(
+    () => SPECIAL_TOPICS.find((t) => t.id === selectedTopicId) ?? SPECIAL_TOPICS[0],
+    [selectedTopicId],
+  );
 
   const qById = useMemo(() => {
     const m = new Map<string, MockQuestion>();
@@ -735,6 +801,14 @@ export function MockExamBank({
         .filter((x): x is MockQuestion => Boolean(x));
       return { deckId: paper.id, title: paper.title, questions: qs };
     }
+    if (bankTab === 'topics') {
+      const qs = topicQuestionPools[activeSpecialTopic.id] ?? [];
+      return {
+        deckId: 5000 + activeSpecialTopic.num,
+        title: `专题刷题 · ${activeSpecialTopic.shortTitle}（${qs.length} 题）`,
+        questions: qs,
+      };
+    }
     if (bankTab === 'teacher') {
       const basePool = teacherPools[teacherScope];
       const filtered =
@@ -810,6 +884,8 @@ export function MockExamBank({
     dataset,
     bankTab,
     selectedPaperId,
+    topicQuestionPools,
+    activeSpecialTopic,
     teacherPools,
     teacherScope,
     teacherChapter,
@@ -2736,8 +2812,9 @@ export function MockExamBank({
           {(
             [
               ['paper', '按套卷刷题', dataset.papers.length],
-              ['teacher', '★ 老师勾画题', teacherPools.all.length],
+              ['topics', '分类专题刷题', SPECIAL_TOPICS.length],
               ['exam100', '考场100分组卷', 26],
+              ['teacher', '★ 老师勾画题', teacherPools.all.length],
               ['custom', '自由组卷冲刺', null],
               ['srs', '今日复习', srsDueQuestions.length],
               ['wrong', '错题本', wrongQuestions.length],
@@ -2878,6 +2955,31 @@ export function MockExamBank({
             )}
           </div>
         </div>
+      )}
+
+      {/* Mode A0: Built-In 5-Category 22 Special Topics Practice Panel */}
+      {bankTab === 'topics' && (
+        <MockTopicSelectorPanel
+          selectedGroup={selectedTopicGroup}
+          selectedTopicId={activeSpecialTopic.id}
+          topicCounts={topicCounts}
+          activeTopic={activeSpecialTopic}
+          activeCount={(topicQuestionPools[activeSpecialTopic.id] ?? []).length}
+          paperViewMode={paperViewMode}
+          onSelectGroup={(g) => setSelectedTopicGroup(g)}
+          onSelectTopic={(tid) => {
+            setSelectedTopicId(tid);
+            setTypeFilter('all');
+            setCurIndex(0);
+            setLastSubmission(null);
+            setReinforceQueue([]);
+            setReinforceRetryMap({});
+          }}
+          onToggleSheetMode={() => setPaperViewMode((m) => (m === 'sheet' ? 'single' : 'sheet'))}
+          onExportPdf={handleExportCurrentDeckPdf}
+          onOpenPptRef={onOpenPptRef}
+          onOpenFullTopicGuide={onOpenFullTopicGuide}
+        />
       )}
 
       {/* Mode A1: Dedicated Teacher-Picked Homework & PPT End-of-Chapter Panel */}
@@ -3470,13 +3572,16 @@ export function MockExamBank({
                 )
               }
             />
-          ) : paperViewMode === 'sheet' && (bankTab === 'exam100' || bankTab === 'paper') ? (
+          ) : paperViewMode === 'sheet' &&
+            (bankTab === 'exam100' || bankTab === 'paper' || bankTab === 'topics') ? (
             <FullPaperSheetView
               title={activeDeckInfo.title}
               subtitle={
                 bankTab === 'exam100'
                   ? '一、选择题 20×2 分 + 二、解答题 6×10 分（表格法与几何法作答 · 不考写代码、排序与矩阵转置）'
-                  : undefined
+                  : bankTab === 'topics'
+                    ? `${activeSpecialTopic.groupLabel} · ${activeSpecialTopic.title}`
+                    : undefined
               }
               questions={activeQuestions}
               sections={bankTab === 'exam100' ? exam100Deck?.sections : undefined}
