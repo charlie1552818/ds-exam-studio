@@ -32,7 +32,10 @@ import {
   getSessionShuffleSalt,
   remapShuffledAnswerMarkdown,
 } from '../utils/optionShuffle';
-import { captureAndCopyQuestionImage } from '../utils/questionScreenshot';
+import {
+  captureAndCopyQuestionImage,
+  preloadScreenshotModule,
+} from '../utils/questionScreenshot';
 import { EmptyState, MobileSheet, ScrollStrip } from './UiPrimitives';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
@@ -122,6 +125,8 @@ export function ProblemWalkthrough({
   const [copiedWhich, setCopiedWhich] = useState<string | null>(null);
   const [capturingShot, setCapturingShot] = useState(false);
   const problemCaptureRef = useRef<HTMLDivElement | null>(null);
+  const captureRunIdRef = useRef<number>(0);
+  const captureWatchdogRef = useRef<number | null>(null);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
 
   // Step-by-step walkthrough player state (guided mode)
@@ -203,26 +208,56 @@ export function ProblemWalkthrough({
     window.setTimeout(() => setCopiedWhich(null), 1800);
   };
 
+  useEffect(() => {
+    setCapturingShot(false);
+  }, [activeProblem?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (captureWatchdogRef.current !== null) {
+        window.clearTimeout(captureWatchdogRef.current);
+      }
+    };
+  }, []);
+
   const handleCaptureProblemShot = () => {
     if (!problemCaptureRef.current || !activeProblem || capturingShot) return;
+    const runId = ++captureRunIdRef.current;
     setCapturingShot(true);
+    if (captureWatchdogRef.current !== null) {
+      window.clearTimeout(captureWatchdogRef.current);
+    }
+    captureWatchdogRef.current = window.setTimeout(() => {
+      if (captureRunIdRef.current === runId) {
+        setCapturingShot(false);
+      }
+    }, 14000);
+
     void captureAndCopyQuestionImage(problemCaptureRef.current, {
       fileName: `真题_${activeProblem.id}`,
     })
       .then((res) => {
+        if (captureRunIdRef.current !== runId) return;
         setCopiedWhich(res.method === 'clipboard' ? 'shot' : 'shot-dl');
         window.setTimeout(() => {
           setCopiedWhich((prev) => (prev === 'shot' || prev === 'shot-dl' ? null : prev));
         }, 2200);
       })
       .catch(() => {
+        if (captureRunIdRef.current !== runId) return;
         setCopiedWhich('shot-err');
         window.setTimeout(() => {
           setCopiedWhich((prev) => (prev === 'shot-err' ? null : prev));
         }, 2200);
       })
       .finally(() => {
-        setCapturingShot(false);
+        if (captureRunIdRef.current === runId) {
+          if (captureWatchdogRef.current !== null) {
+            window.clearTimeout(captureWatchdogRef.current);
+            captureWatchdogRef.current = null;
+          }
+          setCapturingShot(false);
+        }
       });
   };
 
@@ -581,6 +616,8 @@ export function ProblemWalkthrough({
                         }
                         disabled={capturingShot}
                         title="截图题目、选项与我的作答（不含解析），直接复制到剪贴板"
+                        onMouseEnter={preloadScreenshotModule}
+                        onFocus={preloadScreenshotModule}
                         onClick={handleCaptureProblemShot}
                       >
                         {copiedWhich === 'shot' || copiedWhich === 'shot-dl' ? (

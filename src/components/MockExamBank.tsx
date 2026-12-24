@@ -79,7 +79,10 @@ import {
   type StandardExam100Deck,
 } from '../utils/quizBankTools';
 import type { DsClassificationProfile } from '../utils/dsReinforcementEngine';
-import { captureAndCopyQuestionImage } from '../utils/questionScreenshot';
+import {
+  captureAndCopyQuestionImage,
+  preloadScreenshotModule,
+} from '../utils/questionScreenshot';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import { AnswerTextbookFolioSection, buildLedgerAnchorMap } from './TextbookFolioCard';
@@ -459,6 +462,8 @@ export function MockExamBank({
   const [capturedKey, setCapturedKey] = useState<string | null>(null);
   const questionCaptureRef = useRef<HTMLDivElement | null>(null);
   const browseCardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const captureRunIdRef = useRef<number>(0);
+  const captureWatchdogRef = useRef<number | null>(null);
   const [sessionSalt] = useState<number>(() => getSessionShuffleSalt());
   const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
 
@@ -1765,16 +1770,35 @@ export function MockExamBank({
     reader.readAsText(file);
   };
 
+  useEffect(() => {
+    return () => {
+      if (captureWatchdogRef.current !== null) {
+        window.clearTimeout(captureWatchdogRef.current);
+      }
+    };
+  }, []);
+
   const handleCaptureQuestionShot = (
     targetEl: HTMLElement | null,
     keyId: string,
     fileLabel: string,
   ) => {
-    if (!targetEl || capturingKey) return;
+    if (!targetEl || capturingKey === keyId) return;
+    const runId = ++captureRunIdRef.current;
     setCapturingKey(keyId);
-    // Invoke captureAndCopyQuestionImage synchronously inside click handler to keep clipboard gesture valid
+    if (captureWatchdogRef.current !== null) {
+      window.clearTimeout(captureWatchdogRef.current);
+    }
+    captureWatchdogRef.current = window.setTimeout(() => {
+      if (captureRunIdRef.current === runId) {
+        setCapturingKey((prev) => (prev === keyId ? null : prev));
+      }
+    }, 14000);
+
+    // Invoke captureAndCopyQuestionImage synchronously inside click handler
     void captureAndCopyQuestionImage(targetEl, { fileName: fileLabel })
       .then((res) => {
+        if (captureRunIdRef.current !== runId) return;
         setCapturedKey(keyId);
         window.setTimeout(() => {
           setCapturedKey((prev) => (prev === keyId ? null : prev));
@@ -1786,10 +1810,17 @@ export function MockExamBank({
         }
       })
       .catch(() => {
-        showToast('截图生成失败，请刷新后重试');
+        if (captureRunIdRef.current !== runId) return;
+        showToast('截图生成超时或失败，请重试');
       })
       .finally(() => {
-        setCapturingKey((prev) => (prev === keyId ? null : prev));
+        if (captureRunIdRef.current === runId) {
+          if (captureWatchdogRef.current !== null) {
+            window.clearTimeout(captureWatchdogRef.current);
+            captureWatchdogRef.current = null;
+          }
+          setCapturingKey((prev) => (prev === keyId ? null : prev));
+        }
       });
   };
 
@@ -3319,6 +3350,8 @@ export function MockExamBank({
                         disabled={capturingKey === currentSlot.uid}
                         aria-label="截图题目、选项与我的作答并复制到剪贴板（不含解析）"
                         title="截图题目、选项与我的作答（不含解析），直接复制到剪贴板，Ctrl+V 即可粘贴"
+                        onMouseEnter={preloadScreenshotModule}
+                        onFocus={preloadScreenshotModule}
                         onClick={() =>
                           handleCaptureQuestionShot(
                             questionCaptureRef.current,
@@ -4229,6 +4262,8 @@ export function MockExamBank({
                         }
                         disabled={capturingKey === `browse-${q.id}`}
                         title="截图题干与选项并复制到剪贴板（不含标答与解析）"
+                        onMouseEnter={preloadScreenshotModule}
+                        onFocus={preloadScreenshotModule}
                         onClick={() =>
                           handleCaptureQuestionShot(
                             browseCardRefs.current[q.id] ?? null,
