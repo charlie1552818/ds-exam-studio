@@ -1,6 +1,6 @@
-const SHELL_CACHE = 'ds-studio-shell-v49';
-const RUNTIME_CACHE = 'ds-studio-runtime-v49';
-const MAX_RUNTIME_ENTRIES = 56;
+const SHELL_CACHE = 'ds-studio-shell-v50';
+const RUNTIME_CACHE = 'ds-studio-runtime-v50';
+const MAX_RUNTIME_ENTRIES = 260;
 
 const BASE = self.registration.scope;
 const PRECACHE_URLS = [
@@ -69,10 +69,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static JS/CSS/fonts/SVGs/JSON/PDFs: stale-while-revalidate
+  // Static JS/CSS/fonts/SVGs/JSON/PDFs
   const isCacheableAsset =
-    /\.(?:js|css|woff2?|svg|png|jpe?g|json|pdf|md|webmanifest)$/i.test(url.pathname);
+    /\.(?:js|css|woff2?|ttf|svg|png|jpe?g|json|pdf|md|webmanifest)$/i.test(url.pathname);
   if (!isCacheableAsset) return;
+
+  // Immutable Vite-hashed bundle & font assets: cache-first to avoid redundant network storms
+  const isImmutableAsset =
+    url.pathname.includes('/assets/') && /\.(?:js|css|woff2?|ttf)$/i.test(url.pathname);
+  if (isImmutableAsset) {
+    event.respondWith(
+      caches.open(RUNTIME_CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        const res = await fetch(req);
+        if (res && res.ok && res.status === 200) {
+          cache.put(req, res.clone()).then(() => trimCache(RUNTIME_CACHE, MAX_RUNTIME_ENTRIES));
+        }
+        return res;
+      }),
+    );
+    return;
+  }
 
   event.respondWith(
     caches.open(RUNTIME_CACHE).then(async (cache) => {
