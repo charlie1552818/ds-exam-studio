@@ -66,25 +66,43 @@ interface FormulasTopicsHubProps {
 const GROUP_DISPLAY_ORDER: Array<{
   id: TopicGroupId;
   title: string;
+  shortLabel: string;
   shareBadge: string;
   accent: boolean;
 }> = [
   {
     id: 'tree',
-    title: '树专题（4 大独立专题）',
-    shareBadge: '树占 36%',
+    title: '树与二叉树核心（5 专题）',
+    shortLabel: '树与二叉树',
+    shareBadge: '核心重镇',
     accent: true,
   },
   {
     id: 'graph',
-    title: '图专题（4 大独立专题）',
-    shareBadge: '图占 36%',
+    title: '图论核心算法（9 专题）',
+    shortLabel: '图论核心算法',
+    shareBadge: '压轴重镇',
     accent: true,
   },
   {
+    id: 'matrix',
+    title: '矩阵 · 三元组与十字链（3 专题）',
+    shortLabel: '矩阵·三元组·十字链',
+    shareBadge: '不考转置',
+    accent: false,
+  },
+  {
     id: 'linear',
-    title: '线性 · 串 · 矩阵与共用体（3 专题）',
-    shareBadge: '基础 27%',
+    title: '线性表 · 栈队与串（4 专题）',
+    shortLabel: '线性·栈队·串',
+    shareBadge: '2025 作业高频',
+    accent: false,
+  },
+  {
+    id: 'search',
+    title: '查找判定树与哈希（1 专题）',
+    shortLabel: '查找与哈希',
+    shareBadge: '不考排序',
     accent: false,
   },
 ];
@@ -251,6 +269,7 @@ export function FormulasTopicsHub({
 }: FormulasTopicsHubProps) {
   const [formulaCategory, setFormulaCategory] = useState<'all' | FormulaCategoryId>('all');
   const [formulaQuery, setFormulaQuery] = useState('');
+  const [topicGroupFilter, setTopicGroupFilter] = useState<'all' | TopicGroupId>('all');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const ledgerAnchorMap = useMemo(() => buildLedgerAnchorMap(cards), [cards]);
@@ -260,21 +279,41 @@ export function FormulasTopicsHub({
     return m;
   }, [problemIndex]);
 
-  // Display order puts Tree (4) + Graph (4) first (73% core weight), then Linear/String/Matrix+Union (3)
+  // Display order follows the 5 classified categories (Tree 5, Graph 9, Matrix/Triple/Orthogonal 3, Linear/Stack/Queue/String 4, Search/Hash 1)
   const orderedTopics = useMemo<SpecialTopic[]>(() => {
-    const trees = SPECIAL_TOPICS.filter((t) => t.group === 'tree');
-    const graphs = SPECIAL_TOPICS.filter((t) => t.group === 'graph');
-    const linears = SPECIAL_TOPICS.filter((t) => t.group === 'linear');
-    return [...trees, ...graphs, ...linears];
+    const list: SpecialTopic[] = [];
+    for (const grp of GROUP_DISPLAY_ORDER) {
+      list.push(...SPECIAL_TOPICS.filter((t) => t.group === grp.id));
+    }
+    return list;
   }, []);
 
+  const visibleTopics = useMemo<SpecialTopic[]>(
+    () =>
+      topicGroupFilter === 'all'
+        ? orderedTopics
+        : orderedTopics.filter((t) => t.group === topicGroupFilter),
+    [orderedTopics, topicGroupFilter],
+  );
+
+  const visibleGroups = useMemo(
+    () =>
+      topicGroupFilter === 'all'
+        ? GROUP_DISPLAY_ORDER
+        : GROUP_DISPLAY_ORDER.filter((g) => g.id === topicGroupFilter),
+    [topicGroupFilter],
+  );
+
   const activeTopic =
-    orderedTopics.find((t) => t.id === selectedTopicId) ?? orderedTopics[0];
-  const activeTopicIdx = orderedTopics.findIndex((t) => t.id === activeTopic.id);
-  const prevTopic = activeTopicIdx > 0 ? orderedTopics[activeTopicIdx - 1] : null;
+    visibleTopics.find((t) => t.id === selectedTopicId) ??
+    orderedTopics.find((t) => t.id === selectedTopicId) ??
+    visibleTopics[0] ??
+    orderedTopics[0];
+  const activeTopicIdx = visibleTopics.findIndex((t) => t.id === activeTopic.id);
+  const prevTopic = activeTopicIdx > 0 ? visibleTopics[activeTopicIdx - 1] : null;
   const nextTopic =
-    activeTopicIdx >= 0 && activeTopicIdx < orderedTopics.length - 1
-      ? orderedTopics[activeTopicIdx + 1]
+    activeTopicIdx >= 0 && activeTopicIdx < visibleTopics.length - 1
+      ? visibleTopics[activeTopicIdx + 1]
       : null;
 
   // Compute exact matched drill count per topic if mockDataset is already loaded
@@ -326,20 +365,6 @@ export function FormulasTopicsHub({
     });
   }, [formulaCategory, formulaQuery]);
 
-  const totalBlankCount = useMemo(
-    () =>
-      SPECIAL_TOPICS.reduce(
-        (sum, t) =>
-          sum +
-          (t.codeBlanks ?? []).reduce(
-            (s2, ex) => s2 + ex.pieces.filter((p) => Boolean(p.blank)).length,
-            0,
-          ),
-        0,
-      ),
-    [],
-  );
-
   const activeTopicRefs = useMemo(
     () => activeTopic.textbookCorpusIds.map((corpusId) => ({ corpusId })),
     [activeTopic.textbookCorpusIds],
@@ -347,7 +372,7 @@ export function FormulasTopicsHub({
 
   const renderSidebarNav = (closeSheet?: () => void) => (
     <div className="ft-sidebar__groups">
-      {GROUP_DISPLAY_ORDER.map((grp) => {
+      {visibleGroups.map((grp) => {
         const items = orderedTopics.filter((t) => t.group === grp.id);
         return (
           <div key={grp.id} className="ft-sidebar__group">
@@ -355,7 +380,9 @@ export function FormulasTopicsHub({
               <span className="ft-sidebar__group-title">
                 {grp.id === 'tree' && <GitBranch size={13} aria-hidden="true" />}
                 {grp.id === 'graph' && <Network size={13} aria-hidden="true" />}
-                {grp.id === 'linear' && <Layers size={13} aria-hidden="true" />}
+                {(grp.id === 'linear' || grp.id === 'matrix' || grp.id === 'search') && (
+                  <Layers size={13} aria-hidden="true" />
+                )}
                 <span>{grp.title}</span>
               </span>
               <span className={grp.accent ? 'badge badge--accent num' : 'badge num'}>
@@ -365,10 +392,6 @@ export function FormulasTopicsHub({
             <div className="ft-sidebar__list">
               {items.map((t) => {
                 const isActive = t.id === activeTopic.id;
-                const blankTotal = (t.codeBlanks ?? []).reduce(
-                  (acc, ex) => acc + ex.pieces.filter((p) => Boolean(p.blank)).length,
-                  0,
-                );
                 return (
                   <button
                     key={t.id}
@@ -388,12 +411,6 @@ export function FormulasTopicsHub({
                     </div>
                     <div className="ft-topic-item__meta">
                       <span className="ft-topic-item__weight">{t.examWeight}</span>
-                      {blankTotal > 0 && (
-                        <span className="ft-topic-item__blank-tag num">
-                          <Code2 size={11} aria-hidden="true" />
-                          {blankTotal} 空挖空
-                        </span>
-                      )}
                     </div>
                   </button>
                 );
@@ -409,18 +426,18 @@ export function FormulasTopicsHub({
     <div className="ft-hub">
       {/* Print-only header for A4 cheat sheet printing */}
       <div className="print-only-header" aria-hidden="true">
-        <h1>广工《算法与数据结构》全书公式总览与 11 大专题考前速查纸</h1>
+        <h1>广工《算法与数据结构》全书公式总览与 {SPECIAL_TOPICS.length} 大分类专题考前速查纸</h1>
         <p>
-          涵盖 37 条核心公式（结构与存储映射 · 结构操作与边界 · 算法与复杂度）及树/图 8 大核心专题 · 数据结构工作台
+          涵盖 {ALL_FORMULAS.length} 条核心公式与五大分类共 {SPECIAL_TOPICS.length} 个独立专题（表格法 + 几何法 · 不考排序与转置） · 数据结构工作台
         </p>
       </div>
 
       {/* Top Page Header */}
       <header className="page-header no-print" aria-label="公式与专题页眉">
         <div className="page-header__main">
-          <h1>公式总览与高频专题</h1>
+          <h1>公式总览与分类专题</h1>
           <p className="page-header__sub">
-            全书 37 条结构·操作·算法公式独立成册 + 11 大高频专题（树与图 8 专题占 73%），内置 {totalBlankCount} 处 C 指针代码挖空自测与 65% 树图重心专练。
+            五大分类共 {SPECIAL_TOPICS.length} 个独立专题（树与图占 14 专题，涵盖十字链、三元组、Dijkstra、二叉树性质、AOV、拓扑排序、线索化与还原、并查集、Kruskal、Prim、DFS/BFS 及 2025 作业特色题型）+ 全书 {ALL_FORMULAS.length} 条公式总览。
           </p>
         </div>
         <div className="page-header__meta">
@@ -434,7 +451,7 @@ export function FormulasTopicsHub({
             <span>打印 A4 速查</span>
           </button>
           <UsageTipPopover
-            summary="本板块包含「高频独立专题」与「全书公式总览」两大标签页：专题区把树（4 专题）与图（4 专题）设为 65%–73% 考前核心重镇，并完整收齐假溢出、KMP/BF 趟数、矩阵行列偏移、全课程共用体（含广义表与第 6 章 PPT B+ 树）、统一 0/1 线索化、二叉树 3 选 2、树/森林对应遍历、哈夫曼、DFS/BFS 辅助空间、Prim/Kruskal、Dijkstra/Floyd 与 AOV/AOE；每专题支持代码指针点击挖空自测，并可一键拉起对应刷题专练。"
+            summary="专题区按五大类清晰分组，全部采用表格法与几何图解呈现（贴合 2025 作业与期末不考写代码、不考排序与转置的考风）。每个专题均配套教材金橙原句批注与一键刷题专练入口；C 语言代码挖空默认折叠为可选拓展。"
             showRoleLegend={false}
           />
         </div>
@@ -444,9 +461,9 @@ export function FormulasTopicsHub({
       <section className="ft-weight-banner no-print" aria-label="树与图 65% 考前重心专练区">
         <div className="ft-weight-banner__top">
           <div className="ft-weight-banner__info">
-            <span className="eyebrow">树与图 65%+ 考前重心专训</span>
+            <span className="eyebrow">树与图 65%+ 考前重心专训 · 五大分类清晰导航</span>
             <h2 className="ft-weight-banner__title">
-              树与图占 8 / 11 专题（73%），一键按 65% 树图比重从 1,302 题库抽卷冲刺
+              树（5 专题）+ 图（9 专题）共占 14 / {SPECIAL_TOPICS.length} 专题，一键按 65% 树图比重抽卷冲刺
             </h2>
           </div>
           <div className="ft-weight-banner__actions">
@@ -470,19 +487,19 @@ export function FormulasTopicsHub({
         </div>
 
         <div className="ft-ratio-bar" aria-label="专题与重心占比条">
-          <div className="ft-ratio-bar__seg ft-ratio-bar__seg--tree" style={{ width: '36.4%' }}>
-            <span>树 · 4 专题（性质/3选2/遍历/线索/哈夫曼）</span>
+          <div className="ft-ratio-bar__seg ft-ratio-bar__seg--tree" style={{ width: '24%' }}>
+            <span>树与二叉树 · 5 专题</span>
           </div>
-          <div className="ft-ratio-bar__seg ft-ratio-bar__seg--graph" style={{ width: '36.4%' }}>
-            <span>图 · 4 专题（存储/DFS·BFS/Prim/Dijkstra/AOE）</span>
+          <div className="ft-ratio-bar__seg ft-ratio-bar__seg--graph" style={{ width: '41%' }}>
+            <span>图论核心算法 · 9 专题（DFS/BFS/并查集/Kruskal/Prim/Dijkstra/AOV/拓扑/AOE）</span>
           </div>
-          <div className="ft-ratio-bar__seg ft-ratio-bar__seg--linear" style={{ width: '27.2%' }}>
-            <span>线性/串/阵/共用体 · 3 专题</span>
+          <div className="ft-ratio-bar__seg ft-ratio-bar__seg--linear" style={{ width: '35%' }}>
+            <span>矩阵三元组十字链(3) · 线性栈队串(4) · 查找哈希(1)</span>
           </div>
         </div>
       </section>
 
-      {/* Sub-view Tabs: 11 Special Topics vs 37 Full-Course Formulas */}
+      {/* Sub-view Tabs: 22 Classified Special Topics vs Full-Course Formulas */}
       <div className="ft-subtabs-bar no-print" role="tablist" aria-label="公式与专题子视图切换">
         <button
           type="button"
@@ -492,8 +509,8 @@ export function FormulasTopicsHub({
           onClick={() => onChangeSubTab('topics')}
         >
           <GitBranch size={15} aria-hidden="true" />
-          <span>高频独立专题</span>
-          <span className="badge num">11 专题 · 树图占 8</span>
+          <span>五大分类专题</span>
+          <span className="badge num">{SPECIAL_TOPICS.length} 专题 · 表格/几何</span>
         </button>
         <button
           type="button"
@@ -508,53 +525,91 @@ export function FormulasTopicsHub({
         </button>
       </div>
 
-      {/* ==================== TAB 1: 11 SPECIAL TOPICS ==================== */}
+      {/* ==================== TAB 1: 22 CLASSIFIED SPECIAL TOPICS ==================== */}
       {activeSubTab === 'topics' && (
-        <div className="ft-topics-layout">
-          {/* Mobile topic picker bar */}
-          <div className="ft-mobile-bar no-print">
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
-              onClick={() => setMobileNavOpen(true)}
-            >
-              <List size={15} aria-hidden="true" />
-              <span>专题目录（{activeTopicIdx + 1}/11）</span>
-            </button>
-            <div className="btn-group">
+        <>
+          {/* 5-Category Quick Filter Strip */}
+          <div className="ft-cat-filter-bar no-print">
+            <ScrollStrip role="group" ariaLabel="按五大分类筛选专题">
               <button
                 type="button"
-                className="btn btn--ghost btn--sm"
-                disabled={!prevTopic}
-                onClick={() => prevTopic && onSelectTopic(prevTopic.id)}
-                aria-label="上一专题"
+                className={topicGroupFilter === 'all' ? 'chip chip--active' : 'chip'}
+                aria-pressed={topicGroupFilter === 'all'}
+                onClick={() => setTopicGroupFilter('all')}
               >
-                <ArrowLeft size={14} aria-hidden="true" />
+                <span>全部分类</span>
+                <span className="chip__count num">{SPECIAL_TOPICS.length}</span>
               </button>
-              <button
-                type="button"
-                className="btn btn--ghost btn--sm"
-                disabled={!nextTopic}
-                onClick={() => nextTopic && onSelectTopic(nextTopic.id)}
-                aria-label="下一专题"
-              >
-                <ArrowRight size={14} aria-hidden="true" />
-              </button>
-            </div>
+              {GROUP_DISPLAY_ORDER.map((grp) => {
+                const cnt = orderedTopics.filter((t) => t.group === grp.id).length;
+                const active = topicGroupFilter === grp.id;
+                return (
+                  <button
+                    key={grp.id}
+                    type="button"
+                    className={active ? 'chip chip--active' : 'chip'}
+                    aria-pressed={active}
+                    onClick={() => {
+                      setTopicGroupFilter(grp.id);
+                      const first = orderedTopics.find((t) => t.group === grp.id);
+                      if (first) onSelectTopic(first.id);
+                    }}
+                  >
+                    <span>{grp.shortLabel}</span>
+                    <span className="chip__count num">{cnt}</span>
+                  </button>
+                );
+              })}
+            </ScrollStrip>
           </div>
 
-          <MobileSheet
-            open={mobileNavOpen}
-            title="选择高频专题（11 个）"
-            onClose={() => setMobileNavOpen(false)}
-          >
-            {renderSidebarNav(() => setMobileNavOpen(false))}
-          </MobileSheet>
+          <div className="ft-topics-layout">
+            {/* Mobile topic picker bar */}
+            <div className="ft-mobile-bar no-print">
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => setMobileNavOpen(true)}
+              >
+                <List size={15} aria-hidden="true" />
+                <span>
+                  专题目录（{Math.max(1, activeTopicIdx + 1)}/{visibleTopics.length}）
+                </span>
+              </button>
+              <div className="btn-group">
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  disabled={!prevTopic}
+                  onClick={() => prevTopic && onSelectTopic(prevTopic.id)}
+                  aria-label="上一专题"
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  disabled={!nextTopic}
+                  onClick={() => nextTopic && onSelectTopic(nextTopic.id)}
+                  aria-label="下一专题"
+                >
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
 
-          {/* Desktop sticky sidebar */}
-          <aside className="ft-sidebar no-print" aria-label="11 大专题导航">
-            {renderSidebarNav()}
-          </aside>
+            <MobileSheet
+              open={mobileNavOpen}
+              title={`选择分类专题（共 ${visibleTopics.length} 个）`}
+              onClose={() => setMobileNavOpen(false)}
+            >
+              {renderSidebarNav(() => setMobileNavOpen(false))}
+            </MobileSheet>
+
+            {/* Desktop sticky sidebar */}
+            <aside className="ft-sidebar no-print" aria-label="分类专题导航">
+              {renderSidebarNav()}
+            </aside>
 
           {/* Main Active Topic Detail */}
           <article className="ft-detail" aria-label={activeTopic.title}>
@@ -698,18 +753,22 @@ export function FormulasTopicsHub({
               </section>
             )}
 
-            {/* Section 3: Interactive C Pointer & Algorithm Code Blanks */}
+            {/* Section 3: Collapsible Optional C Pointer & Algorithm Code Blanks */}
             {activeTopic.codeBlanks && activeTopic.codeBlanks.length > 0 && (
-              <section className="ft-section" aria-label="C 语言核心代码与指针挖空自测">
-                <h3 className="ft-section__heading">
-                  {activeTopic.tables && activeTopic.tables.length > 0 ? '三' : '二'}、核心 C
-                  代码与指针挖空自测（点击金橙色空槽自测核对）
-                </h3>
-                <div className="ft-blank-stack">
-                  {activeTopic.codeBlanks.map((ex) => (
-                    <InteractiveCodeBlankCard key={ex.id} exercise={ex} />
-                  ))}
-                </div>
+              <section className="ft-section no-print" aria-label="可选拓展代码挖空">
+                <details className="ft-optional-code">
+                  <summary className="ft-optional-code__summary">
+                    <Code2 size={15} aria-hidden="true" />
+                    <span>
+                      可选拓展：查看 C 语言核心代码与指针挖空（期末不考写代码，可按需展开对照理解）
+                    </span>
+                  </summary>
+                  <div className="ft-blank-stack" style={{ marginTop: 'var(--space-3)' }}>
+                    {activeTopic.codeBlanks.map((ex) => (
+                      <InteractiveCodeBlankCard key={ex.id} exercise={ex} />
+                    ))}
+                  </div>
+                </details>
               </section>
             )}
 
@@ -783,6 +842,7 @@ export function FormulasTopicsHub({
             )}
           </article>
         </div>
+        </>
       )}
 
       {/* ==================== TAB 2: 37 FULL-COURSE FORMULAS ==================== */}

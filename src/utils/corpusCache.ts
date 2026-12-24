@@ -1,6 +1,6 @@
 const DB_NAME = 'ds-exam-studio-cache-v1';
 const STORE_NAME = 'json_datasets';
-const CACHE_VERSION = '2026-12-24-v20-detailed-answers';
+const CACHE_VERSION = '2026-12-24-v21-staggered-exams-topics-mobile-shot';
 
 interface CacheEnvelope<T> {
   key: string;

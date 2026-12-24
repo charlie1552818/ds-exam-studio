@@ -311,6 +311,7 @@ export function PaperCombobox({
   const grouped = useMemo(() => {
     const q = query.trim().toLowerCase();
     const groups: Array<{ label: string; items: MockPaper[] }> = [
+      { label: '★ 2025 考风 100 分全真模拟整卷（表格/几何 · 5 套错位覆盖）', items: [] },
       { label: '广工真题与老师勾画必考', items: [] },
       { label: '全书盲区细节补漏（原创选择 + 综合大题）', items: [] },
       { label: '课堂与总复习 PPT 例题习题', items: [] },
@@ -327,7 +328,9 @@ export function PaperCombobox({
       ) {
         continue;
       }
-      if (
+      if (p.id >= 40 || p.title.includes('2025 考风')) {
+        groups[0].items.push(p);
+      } else if (
         p.id === 32 ||
         p.id === 1 ||
         p.id === 2 ||
@@ -342,20 +345,21 @@ export function PaperCombobox({
         p.title.includes('考试题') ||
         p.title.includes('随堂考题')
       ) {
-        groups[0].items.push(p);
-      } else if (p.id === 33 || p.id === 34 || p.title.includes('盲区')) {
         groups[1].items.push(p);
-      } else if (p.id === 38 || p.title.includes('作业')) {
-        groups[3].items.push(p);
-      } else if (p.id >= 23 || p.title.includes('PPT')) {
+      } else if (p.id === 33 || p.id === 34 || p.title.includes('盲区')) {
         groups[2].items.push(p);
-      } else if (p.title.includes('MOOC') || p.title.includes('西北大学')) {
-        groups[5].items.push(p);
-      } else {
+      } else if (p.id === 38 || p.title.includes('作业')) {
         groups[4].items.push(p);
+      } else if (p.id >= 23 || p.title.includes('PPT')) {
+        groups[3].items.push(p);
+      } else if (p.title.includes('MOOC') || p.title.includes('西北大学')) {
+        groups[6].items.push(p);
+      } else {
+        groups[5].items.push(p);
       }
     }
-    // Pin Paper 32 (★ 老师勾画课后书面作业全集) and GDUT real exams right at the top of group 0
+    groups[0].items.sort((a, b) => a.id - b.id);
+    // Pin Paper 32 (★ 老师勾画课后书面作业全集) and GDUT real exams right at the top of group 1
     const pinOrder = (id: number) =>
       id === 32
         ? 0
@@ -372,7 +376,7 @@ export function PaperCombobox({
                   : id === 31
                     ? 6
                     : 10 + id;
-    groups[0].items.sort((a, b) => pinOrder(a.id) - pinOrder(b.id));
+    groups[1].items.sort((a, b) => pinOrder(a.id) - pinOrder(b.id));
     return groups.filter((g) => g.items.length > 0);
   }, [papers, query]);
 

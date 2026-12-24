@@ -154,7 +154,7 @@ const NAV_ITEMS: Array<{
     id: 'mockbank',
     label: '在线刷题',
     shortLabel: '刷题',
-    title: '39 套卷共 1,302 题自动判分、错题复习与历次正确率曲线',
+    title: '44 套卷共 1,432 题（含 5 套 2025 考风错位全真整卷）自动判分、整卷导出 PDF 与正确率曲线',
     icon: Layers,
   },
   {

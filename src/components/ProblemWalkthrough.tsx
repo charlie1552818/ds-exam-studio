@@ -35,7 +35,9 @@ import {
 import {
   captureAndCopyQuestionImage,
   preloadScreenshotModule,
+  type CaptureQuestionResult,
 } from '../utils/questionScreenshot';
+import { ScreenshotPreviewModal } from './ScreenshotPreviewModal';
 import { EmptyState, MobileSheet, ScrollStrip } from './UiPrimitives';
 
 type SelfRating = 'mastered' | 'fuzzy' | 'missed';
@@ -208,6 +210,15 @@ export function ProblemWalkthrough({
     window.setTimeout(() => setCopiedWhich(null), 1800);
   };
 
+  const [screenshotPreview, setScreenshotPreview] = useState<CaptureQuestionResult | null>(null);
+
+  const closeScreenshotPreview = () => {
+    setScreenshotPreview((prev) => {
+      if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
+      return null;
+    });
+  };
+
   useEffect(() => {
     setCapturingShot(false);
   }, [activeProblem?.id]);
@@ -217,6 +228,10 @@ export function ProblemWalkthrough({
       if (captureWatchdogRef.current !== null) {
         window.clearTimeout(captureWatchdogRef.current);
       }
+      setScreenshotPreview((prev) => {
+        if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
+        return null;
+      });
     };
   }, []);
 
@@ -231,14 +246,26 @@ export function ProblemWalkthrough({
       if (captureRunIdRef.current === runId) {
         setCapturingShot(false);
       }
-    }, 14000);
+    }, 15000);
 
     void captureAndCopyQuestionImage(problemCaptureRef.current, {
       fileName: `真题_${activeProblem.id}`,
     })
       .then((res) => {
-        if (captureRunIdRef.current !== runId) return;
-        setCopiedWhich(res.method === 'clipboard' ? 'shot' : 'shot-dl');
+        if (captureRunIdRef.current !== runId) {
+          URL.revokeObjectURL(res.objectUrl);
+          return;
+        }
+        if (res.method === 'clipboard') {
+          URL.revokeObjectURL(res.objectUrl);
+          setCopiedWhich('shot');
+        } else {
+          setScreenshotPreview((prev) => {
+            if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
+            return res;
+          });
+          setCopiedWhich(res.clipboardCopied ? 'shot' : 'shot-dl');
+        }
         window.setTimeout(() => {
           setCopiedWhich((prev) => (prev === 'shot' || prev === 'shot-dl' ? null : prev));
         }, 2200);
@@ -1223,6 +1250,8 @@ export function ProblemWalkthrough({
       >
         {renderSidebarBody(() => setMobileRailOpen(false))}
       </MobileSheet>
+
+      <ScreenshotPreviewModal capture={screenshotPreview} onClose={closeScreenshotPreview} />
     </div>
   );
 }

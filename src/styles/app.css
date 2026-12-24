@@ -7450,3 +7450,282 @@
 .capture-offscreen-stage .option-lock-bar {
   margin-top: 2px;
 }
+
+
+/* =====================================================================
+ * Mobile-Friendly Screenshot Preview Modal (Long-Press Save / Share / Copy)
+ * ===================================================================== */
+.screenshot-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 1200);
+  background: rgba(16, 20, 28, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+.screenshot-preview-modal {
+  width: min(560px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+}
+.screenshot-preview-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.screenshot-preview-modal__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-15, 15px);
+}
+.screenshot-preview-modal__tip {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-input, 6px);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font-size: var(--text-13);
+  line-height: 1.5;
+}
+.screenshot-preview-modal__stage {
+  flex: 1 1 auto;
+  min-height: 140px;
+  max-height: 56vh;
+  overflow: auto;
+  padding: var(--space-2);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input, 6px);
+  text-align: center;
+}
+.screenshot-preview-modal__img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 4px;
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+.screenshot-preview-modal__status {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-input, 6px);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+.screenshot-preview-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+@media (max-width: 640px) {
+  .screenshot-preview-backdrop {
+    padding: var(--space-2);
+    align-items: flex-end;
+  }
+  .screenshot-preview-modal {
+    max-height: 88vh;
+    padding: var(--space-3);
+  }
+  .screenshot-preview-modal__actions {
+    justify-content: stretch;
+  }
+  .screenshot-preview-modal__actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* =====================================================================
+ * Full-Paper Exam Sheet View & 2025 Curated Staggered Paper Selector
+ * ===================================================================== */
+.exam100-curated-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px dashed var(--color-border);
+  border-bottom: 1px dashed var(--color-border);
+}
+.exam100-curated-row__label {
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--color-text-2);
+}
+
+.full-paper-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-3);
+}
+.full-paper-sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+}
+.full-paper-sheet__title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 720px;
+}
+.full-paper-sheet__title {
+  margin: 0;
+  font-size: var(--text-20);
+  line-height: 1.35;
+}
+.full-paper-sheet__sub {
+  margin: 0;
+  font-size: var(--text-13);
+  color: var(--color-text-2);
+}
+.full-paper-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.full-paper-sheet__keys {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.full-paper-sheet__keys-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.full-paper-sheet__key-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-chip, 6px);
+  font-size: var(--text-13);
+}
+.full-paper-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.full-paper-sec__title {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-2);
+  border-left: 4px solid var(--color-accent);
+  font-size: var(--text-16);
+}
+.full-paper-sec__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.full-paper-q {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.full-paper-q__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+.full-paper-q__opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.full-paper-q__opt {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input, 6px);
+  font-size: var(--text-14);
+}
+.full-paper-q__opt--ok {
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+}
+.full-paper-q__ans {
+  margin-top: var(--space-1);
+}
+@media (max-width: 768px) {
+  .full-paper-sheet__head,
+  .full-paper-q {
+    padding: var(--space-3);
+  }
+  .full-paper-q__opts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================================================
+ * 5-Category Classified Special Topics Filter & Optional Code Accordion
+ * ===================================================================== */
+.ft-cat-filter-bar {
+  margin-bottom: var(--space-3);
+}
+.ft-optional-code {
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-2);
+}
+.ft-optional-code__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: var(--text-14);
+  font-weight: 600;
+  color: var(--color-text-2);
+  list-style: none;
+}
+.ft-optional-code__summary::-webkit-details-marker {
+  display: none;
+}
+.ft-optional-code[open] .ft-optional-code__summary {
+  color: var(--color-accent);
+}

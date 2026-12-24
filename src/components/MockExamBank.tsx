@@ -26,6 +26,7 @@ import {
   Pause,
   Play,
   Presentation,
+  Printer,
   RotateCcw,
   Search,
   Send,
@@ -82,7 +83,11 @@ import type { DsClassificationProfile } from '../utils/dsReinforcementEngine';
 import {
   captureAndCopyQuestionImage,
   preloadScreenshotModule,
+  type CaptureQuestionResult,
 } from '../utils/questionScreenshot';
+import { exportExamToPdf } from '../utils/examPdfExport';
+import { ScreenshotPreviewModal } from './ScreenshotPreviewModal';
+import { FullPaperSheetView } from './FullPaperSheetView';
 import { RichExamContent, RichInline } from './RichExamContent';
 import { DiagramRenderer } from './InteractiveDiagrams';
 import { AnswerTextbookFolioSection, buildLedgerAnchorMap } from './TextbookFolioCard';
@@ -460,6 +465,7 @@ export function MockExamBank({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [capturingKey, setCapturingKey] = useState<string | null>(null);
   const [capturedKey, setCapturedKey] = useState<string | null>(null);
+  const [screenshotPreview, setScreenshotPreview] = useState<CaptureQuestionResult | null>(null);
   const questionCaptureRef = useRef<HTMLDivElement | null>(null);
   const browseCardRefs = useRef<Record<string, HTMLElement | null>>({});
   const captureRunIdRef = useRef<number>(0);
@@ -467,10 +473,12 @@ export function MockExamBank({
   const [sessionSalt] = useState<number>(() => getSessionShuffleSalt());
   const [retryNonceMap, setRetryNonceMap] = useState<Record<string, number>>({});
 
-  // Standard 100-point exam generator state
-  const [exam100Preset, setExam100Preset] = useState<Exam100Preset>('tree_graph_65');
+  // Standard 100-point exam generator state (defaults to 2025 homework exam style)
+  const [exam100Preset, setExam100Preset] = useState<Exam100Preset>('hw2025_exam');
   const [exam100Deck, setExam100Deck] = useState<StandardExam100Deck | null>(null);
   const [exam100Seq, setExam100Seq] = useState<number>(3001);
+  // Toggle between single-question interactive drill vs full-paper exam sheet view
+  const [paperViewMode, setPaperViewMode] = useState<'single' | 'sheet'>('single');
 
   // Teacher-picked must-know homework & PPT end-of-chapter exercises state
   const [teacherScope, setTeacherScope] = useState<TeacherScope>('written_hw');
@@ -1295,6 +1303,77 @@ export function MockExamBank({
     showToast(`已导出错题本 Markdown（共 ${wrongQuestions.length} 题）`);
   };
 
+  const handleLoadCurated2025PaperAsExam100 = (paperId: number) => {
+    if (!dataset) return;
+    const p = dataset.papers.find((x) => x.id === paperId);
+    if (!p) return;
+    const qs = p.questionIds
+      .map((id) => qById.get(id))
+      .filter((x): x is MockQuestion => Boolean(x));
+    const mcqCount = qs.filter((q) => q.type === '选择题').length;
+    const essayCount = qs.length - mcqCount;
+    const deck: StandardExam100Deck = {
+      id: p.id,
+      preset: 'hw2025_exam',
+      presetLabel: '2025考风错位真题整卷（不考代码/排序/转置）',
+      title: p.title,
+      totalScore: p.totalScore || 100,
+      sections: [
+        {
+          key: 'sec1',
+          title: `一、选择题（${mcqCount}×2分）`,
+          scoreEach: 2,
+          count: mcqCount,
+          startIdx: 0,
+          endIdx: Math.max(0, mcqCount - 1),
+        },
+        {
+          key: 'sec2',
+          title: `二、解答题（${essayCount}×10分 · 表格/几何法 · 不考写代码）`,
+          scoreEach: 10,
+          count: essayCount,
+          startIdx: mcqCount,
+          endIdx: Math.max(mcqCount, qs.length - 1),
+        },
+      ],
+      questionIds: qs.map((q) => q.id),
+    };
+    setExam100Preset('hw2025_exam');
+    setExam100Deck(deck);
+    setReinforceQueue([]);
+    setReinforceRetryMap({});
+    setBrowseReturnActive(false);
+    setCurIndex(0);
+    setLastSubmission(null);
+    setShowAnswerMap({});
+    showToast(`已载入：${p.title}`);
+  };
+
+  const handleExportCurrentDeckPdf = (includeAnswers: boolean) => {
+    if (activeQuestions.length === 0) {
+      showToast('当前队列暂无可导出的题目');
+      return;
+    }
+    const mode = exportExamToPdf({
+      title: activeDeckInfo.title,
+      subtitle:
+        bankTab === 'exam100'
+          ? '广工《算法与数据结构》2025 考风 100 分全真整卷 · 表格法与几何法作答 · 不考写代码、排序与矩阵转置'
+          : '广工《算法与数据结构》在线刷题整卷导出',
+      questions: activeQuestions,
+      sections: bankTab === 'exam100' ? exam100Deck?.sections : undefined,
+      includeAnswers,
+      totalScore: bankTab === 'exam100' ? exam100Deck?.totalScore ?? 100 : undefined,
+    });
+    showToast(
+      mode === 'window'
+        ? includeAnswers
+          ? '已打开含详细标答的 A4 排版窗口，请在打印目标中选「另存为 PDF」'
+          : '已打开空白仿真试卷 A4 排版窗口，请在打印目标中选「另存为 PDF」'
+        : '已呼出浏览器打印对话框，请选择「另存为 PDF」保存试卷',
+    );
+  };
+
   const handleExportExam100 = () => {
     if (!exam100Deck || activeQuestions.length === 0) {
       showToast('请先生成一套 100 分试卷');
@@ -1770,11 +1849,22 @@ export function MockExamBank({
     reader.readAsText(file);
   };
 
+  const closeScreenshotPreview = () => {
+    setScreenshotPreview((prev) => {
+      if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
+      return null;
+    });
+  };
+
   useEffect(() => {
     return () => {
       if (captureWatchdogRef.current !== null) {
         window.clearTimeout(captureWatchdogRef.current);
       }
+      setScreenshotPreview((prev) => {
+        if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
+        return null;
+      });
     };
   }, []);
 
@@ -1793,20 +1883,32 @@ export function MockExamBank({
       if (captureRunIdRef.current === runId) {
         setCapturingKey((prev) => (prev === keyId ? null : prev));
       }
-    }, 14000);
+    }, 15000);
 
     // Invoke captureAndCopyQuestionImage synchronously inside click handler
     void captureAndCopyQuestionImage(targetEl, { fileName: fileLabel })
       .then((res) => {
-        if (captureRunIdRef.current !== runId) return;
+        if (captureRunIdRef.current !== runId) {
+          URL.revokeObjectURL(res.objectUrl);
+          return;
+        }
         setCapturedKey(keyId);
         window.setTimeout(() => {
           setCapturedKey((prev) => (prev === keyId ? null : prev));
         }, 2200);
         if (res.method === 'clipboard') {
+          URL.revokeObjectURL(res.objectUrl);
           showToast('已截图并写入剪贴板（含题干、选项与作答，不含解析），可直接粘贴');
         } else {
-          showToast('当前环境限制剪贴板写图，已自动下载 PNG 截图（不含解析）');
+          setScreenshotPreview((prev) => {
+            if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
+            return res;
+          });
+          if (res.clipboardCopied) {
+            showToast('截图已复制并打开预览，可粘贴或长按保存');
+          } else {
+            showToast('题目截图已生成，请长按图片保存、分享或复制');
+          }
         }
       })
       .catch(() => {
@@ -2279,10 +2381,10 @@ export function MockExamBank({
         <header className="page-header">
           <div className="page-header__main">
             <h1>在线刷题</h1>
-            <p className="page-header__sub">正在载入 39 套试卷与 1,302 道题库…</p>
+            <p className="page-header__sub">正在载入 44 套试卷与 1,432 道题库…</p>
           </div>
         </header>
-        <SkeletonCards count={4} label="正在加载 1,302 道数据结构完整刷题题库" />
+        <SkeletonCards count={4} label="正在加载 1,432 道数据结构完整刷题题库" />
       </div>
     );
   }
@@ -2735,17 +2837,46 @@ export function MockExamBank({
             </button>
           </div>
 
-          {paperNavInfo.pdfTarget && (
+          <div className="btn-group">
+            <button
+              type="button"
+              className={paperViewMode === 'sheet' ? 'btn btn--primary btn--sm' : 'btn btn--secondary btn--sm'}
+              onClick={() => setPaperViewMode((m) => (m === 'sheet' ? 'single' : 'sheet'))}
+              title="切换整卷排版阅览或逐题作答"
+            >
+              <List size={14} aria-hidden="true" />
+              <span>{paperViewMode === 'sheet' ? '切回逐题作答' : '整卷阅览'}</span>
+            </button>
             <button
               type="button"
               className="btn btn--secondary btn--sm"
-              onClick={() => onOpenPdf(paperNavInfo.pdfTarget!)}
-              title={`站内翻阅：${paperNavInfo.pdfTarget.title}`}
+              onClick={() => handleExportCurrentDeckPdf(true)}
+              title="导出当前整卷（含详细标答解析）为 A4 PDF"
             >
-              <FileText size={14} aria-hidden="true" />
-              <span>查看本套原卷/课件 PDF</span>
+              <Printer size={14} aria-hidden="true" />
+              <span>导出 PDF（含详答）</span>
             </button>
-          )}
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
+              onClick={() => handleExportCurrentDeckPdf(false)}
+              title="导出当前空白整卷为 A4 PDF"
+            >
+              <FileDown size={14} aria-hidden="true" />
+              <span>空白卷 PDF</span>
+            </button>
+            {paperNavInfo.pdfTarget && (
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => onOpenPdf(paperNavInfo.pdfTarget!)}
+                title={`站内翻阅：${paperNavInfo.pdfTarget.title}`}
+              >
+                <FileText size={14} aria-hidden="true" />
+                <span>原件 PDF</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -2872,53 +3003,111 @@ export function MockExamBank({
       })()}
 
       {/* Mode A2: Standard 100-Point GDUT Exam Panel */}
-      {bankTab === 'exam100' && (
-        <section className="surface-card exam100-panel" aria-label="考场 100 分全真组卷设置">
-          <div className="exam100-panel__head">
-            <div>
-              <h3 className="exam100-panel__title">
-                <Sparkles size={15} aria-hidden="true" />
-                <span>广工期末 100 分标准全真卷（一、选择题 40 分 · 二、解答题 60 分）</span>
-              </h3>
-              <p className="exam100-panel__sub">
-                {EXAM_100_PRESET_META.find((p) => p.id === exam100Preset)?.desc}
-              </p>
+      {bankTab === 'exam100' && (() => {
+        const curated2025Papers = dataset.papers.filter((p) => p.id >= 40);
+        return (
+          <section className="surface-card exam100-panel" aria-label="考场 100 分全真组卷设置">
+            <div className="exam100-panel__head">
+              <div>
+                <h3 className="exam100-panel__title">
+                  <Sparkles size={15} aria-hidden="true" />
+                  <span>广工期末 100 分标准全真卷（20 选择×2分 + 6 表格/几何解答×10分）</span>
+                </h3>
+                <p className="exam100-panel__sub">
+                  {EXAM_100_PRESET_META.find((p) => p.id === exam100Preset)?.desc}
+                </p>
+              </div>
+              <div className="btn-group">
+                <button
+                  type="button"
+                  className={paperViewMode === 'sheet' ? 'btn btn--primary btn--sm' : 'btn btn--secondary btn--sm'}
+                  onClick={() => setPaperViewMode((m) => (m === 'sheet' ? 'single' : 'sheet'))}
+                >
+                  <List size={14} aria-hidden="true" />
+                  <span>{paperViewMode === 'sheet' ? '切回逐题作答' : '整卷排版阅览'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={() => handleExportCurrentDeckPdf(true)}
+                >
+                  <Printer size={14} aria-hidden="true" />
+                  <span>导出详答 PDF</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => handleExportCurrentDeckPdf(false)}
+                >
+                  <FileDown size={14} aria-hidden="true" />
+                  <span>空白卷 PDF</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => handleGenerateExam100(exam100Preset, true)}
+                >
+                  <Shuffle size={14} aria-hidden="true" />
+                  <span>错位再组一套</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={handleExportExam100}
+                >
+                  <FileDown size={14} aria-hidden="true" />
+                  <span>.md</span>
+                </button>
+              </div>
             </div>
-            <div className="btn-group">
-              <button
-                type="button"
-                className="btn btn--primary btn--sm"
-                onClick={() => handleGenerateExam100(exam100Preset, true)}
-              >
-                <Shuffle size={14} aria-hidden="true" />
-                <span>重新随机组一套</span>
-              </button>
-              <button
-                type="button"
-                className="btn btn--secondary btn--sm"
-                onClick={handleExportExam100}
-              >
-                <FileDown size={14} aria-hidden="true" />
-                <span>导出 100 分试卷 (.md)</span>
-              </button>
-            </div>
-          </div>
 
-          <ScrollStrip role="group" ariaLabel="选择 100 分组卷策略" className="exam100-panel__presets">
-            {EXAM_100_PRESET_META.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={exam100Preset === p.id ? 'chip chip--active' : 'chip'}
-                aria-pressed={exam100Preset === p.id}
-                onClick={() => handleGenerateExam100(p.id, true)}
-              >
-                {p.label}
-              </button>
-            ))}
-          </ScrollStrip>
-        </section>
-      )}
+            {curated2025Papers.length > 0 && (
+              <div className="exam100-curated-row">
+                <span className="exam100-curated-row__label">2025 考风错位精编 5 套整卷（零重复 · 全覆盖）：</span>
+                <ScrollStrip role="group" ariaLabel="选择精编错位 2025 考风整卷" className="exam100-panel__presets">
+                  {curated2025Papers.map((cp, idx) => {
+                    const isActive = exam100Deck?.id === cp.id;
+                    const shortName = `全真卷${['一', '二', '三', '四', '五'][idx] ?? idx + 1}`;
+                    return (
+                      <button
+                        key={cp.id}
+                        type="button"
+                        className={isActive ? 'chip chip--active' : 'chip'}
+                        aria-pressed={isActive}
+                        title={cp.title}
+                        onClick={() => handleLoadCurated2025PaperAsExam100(cp.id)}
+                      >
+                        <span>★ {shortName}</span>
+                        <span className="chip__count num">{cp.questionCount}题</span>
+                      </button>
+                    );
+                  })}
+                </ScrollStrip>
+              </div>
+            )}
+
+            <ScrollStrip role="group" ariaLabel="选择 100 分随机组卷策略" className="exam100-panel__presets">
+              {EXAM_100_PRESET_META.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={
+                    exam100Preset === p.id && !(exam100Deck && exam100Deck.id >= 40 && exam100Deck.id < 1000)
+                      ? 'chip chip--active'
+                      : 'chip'
+                  }
+                  aria-pressed={
+                    exam100Preset === p.id && !(exam100Deck && exam100Deck.id >= 40 && exam100Deck.id < 1000)
+                  }
+                  onClick={() => handleGenerateExam100(p.id, true)}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </ScrollStrip>
+          </section>
+        );
+      })()}
 
       {/* Permanent Type Filter Bar + Visible Option Shuffle Switch */}
       {bankTab !== 'browse' && (
@@ -3280,6 +3469,29 @@ export function MockExamBank({
                   </button>
                 )
               }
+            />
+          ) : paperViewMode === 'sheet' && (bankTab === 'exam100' || bankTab === 'paper') ? (
+            <FullPaperSheetView
+              title={activeDeckInfo.title}
+              subtitle={
+                bankTab === 'exam100'
+                  ? '一、选择题 20×2 分 + 二、解答题 6×10 分（表格法与几何法作答 · 不考写代码、排序与矩阵转置）'
+                  : undefined
+              }
+              questions={activeQuestions}
+              sections={bankTab === 'exam100' ? exam100Deck?.sections : undefined}
+              totalScore={bankTab === 'exam100' ? exam100Deck?.totalScore ?? 100 : undefined}
+              cards={cards}
+              userState={userState}
+              onToggleChecked={onToggleChecked}
+              onUpdateCustomNote={onUpdateCustomNote}
+              onOpenContext={onOpenContext}
+              onJumpToSingleQuestion={(idx) => {
+                setCurIndex(idx);
+                setPaperViewMode('single');
+              }}
+              onExportPdf={handleExportCurrentDeckPdf}
+              onExitSheetMode={() => setPaperViewMode('single')}
             />
           ) : (
             <div className="quiz-layout">
@@ -4359,6 +4571,8 @@ export function MockExamBank({
           )}
         </div>
       )}
+
+      <ScreenshotPreviewModal capture={screenshotPreview} onClose={closeScreenshotPreview} />
     </div>
   );
 }

@@ -1,5 +1,7 @@
+import { EXTRA_SPECIAL_TOPICS } from './extraTopicsData';
+
 export type FormulaCategoryId = 'structure' | 'operation' | 'algorithm';
-export type TopicGroupId = 'linear' | 'tree' | 'graph';
+export type TopicGroupId = 'linear' | 'matrix' | 'tree' | 'graph' | 'search';
 
 export interface FormulaItem {
   id: string;
@@ -480,11 +482,9 @@ export const ALL_FORMULAS: FormulaItem[] = [
 ];
 
 // ==============================================================================
-// 11 Dedicated Special Topics
-// - 3 Linear / String / Matrix & Union Topics (~27%)
-// - 4 Tree Topics + 4 Graph Topics = 8 Tree & Graph Topics (~73%!)
+// 22 Classified Special Topics across 5 Categories (merged with EXTRA_SPECIAL_TOPICS)
 // ==============================================================================
-export const SPECIAL_TOPICS: SpecialTopic[] = [
+const BASE_SPECIAL_TOPICS: SpecialTopic[] = [
   // -------------------- LINEAR / STRING / MATRIX (3) --------------------
   {
     id: 'topic-cqueue-overflow',
@@ -634,12 +634,12 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
   },
   {
     id: 'topic-matrix-union',
-    num: 3,
-    group: 'linear',
-    groupLabel: '线性与串阵 · 专题 3',
+    num: 7,
+    group: 'matrix',
+    groupLabel: '矩阵 · 三元组与十字链',
     examWeight: '计算必考 + 结构定义专项',
-    title: '矩阵行/列优先偏移地址 & 全课程 C 语言 `union` 共用体总览',
-    shortTitle: '矩阵偏移 & 全书共用体',
+    title: '数组行/列优先偏移、压缩矩阵与广义表共用体专题',
+    shortTitle: '矩阵偏移 & 广义表共用体',
     subtitle: '吃透二维/三维数组行列优先偏移公式，并一处不漏盘点全教材与 980 页 PPT 中所有使用 `union` 共用体的结点结构',
     keyTakeaways: [
       {
@@ -825,24 +825,28 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
   },
   {
     id: 'topic-threaded-bt',
-    num: 6,
+    num: 11,
     group: 'tree',
-    groupLabel: '树与图重镇（65%）· 树专题 3',
-    examWeight: '标志位 0/1 + 找前驱后继必考',
-    title: '线索二叉树专题（统一 `0/1` 标志位、线索化与由线索还原树）',
-    shortTitle: '线索二叉树（统一0/1）',
-    subtitle: '严格统一 `0=亲孩子 / 1=线索` 标志位，掌握中序线索化 `pre` 指针挖空、找前驱后继及由线索图还原原二叉树',
+    groupLabel: '树与二叉树核心',
+    examWeight: '双向必考（线索化 + 还原二叉树）',
+    title: '线索二叉树双向专题（给二叉树线索化 + 给线索还原二叉树）',
+    shortTitle: '线索二叉树（正向+还原）',
+    subtitle: '严格统一 `0=亲孩子 / 1=线索`，完整演练「正向：给二叉树手工线索化」与「逆向：给线索表/线索图还原原二叉树」两类核心题型',
     keyTakeaways: [
       {
-        label: '全站与教材绝对统一的 `0 / 1` 标志位规范（教材 P174）',
+        label: '一、全站与教材绝对统一的 `0 / 1` 标志位规范（教材 P174）',
         body: '每个线索结点共 5 个域：`[ Ltag | LChild | data | RChild | Rtag ]`。\n- **`Ltag = 0`**：`LChild` 指向**左孩子**（实边）；**`Ltag = 1`**：`LChild` 指向**前驱线索**（虚线）。\n- **`Rtag = 0`**：`RChild` 指向**右孩子**（实边）；**`Rtag = 1`**：`RChild` 指向**后继线索**（虚线）。\n- **一句话铁律：`0` 代表亲孩子（原树真边），`1` 代表线索（利用空链域连出的前驱/后继）！**',
       },
       {
-        label: '如何「由线索二叉树确定/还原原二叉树」？',
-        body: '拿到一张标好 `Ltag/Rtag`（0/1）和实虚线的线索二叉树图（或静态表）：\n1. **只保留所有 `Ltag == 0` 的左孩子边与 `Rtag == 0` 的右孩子边**，原二叉树的亲缘骨架立即唯一确定！\n2. 忽略所有 `tag == 1` 的线索指针，并用线索指向复核中序（或先/后序）遍历顺序是否严丝合缝！\n3. 注意空指针数：$n$ 结点中序线索树（不带头结点）中，中序首结点前驱为空、中序末结点后继为空，故全树仅剩 **2 个空链域**（共填入 $(n+1)-2 = n-1$ 条有效线索）。',
+        label: '二、正向题型：给一棵二叉树手工进行中序 / 先序 / 后序线索化',
+        body: '四步表格 + 几何画图法：\n1. 按题目要求的遍历次序（最常考**中序**）写出完整顶点序列；\n2. 凡原树有左/右孩子者，标 `tag = 0` 并用**实线**保留原边；\n3. 凡原树左/右孩子为空者，标 `tag = 1`：空 `LChild` 用**虚线**指向序列中紧挨它的前驱，空 `RChild` 用**虚线**指向紧挨它的后继；\n4. **空指针数自检**：$n$ 结点中序线索树（不带头结点）中，中序首结点前驱为空、末结点后继为空，剩余空链域恒为 **2 个**（共连出 $n - 1$ 条有效虚线线索）。\n```text\n示例二叉树（中序序列 D B E A C）：             中序线索化后实虚线对照：\n        A                                      D: Ltag=1(^)     Rtag=1(->B)\n       / \\       (实线 tag=0，虚线 tag=1)      B: Ltag=0(->D)   Rtag=0(->E)\n      B   C      ======================>       E: Ltag=1(->B)   Rtag=1(->A)\n     / \\                                       A: Ltag=0(->B)   Rtag=0(->C)\n    D   E                                      C: Ltag=1(->A)   Rtag=1(^)\n```',
       },
       {
-        label: '中序线索树找前驱 `InPre(p)` 与找后继 `InNext(p)` 速记',
+        label: '三、逆向题型：给线索二叉树（静态表或实虚线图）还原原二叉树！',
+        body: '遇到「给出带 `Ltag/Rtag` 的静态存储表或含实虚线的线索图，要求还原原二叉树并写出先/中/后序序列」时，严格按四步走：\n1. **留 `0` 删 `1` 提骨架**：扫描全表，**只提取 `Ltag == 0` 的左孩子边与 `Rtag == 0` 的右孩子边**，所有 `tag == 1` 的线索指针一律先遮掉；\n2. **入度为 0 定树根**：在提取出的所有亲孩子有向边中，**从未作为任何结点的左/右孩子出现**的唯一结点即为原树根；\n3. **由根向下画几何树**：从根结点顺着每条 `tag == 0` 实边逐层画出左右子树，原二叉树骨架唯一确定；\n4. **回代线索复核（100% 验错！）**：对着画好的原树写出中序（或先/后序）序列，逐个核对原表中每一个 `tag == 1` 的指针是否恰好指向该遍历序里的直接前驱/后继！',
+      },
+      {
+        label: '四、中序线索树找前驱 `InPre(p)` 与找后继 `InNext(p)` 速记',
         body: '- **找前驱**：若 `p->Ltag == 1` 直接返回 `p->LChild`；若 `p->Ltag == 0`，进入左孩子后一路沿 **`Rtag == 0`** 走到**最右下端**！\n- **找后继**：若 `p->Rtag == 1` 直接返回 `p->RChild`；若 `p->Rtag == 0`，进入右孩子后一路沿 **`Ltag == 0`** 走到**最左下端**！\n- **拓展陷阱**：后序线索树找后继仍可能需要栈或双亲指针（当 `Rtag == 0` 且处于左子树时无法直接回双亲）！',
       },
     ],
@@ -945,16 +949,16 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
     },
   },
 
-  // ==================== GRAPH TOPICS (4 dedicated topics!) ====================
+  // ==================== GRAPH TOPICS ====================
   {
     id: 'topic-graph-storage-trav',
-    num: 8,
+    num: 12,
     group: 'graph',
-    groupLabel: '树与图重镇（65%）· 图专题 1',
-    examWeight: '选择 + 填空 + 算法高频',
-    title: '图存储结构（邻接矩阵/邻接表）、DFS/BFS 复杂度与辅助空间',
-    shortTitle: '图存储 & DFS/BFS 复杂度',
-    subtitle: '一张表吃透邻接矩阵/邻接表/十字链表/邻接多重表，精准区分 DFS 与 BFS 的时间复杂度、辅助空间及遍历代码挖空',
+    groupLabel: '图论核心算法',
+    examWeight: '2025 作业 Ch7 综2 必考大题',
+    title: 'DFS 深度优先遍历、邻接矩阵画图与 DFS 生成树专题',
+    shortTitle: 'DFS 深度优先遍历',
+    subtitle: '专攻 2025 作业 Ch7 综2：由邻接矩阵画几何图、递归栈追踪表求 DFS 序列与深度优先生成树，对比四种图存储复杂度',
     keyTakeaways: [
       {
         label: 'DFS 与 BFS 时间复杂度只看存储结构、辅助空间均为 $O(n)$！',
@@ -1009,13 +1013,13 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
   },
   {
     id: 'topic-mst-prim-kruskal',
-    num: 9,
+    num: 16,
     group: 'graph',
-    groupLabel: '树与图重镇（65%）· 图专题 2',
-    examWeight: 'A卷592 填17 + 必考手算',
-    title: '最小生成树独立专题（Prim 普里姆 & Kruskal 克鲁斯卡尔）',
-    shortTitle: 'Prim & Kruskal 专题',
-    subtitle: '拆解安全边割定理、Prim `closedge[]` 加点法代码与 $O(n^2)$ 复杂度、Kruskal 加边法并查集判环与两法选边差异',
+    groupLabel: '图论核心算法',
+    examWeight: '2025 作业 Ch7 综1/综5/综6 三连必考',
+    title: 'Prim 最小生成树独立专题（邻接矩阵 / 加点法 + closedge 演化表）',
+    shortTitle: 'Prim 最小生成树',
+    subtitle: '专攻 2025 作业 Ch7 综1/综5/综6：由带权邻接矩阵或几何网执行 Prim 加点法，表格追踪 `closedge` 每轮松弛与 $O(n^2)$ 稠密图优势',
     keyTakeaways: [
       {
         label: 'Prim 算法（加点法 · 适合稠密图 · $O(n^2)$）',
@@ -1076,13 +1080,13 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
   },
   {
     id: 'topic-sp-dijkstra-floyd',
-    num: 10,
+    num: 17,
     group: 'graph',
-    groupLabel: '树与图重镇（65%）· 图专题 3',
-    examWeight: 'A卷592 设2 10 分大题 + 必考手算',
-    title: '最短路径独立专题（Dijkstra 迪杰斯特拉 & Floyd 弗洛伊德）',
-    shortTitle: 'Dijkstra & Floyd 专题',
-    subtitle: '吃透 Dijkstra 单源最短路 `S/dist/path` 填表、松弛代码与 A卷592 公园必经点拆分，对比 Floyd 全源 `k` 最外层铁律',
+    groupLabel: '图论核心算法',
+    examWeight: '2025 作业 Ch7 综4/综12 压轴必考',
+    title: 'Dijkstra 单源最短路径专题（S/dist/path 迭代表与路径树）',
+    shortTitle: 'Dijkstra 最短路径',
+    subtitle: '专攻 2025 作业 Ch7 综4 & 综12：逐轮填表追踪 `S / dist[] / path[]` 松弛拐点，对比 Prim 差异及 Floyd 全源算法',
     keyTakeaways: [
       {
         label: 'Dijkstra 算法（单源最短路 · 非负权 · $O(n^2)$）',
@@ -1142,13 +1146,13 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
   },
   {
     id: 'topic-aov-aoe',
-    num: 11,
+    num: 20,
     group: 'graph',
-    groupLabel: '树与图重镇（65%）· 图专题 4',
+    groupLabel: '图论核心算法',
     examWeight: 'A卷592 计1 10 分压轴大题',
-    title: 'AOV 拓扑排序与 AOE 关键路径 / 关键活动求取独立专题',
-    shortTitle: 'AOV 拓扑 & AOE 关键路径',
-    subtitle: '彻底区分 AOV 与 AOE 两大有向无环图，掌握拓扑判环代码及 AOE 关键路径/关键活动五步填表与延期影响分析',
+    title: 'AOE 网关键路径与关键活动独立专题（ve/vl/e/l 五步填表）',
+    shortTitle: 'AOE 网关键路径',
+    subtitle: '掌握单源单汇 AOE 网事件最早/最晚 `ve/vl` 与活动最早/最晚 `e/l/TF` 五步填表法，及活动延期对总工期影响计算',
     keyTakeaways: [
       {
         label: 'AOV 网（顶点表活动）与拓扑排序',
@@ -1199,10 +1203,49 @@ export const SPECIAL_TOPICS: SpecialTopic[] = [
     pptRef: { docFile: 'ch07-graph.ppt', slideNum: 148, label: 'Ch7 2026版 PPT AOV 拓扑与 AOE 关键路径' },
     relatedProblemIds: ['exam592-calc-1-aoe'],
     drillRule: {
-      label: 'AOV 拓扑与 AOE 关键路径专练',
+      label: 'AOE 网关键路径与关键活动专练',
       chapters: ['ch7'],
-      pattern: '拓扑|AOV|AOE|关键路径|关键活动|入度为\\s*0|松弛|ve\\(|vl\\(',
+      pattern: 'AOE|关键路径|关键活动|松弛|ve\\(|vl\\(|总时差',
       maxCount: 25,
     },
   },
 ];
+
+// Assemble all 22 classified special topics in clean display order across 5 categories
+const ORDERED_TOPIC_IDS = [
+  // Category 1: Tree & Binary Tree (5)
+  'topic-bt-props-unique',
+  'topic-tree-edge-forest',
+  'topic-tree-traversal-code',
+  'topic-threaded-bt',
+  'topic-huffman',
+  // Category 2: Graph Core Algorithms (9)
+  'topic-graph-storage-trav',
+  'topic-graph-bfs',
+  'topic-union-find',
+  'topic-kruskal',
+  'topic-mst-prim-kruskal',
+  'topic-sp-dijkstra-floyd',
+  'topic-aov-net',
+  'topic-toposort',
+  'topic-aov-aoe',
+  // Category 3: Matrix, Triple Table, Orthogonal List & GList (3)
+  'topic-triple-table',
+  'topic-orthogonal-list',
+  'topic-matrix-union',
+  // Category 4: Linear, Stack, Queue & String (4)
+  'topic-complexity-linear',
+  'topic-stack-pop-capacity',
+  'topic-cqueue-overflow',
+  'topic-kmp-bf',
+  // Category 5: Search & Hashing (1)
+  'topic-search-hash',
+];
+
+const ALL_RAW_TOPICS = [...BASE_SPECIAL_TOPICS, ...EXTRA_SPECIAL_TOPICS];
+const RAW_BY_ID = new Map(ALL_RAW_TOPICS.map((t) => [t.id, t]));
+
+export const SPECIAL_TOPICS: SpecialTopic[] = ORDERED_TOPIC_IDS
+  .map((id) => RAW_BY_ID.get(id))
+  .filter((t): t is SpecialTopic => Boolean(t))
+  .map((t, idx) => ({ ...t, num: idx + 1 }));

@@ -355,7 +355,7 @@ export function KnowledgeFramework({
               导图与考纲<span className="hero-panel__hl">总览</span>
             </h1>
             <p className="hero-panel__lead">
-              一站汇聚 2026 最新版课堂课件、2024 精简总复习课件、广工 2026 随堂笔记与考情、五套广工历年真题（含 2022A / 2021B / 2019秋）、2025 全书作业、西北大学 MOOC 全套讲义与 1,302 道在线刷题库。
+              一站汇聚 2026 最新版课堂课件、2024 精简总复习课件、广工 2026 随堂笔记与考情、五套广工历年真题、2025 全书作业、五套 2025 考风错位 100 分全真整卷（支持导出 PDF）与 1,432 道在线刷题库。
             </p>
             <button
               type="button"
@@ -375,7 +375,7 @@ export function KnowledgeFramework({
             </button>
             {showCollectionDetails && (
               <p className="hero-panel__details">
-                完整收录全部课程原件（含 2026 最新版第 1–7 章与 KMP 课堂课件 + 126 页总复习 PPT + 47 页 2024 精简复习 PPT 共 1,024 页；26 篇广工 2026 任课老师随堂笔记与考情整理合集共 95 页带书签 PDF + 4 张随堂原拍考题；广工历年五套真题：2022–2023 A 卷 654 / 592、2022 闭卷 A 卷、2021 期末 B 卷与 2019 秋试卷；2025 全书作业 105 题、两次官方作业 419 题、老师勾画课后书面作业 9 题、全书细节盲区补漏 46 题与 9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课全套资源，配套 9 张 R 矢量思维导图、26 道真题精讲、109 条考前速背与 39 套 1,302 题循环刷题程序。
+                完整收录全部课程原件（含 2026 最新版第 1–7 章与 KMP 课堂课件 + 126 页总复习 PPT + 47 页 2024 精简复习 PPT 共 1,024 页；26 篇广工 2026 任课老师随堂笔记与考情整理合集共 95 页带书签 PDF + 4 张随堂原拍考题；广工历年五套真题：2022–2023 A 卷 654 / 592、2022 闭卷 A 卷、2021 期末 B 卷与 2019 秋试卷；2025 全书作业 105 题、五套 2025 考风错位 100 分全真模拟整卷 130 题、两次官方作业 419 题、老师勾画课后书面作业 9 题、全书细节盲区补漏 46 题与 9 份教材 Word）以及中国大学 MOOC 西北大学《数据结构》第 15/21 次开课全套资源，配套 9 张 R 矢量思维导图、22 个五大分类专题、26 道真题精讲、109 条考前速背与 44 套 1,432 题循环刷题程序。
               </p>
             )}
           </div>
@@ -396,8 +396,8 @@ export function KnowledgeFramework({
               <Layers size={18} />
             </span>
             <div className="kpi-tile__body">
-              <span className="kpi-tile__val num">1,302</span>
-              <span className="kpi-tile__label">题库总题（940 自动判分）</span>
+              <span className="kpi-tile__val num">1,432</span>
+              <span className="kpi-tile__label">题库总题（1,040 自动判分）</span>
             </div>
           </div>
           <div className="kpi-tile">
@@ -558,7 +558,7 @@ export function KnowledgeFramework({
             <span className="module-card__icon">
               <Layers size={18} aria-hidden="true" />
             </span>
-            <span className="badge num">39 卷 · 1,302 题</span>
+            <span className="badge num">44 卷 · 1,432 题</span>
           </div>
           <h3 className="module-card__title">在线刷题</h3>
           <p className="module-card__desc">即时判分、模考计时、错题间隔复习与走势图</p>
@@ -652,15 +652,15 @@ export function KnowledgeFramework({
         </div>
       </section>
 
-      {/* Featured Formulas & 11 Special Topics Banner (65%+ Tree & Graph Weight) */}
+      {/* Featured Formulas & 22 Classified Special Topics Banner */}
       <section className="ft-home-banner no-print" aria-label="全书公式与高频专题入口">
         <div className="ft-home-banner__copy">
-          <span className="eyebrow">全新板块 · 树与图占 65%+ 核心比重</span>
+          <span className="eyebrow">五大分类 · 表格法与几何法专题专训</span>
           <h2 className="ft-home-banner__title">
-            全书 37 条核心公式大全 · 11 大独立专题 · C 指针代码挖空自测
+            全书 37 条核心公式大全 · 五大分类 22 个独立专题（贴合 2025 考风）
           </h2>
           <p className="ft-home-banner__desc">
-            独立梳理结构/操作/算法全书公式，设 8 大树与图独立专题（二叉树 3 选 2、树后根=二叉树中序、统一 0/1 线索化、哈夫曼、DFS/BFS 辅助空间、Prim/Kruskal、Dijkstra/Floyd、AOV/AOE）与假溢出、KMP/BF 趟数、矩阵行列偏移及全课程共用体汇总。
+            清晰分类呈现十字链、三元组、Dijkstra、二叉树性质、AOV、拓扑排序、线索二叉树正向与还原、并查集、Kruskal、Prim、DFS/BFS 以及出栈全序列、森林转换、边集还原与折半/AVL/哈希专题。
           </p>
         </div>
         <div className="ft-home-banner__actions">
@@ -670,7 +670,7 @@ export function KnowledgeFramework({
             onClick={() => onOpenFormulasView('topics')}
           >
             <Sigma size={14} aria-hidden="true" />
-            <span>进入 11 大专题</span>
+            <span>进入 22 个分类专题</span>
           </button>
           <button
             type="button"

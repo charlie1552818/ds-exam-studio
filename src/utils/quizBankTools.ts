@@ -10,7 +10,7 @@ import {
   type DsClassificationProfile,
 } from './dsReinforcementEngine';
 
-export type Exam100Preset = 'tree_graph_65' | 'balanced' | 'weak_unseen';
+export type Exam100Preset = 'hw2025_exam' | 'tree_graph_65' | 'balanced' | 'weak_unseen';
 
 export interface Exam100Section {
   key: 'sec1' | 'sec2';
@@ -83,9 +83,14 @@ export const EXAM_100_PRESET_META: Array<{
   desc: string;
 }> = [
   {
+    id: 'hw2025_exam',
+    label: '2025考风真题整卷（不考代码/排序/转置）',
+    desc: '严控 20 选择 + 6 表格/几何解答题，排除写代码、排序与矩阵转置，连组多套自动错开考点',
+  },
+  {
     id: 'tree_graph_65',
     label: '树与图 65% 重心全真卷',
-    desc: '按广工期末重心（第6–7章约占 67%）配齐 100 分',
+    desc: '按广工期末重心（第6–7章约占 67%）配齐 100 分，排除排序与矩阵转置',
   },
   {
     id: 'balanced',
@@ -98,6 +103,48 @@ export const EXAM_100_PRESET_META: Array<{
     desc: '优先抽取错题本与尚未刷过的新题',
   },
 ];
+
+const SORT_OR_TRANSPOSE_RE =
+  /快速排序|快排|归并排序|堆排序|希尔排序|基数排序|冒泡排序|直接插入排序|简单选择排序|折半插入|内部排序|外部排序|第9章|稀疏矩阵转置|快速转置|TransposeSMatrix|FastTranspose|cpot\[|\bnum\[/i;
+
+const CODE_WRITING_ESSAY_RE =
+  /编写.{0,12}(?:算法|程序|函数|代码)|设计.{0,16}(?:算法|程序|函数)|补全.{0,10}(?:程序|代码|空缺)|程序填空|代码填空|void\s+\w+\s*\(|int\s+\w+\s*\(|Status\s+\w+\s*\(|填写.{0,8}语句|阅读.{0,6}程序/i;
+
+const STAGGER_HISTORY_KEY = 'ds-exam-studio-stagger-seen-v1';
+
+function loadStaggerSeenIds(): Set<string> {
+  try {
+    const raw = window.sessionStorage.getItem(STAGGER_HISTORY_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? new Set(arr.map(String)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function saveStaggerSeenIds(ids: Set<string>): void {
+  try {
+    const arr = Array.from(ids).slice(-450);
+    window.sessionStorage.setItem(STAGGER_HISTORY_KEY, JSON.stringify(arr));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function isExcludedSortOrTranspose(q: MockQuestion): boolean {
+  const cleanHay = `${q.stemMarkdown} ${q.options.map((o) => o.text).join(' ')} ${q.sourceLabel ?? ''}`
+    .replace(/拓扑排序/g, '')
+    .replace(/二叉排序树/g, '');
+  if (SORT_OR_TRANSPOSE_RE.test(cleanHay)) return true;
+  if (/排序/.test(cleanHay)) return true;
+  return false;
+}
+
+export function isCodeWritingEssay(q: MockQuestion): boolean {
+  if (q.type !== '解答题') return false;
+  return CODE_WRITING_ESSAY_RE.test(q.stemMarkdown);
+}
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -194,6 +241,12 @@ function pickByPreset(
  * Generates a GDUT 100-point standard exam paper:
  * 一、选择题 (20 × 2 = 40分，四选一单选)
  * 二、解答题 (6 × 10 = 60分)
+ *
+ * In `hw2025_exam` mode:
+ * - Strictly excludes ALL sorting questions, ALL sparse-matrix transpose questions,
+ *   and ALL code-writing essays (keeping only table/geometry/derivation essays).
+ * - Automatically staggers questions across consecutive generated sets via session history
+ *   so doing multiple sets covers distinct chapters & topics with minimal overlap.
  */
 export function buildStandardExam100(
   allQuestions: MockQuestion[],
@@ -203,13 +256,97 @@ export function buildStandardExam100(
 ): StandardExam100Deck {
   const used = new Set<string>();
 
-  const mcqPool = allQuestions.filter(
-    (q) => q.type === '选择题' && q.options.length >= 4 && q.answerKeys?.length === 1,
+  const filterOutSortTranspose = preset === 'hw2025_exam' || preset === 'tree_graph_65';
+  const baseMcq = allQuestions.filter(
+    (q) =>
+      q.type === '选择题' &&
+      q.options.length >= 4 &&
+      q.answerKeys?.length === 1 &&
+      (!filterOutSortTranspose || !isExcludedSortOrTranspose(q)),
   );
-  const essayPool = allQuestions.filter((q) => q.type === '解答题');
+  const baseEssay = allQuestions.filter(
+    (q) =>
+      q.type === '解答题' &&
+      (!filterOutSortTranspose || !isExcludedSortOrTranspose(q)) &&
+      (preset !== 'hw2025_exam' || !isCodeWritingEssay(q)),
+  );
 
-  const sec1Qs = pickByPreset(mcqPool, 20, preset, practiceState, used);
-  const sec2Qs = pickByPreset(essayPool, 6, preset, practiceState, used);
+  let sec1Qs: MockQuestion[];
+  let sec2Qs: MockQuestion[];
+
+  if (preset === 'hw2025_exam') {
+    const seenIds = loadStaggerSeenIds();
+    const pickStaggered = (pool: MockQuestion[], count: number, essayMode: boolean): MockQuestion[] => {
+      const fresh = pool.filter((q) => !seenIds.has(q.id));
+      const primary = fresh.length >= count ? fresh : pool;
+
+      // Distribute across distinct chapter buckets (tree/graph ~60%, rest staggered across Ch1-5 & Ch8)
+      const byCh = new Map<string, MockQuestion[]>();
+      for (const q of shuffle(primary)) {
+        const list = byCh.get(q.chapterId) ?? [];
+        list.push(q);
+        byCh.set(q.chapterId, list);
+      }
+      const order = essayMode
+        ? shuffle(['ch7', 'ch6', 'ch7', 'ch6', 'ch5', 'ch3', 'ch8', 'ch4', 'ch2', 'ch1'])
+        : ['ch6', 'ch7', 'ch6', 'ch7', 'ch3', 'ch2', 'ch5', 'ch1', 'ch8', 'ch4'];
+
+      const picked: MockQuestion[] = [];
+      const pickedDedupe = new Set<string>();
+      const tryTakeFrom = (ch: string) => {
+        const list = byCh.get(ch);
+        if (!list) return false;
+        while (list.length > 0) {
+          const cand = list.shift()!;
+          if (!used.has(cand.id) && !pickedDedupe.has(cand.dedupeKey)) {
+            picked.push(cand);
+            used.add(cand.id);
+            pickedDedupe.add(cand.dedupeKey);
+            return true;
+          }
+        }
+        return false;
+      };
+
+      // Round-robin staggered pick across chapter buckets
+      let guard = 0;
+      while (picked.length < count && guard < 30) {
+        let progressed = false;
+        for (const ch of order) {
+          if (picked.length >= count) break;
+          if (tryTakeFrom(ch)) progressed = true;
+        }
+        if (!progressed) break;
+        guard += 1;
+      }
+
+      if (picked.length < count) {
+        for (const cand of shuffle(pool)) {
+          if (picked.length >= count) break;
+          if (!used.has(cand.id) && !pickedDedupe.has(cand.dedupeKey)) {
+            picked.push(cand);
+            used.add(cand.id);
+            pickedDedupe.add(cand.dedupeKey);
+          }
+        }
+      }
+      return picked;
+    };
+
+    sec1Qs = pickStaggered(baseMcq, 20, false);
+    sec2Qs = pickStaggered(baseEssay, 6, true);
+    const nextSeen = new Set(seenIds);
+    [...sec1Qs, ...sec2Qs].forEach((q) => nextSeen.add(q.id));
+    if (nextSeen.size > baseMcq.length * 0.75) {
+      // Auto-reset stagger cycle after covering most of the bank
+      nextSeen.clear();
+      [...sec1Qs, ...sec2Qs].forEach((q) => nextSeen.add(q.id));
+    }
+    saveStaggerSeenIds(nextSeen);
+  } else {
+    sec1Qs = pickByPreset(baseMcq, 20, preset, practiceState, used);
+    sec2Qs = pickByPreset(baseEssay, 6, preset, practiceState, used);
+  }
 
   const combined = [...sec1Qs, ...sec2Qs];
   const tgCount = combined.filter(isTreeOrGraph).length;
@@ -226,7 +363,7 @@ export function buildStandardExam100(
     },
     {
       key: 'sec2',
-      title: '二、解答题（6×10分）',
+      title: preset === 'hw2025_exam' ? '二、解答题（6×10分 · 表格/几何法 · 不考写代码）' : '二、解答题（6×10分）',
       scoreEach: 10,
       count: sec2Qs.length,
       startIdx: sec1Qs.length,
